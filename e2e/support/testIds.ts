@@ -667,6 +667,11 @@ export const TEST_IDS = {
       /** Days proof copies are kept after billing; `data-value` = the stored retention_days. */
       retentionDays: 'approval-settings-retention-days',
     },
+    records: {
+      root: 'record-retention-settings',
+      /** Years every record is kept after the end of its last change's year; `data-value` = the stored retention_years. */
+      retentionYears: 'record-retention-settings-retention-years',
+    },
     /** Every number field carries `data-value` = the stored value; every text field `data-value` = the stored text, empty while unset. */
     backups: {
       root: 'backup-settings',
