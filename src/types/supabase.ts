@@ -827,6 +827,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"record_retention_settings": {
+                  Row: {
+                    "id": boolean,"retention_years": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"retention_years"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"retention_years"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"refill_ink_products": {
                   Row: {
                     "color": string | null,"ink_type": string | null,"product_id": string
