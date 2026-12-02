@@ -10,6 +10,7 @@ import { BACKUP_FILE_CONTENT, type BackupJobSeed, type TestBackupJob } from '../
 import type { BackupSettingsSeed } from '../fixtures/backupSettings'
 import type { TestCustomer } from '../fixtures/customers'
 import type { CustomerApprovalSettingsSeed } from '../fixtures/customerApprovalSettings'
+import type { RecordRetentionSettingsSeed } from '../fixtures/recordRetention'
 import type { EmailSettingPatch, EmailSettingRow, QueuedEmailSeed, SentEmailSeed } from '../fixtures/emailMessages'
 import type { TestUser } from '../fixtures/users'
 
@@ -329,6 +330,21 @@ export class TestDatabase {
   async updateCustomerApprovalSettings(seed: CustomerApprovalSettingsSeed): Promise<void> {
     const { error } = await this.client.from('customer_approval_settings').update(seed).eq('id', true)
     if (error) throw error
+  }
+
+  // ── Record retention settings ────────────────────────────────────────────
+
+  /** Writes the record retention setting onto the one row, replacing whatever it held. */
+  async updateRecordRetentionSettings(seed: RecordRetentionSettingsSeed): Promise<void> {
+    const { error } = await this.client.from('record_retention_settings').update(seed).eq('id', true)
+    if (error) throw error
+  }
+
+  /** The record retention period as stored. */
+  async recordRetentionYears(): Promise<number> {
+    const { data, error } = await this.client.from('record_retention_settings').select('retention_years').single()
+    if (error) throw error
+    return data.retention_years
   }
 
   // ── Backup settings ──────────────────────────────────────────────────────

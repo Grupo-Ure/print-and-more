@@ -3,7 +3,8 @@
  * Adds the orders view's page object (`ordersPage`) and the per-test data of
  * that view (`customer`, `order`, `product`, `newCustomer`,
  * `departmentDefault`, `developer`, `customerApprovalSettings`, `backupSettings`,
- * `backupJob`, `backupJobs`, `backupDispatch`, `backupAlerts`).
+ * `recordRetentionSettings`, `backupJob`, `backupJobs`, `backupDispatch`,
+ * `backupAlerts`).
  *
  * Fixtures only seed data and reload so the app can see it. They never
  * navigate: getting to the order or product under test is the test's own Setup
@@ -18,6 +19,7 @@ import { NEW_CUSTOMER, TEST_CUSTOMER, type TestCustomer } from './customers'
 import { OTHER_PRODUCT } from './products'
 import { DEFAULT_CUSTOMER_APPROVAL_SETTINGS, type CustomerApprovalSettingsSeed } from './customerApprovalSettings'
 import { DEFAULT_BACKUP_SETTINGS, type BackupSettingsSeed } from './backupSettings'
+import { DEFAULT_RECORD_RETENTION_SETTINGS, type RecordRetentionSettingsSeed } from './recordRetention'
 import { DELIVERED_BACKUP_JOB, WAITING_BACKUP_JOB, type BackupJobSeed, type TestBackupJob } from './backupJobs'
 import { OPEN_BACKUP_DISPATCH, type BackupDispatchSeed, type TestBackupDispatch } from './backupDispatches'
 import { EMPTY_PREPRESS_DEFAULT, type DepartmentDefaultSeed } from './departments'
@@ -242,6 +244,12 @@ type OrdersViewFixtures = {
    * reaches the next one.
    */
   backupSettings: BackupSettingsSeed
+  /**
+   * The record retention setting at its default, written onto the one row
+   * before the test and again after it — so a period a test changed in the
+   * app does not reach the next one.
+   */
+  recordRetentionSettings: RecordRetentionSettingsSeed
   /** What `backupJob` inserts; override per describe block with `test.use({ backupJobSeed })`. */
   backupJobSeed: BackupJobSeed
   /** One backup job, as `backupJobSeed` describes it, inserted before the test and removed after it. */
@@ -411,6 +419,15 @@ export const test = base.extend<OrdersViewFixtures>({
 
     await use(backupSettingsSeed)
     await database.updateBackupSettings(DEFAULT_BACKUP_SETTINGS)
+  },
+
+  recordRetentionSettings: async ({ page, navbar, database }, use) => {
+    await database.updateRecordRetentionSettings(DEFAULT_RECORD_RETENTION_SETTINGS)
+    // The app caches the setting; reload so the Settings page shows the default.
+    await reloadApp(page, navbar)
+
+    await use(DEFAULT_RECORD_RETENTION_SETTINGS)
+    await database.updateRecordRetentionSettings(DEFAULT_RECORD_RETENTION_SETTINGS)
   },
 
   backupJob: async ({ database, backupJobSeed }, use) => {

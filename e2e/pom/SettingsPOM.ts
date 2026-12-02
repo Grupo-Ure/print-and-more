@@ -4,13 +4,14 @@ import { ApprovalSettingsPOM } from './ApprovalSettingsPOM'
 import { BackupSettingsPOM } from './BackupSettingsPOM'
 import { DepartmentSettingsPOM } from './DepartmentSettingsPOM'
 import { EmailSettingsPOM } from './EmailSettingsPOM'
+import { RecordRetentionSettingsPOM } from './RecordRetentionSettingsPOM'
 import { UserManagementPOM } from './UserManagementPOM'
 import { AccessDeniedPOM } from './AccessDeniedPOM'
 import { NavbarPOM } from './NavbarPOM'
 import { BasePOM } from './BasePOM'
 
 /** Mirrors `SettingsSection` in src/pages/SettingsPage.tsx (a .tsx module the e2e tsconfig can't import). */
-export type SettingsSection = 'userManagement' | 'departments' | 'emails' | 'approval' | 'backups'
+export type SettingsSection = 'userManagement' | 'departments' | 'emails' | 'approval' | 'backups' | 'records'
 
 const IDS = TEST_IDS.settings
 
@@ -25,6 +26,7 @@ export class SettingsPOM extends BasePOM {
   readonly emails: EmailSettingsPOM
   readonly approval: ApprovalSettingsPOM
   readonly backups: BackupSettingsPOM
+  readonly records: RecordRetentionSettingsPOM
   readonly accessDenied: AccessDeniedPOM
   private readonly sectionLinks: Locator
   private readonly navbar: NavbarPOM
@@ -38,6 +40,7 @@ export class SettingsPOM extends BasePOM {
     this.emails = new EmailSettingsPOM(page)
     this.approval = new ApprovalSettingsPOM(page)
     this.backups = new BackupSettingsPOM(page)
+    this.records = new RecordRetentionSettingsPOM(page)
     this.accessDenied = new AccessDeniedPOM(page)
     this.navbar = new NavbarPOM(page)
   }
@@ -84,6 +87,8 @@ export class SettingsPOM extends BasePOM {
         return this.approval.root
       case 'backups':
         return this.backups.root
+      case 'records':
+        return this.records.root
     }
   }
 }
