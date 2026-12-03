@@ -3,8 +3,8 @@
  * Adds the orders view's page object (`ordersPage`) and the per-test data of
  * that view (`customer`, `order`, `product`, `newCustomer`,
  * `departmentDefault`, `developer`, `customerApprovalSettings`, `backupSettings`,
- * `recordRetentionSettings`, `backupJob`, `backupJobs`, `backupDispatch`,
- * `backupAlerts`).
+ * `recordRetentionSettings`, `recordErasure`, `backupJob`, `backupJobs`,
+ * `backupDispatch`, `backupAlerts`).
  *
  * Fixtures only seed data and reload so the app can see it. They never
  * navigate: getting to the order or product under test is the test's own Setup
@@ -27,7 +27,7 @@ import { APPROVAL_FILE } from './files'
 import { IN_STOCK_STAMP_MODEL, OUT_OF_STOCK_STAMP_MODEL } from './stamps'
 import { IN_STOCK_TEXTILE_CHAIN } from './textiles'
 import { ADMIN_AS_DEVELOPER, type TestUser } from './users'
-import type { ProductSeed, TestCustomerRow, TestFile, TestOrder, TestProduct } from '../support/database'
+import type { ProductSeed, RecordErasureRun, TestCustomerRow, TestFile, TestOrder, TestProduct } from '../support/database'
 import { NavbarPOM } from '../pom/NavbarPOM'
 import { OrdersPOM } from '../pom/OrdersPOM'
 
@@ -165,6 +165,11 @@ export type TestDepartmentDefault = {
   userId: string | null
 }
 
+/** The record erasure as a spec runs it: one call is one run, returned as recorded. */
+export type RecordErasure = {
+  run: () => Promise<RecordErasureRun>
+}
+
 type OrdersViewFixtures = {
   /**
    * The catalog rows the product seeds reference (two stamp models, one
@@ -250,6 +255,11 @@ type OrdersViewFixtures = {
    * app does not reach the next one.
    */
   recordRetentionSettings: RecordRetentionSettingsSeed
+  /**
+   * The record erasure, run on demand through the runner's connection the
+   * way the cron job runs it. Every run a test records is deleted after it.
+   */
+  recordErasure: RecordErasure
   /** What `backupJob` inserts; override per describe block with `test.use({ backupJobSeed })`. */
   backupJobSeed: BackupJobSeed
   /** One backup job, as `backupJobSeed` describes it, inserted before the test and removed after it. */
@@ -419,6 +429,19 @@ export const test = base.extend<OrdersViewFixtures>({
 
     await use(backupSettingsSeed)
     await database.updateBackupSettings(DEFAULT_BACKUP_SETTINGS)
+  },
+
+  recordErasure: async ({ database }, use) => {
+    const runIds: string[] = []
+
+    await use({
+      run: async () => {
+        const run = await database.eraseExpiredRecords()
+        runIds.push(run.id)
+        return run
+      },
+    })
+    await database.removeErasureRuns(runIds)
   },
 
   recordRetentionSettings: async ({ page, navbar, database }, use) => {

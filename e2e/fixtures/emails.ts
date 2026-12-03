@@ -2,7 +2,8 @@
  * Fixture chain: `@playwright/test` → database → electron → auth → orders →
  * **emails**. Adds the runner's handles on the two functions (`sendEmail`,
  * `emailWebhook`), a message queued for the test's order (`queuedEmail`), a
- * sent record for it (`sentEmail`), and a template's row in Settings → Emails
+ * sent record for it (`sentEmail`), a sent record about no order dated long
+ * ago (`orderlessSentEmail`), and a template's row in Settings → Emails
  * (`emailSetting`). It sits above `orders` because a message is about an
  * order, and `sent_emails` references one.
  *
@@ -19,6 +20,7 @@ import {
   type QueuedEmailSeed,
   type SentEmailSeed,
 } from './emailMessages'
+import { DUE_YEARS_AGO, ORDERLESS_SENT_EMAIL, yearsAgo } from './recordErasure'
 import { SendEmailFunction } from '../support/sendEmail'
 import { EmailWebhookFunction } from '../support/emailWebhook'
 import type { TestSentEmail } from '../support/database'
@@ -63,6 +65,12 @@ type EmailFixtures = {
    * the queue and its sent or failed record deleted.
    */
   queuedSystemEmail: QueuedSystemEmail
+  /**
+   * The id of a sent record of a mail about no order — a backup alert —
+   * dated into the year the record erasure counts as due. Nothing removes it
+   * with an order, so afterwards it is deleted if the erasure left it.
+   */
+  orderlessSentEmail: string
   /** What `emailSetting` writes; override per describe block with `test.use({ emailSettingSeed })`. */
   emailSettingSeed: EmailSettingSeed
   /**
@@ -108,6 +116,13 @@ export const test = base.extend<EmailFixtures>({
     await use({ msgId })
     await database.archiveEmail(msgId)
     await database.removeEmailRecords(msgId)
+  },
+
+  orderlessSentEmail: async ({ database }, use) => {
+    const sentEmailId = await database.createOrderlessSentEmail(ORDERLESS_SENT_EMAIL, yearsAgo(DUE_YEARS_AGO))
+
+    await use(sentEmailId)
+    await database.removeSentEmail(sentEmailId)
   },
 
   emailSettingSeed: [IMMEDIATE_TEST_MESSAGE_SETTING, { option: true }],
