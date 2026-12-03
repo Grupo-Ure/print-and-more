@@ -14,6 +14,8 @@ export class UserMenuPOM extends BasePOM {
   /** Carries `data-role`. */
   readonly role: Locator
   readonly profile: Locator
+  /** The entry that opens the Business Audit Export page; rendered for admins only. */
+  readonly auditExport: Locator
   readonly signOut: Locator
 
   constructor(page: Page) {
@@ -24,6 +26,7 @@ export class UserMenuPOM extends BasePOM {
     this.email = this.content.getByTestId(IDS.email)
     this.role = this.content.getByTestId(IDS.role)
     this.profile = this.content.getByTestId(IDS.profile)
+    this.auditExport = this.content.getByTestId(IDS.auditExport)
     this.signOut = this.content.getByTestId(IDS.signOut)
   }
 
@@ -32,7 +35,19 @@ export class UserMenuPOM extends BasePOM {
     return this.withAttr(this.trigger, 'data-user-email', email)
   }
 
+  /** Opens the menu and waits until it shows. */
   async open(): Promise<void> {
     await this.trigger.click()
+    await this.content.waitFor()
+  }
+
+  /**
+   * Closes the menu with Escape and waits until it is gone. The menu leaves
+   * with an animation; a test that started while it played would find it
+   * still showing, then click an entry that disappears under it.
+   */
+  async close(): Promise<void> {
+    await this.page.keyboard.press('Escape')
+    await this.content.waitFor({ state: 'hidden' })
   }
 }

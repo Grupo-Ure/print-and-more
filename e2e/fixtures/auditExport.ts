@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { addDays, format, parseISO } from 'date-fns'
 import { Constants, type Database } from '../../src/types/supabase'
 
@@ -21,6 +22,22 @@ function todayInShop(): string {
 export function todaysPeriod(): AuditExportPeriod {
   const today = todayInShop()
   return { from: today, to: today }
+}
+
+/** The calendar year before this one: the period the export page starts with. Produced at call time. */
+export function previousCalendarYear(): AuditExportPeriod {
+  const year = new Date().getFullYear() - 1
+  return { from: `${year}-01-01`, to: `${year}-12-31` }
+}
+
+/**
+ * A period a spec picks in the calendar: 3 to 20 March of the previous year.
+ * Both days lie inside March and away from its edges, so neither also shows
+ * as an outside day of the month beside it. Produced at call time.
+ */
+export function pickedPeriod(): AuditExportPeriod {
+  const year = new Date().getFullYear() - 1
+  return { from: `${year}-03-03`, to: `${year}-03-20` }
 }
 
 /**
@@ -86,7 +103,12 @@ type DocumentProduct = DocumentRow & { specification: { spec?: Record<string, un
 
 /** As much of the document `export_business_audit` returns as the specs read. */
 export type AuditExportDocument = {
-  statement: { groups_left_out: AuditExportGroup[] }
+  statement: {
+    from: string
+    to: string
+    produced_by: { id: string; name: string } | null
+    groups_left_out: AuditExportGroup[]
+  }
   entries: DocumentEntry[]
   orders: DocumentRow[]
   products: DocumentProduct[]
@@ -132,3 +154,12 @@ export function exportedApprovalRequest(document: AuditExportDocument, requestId
 
 /** The column of an approval round that holds its link token's hash. */
 export const TOKEN_HASH_COLUMN = 'token_hash'
+
+// ── The page's file ───────────────────────────────────────────────────────
+
+/** The document a JSON export saved, read back from the file the download wrote. */
+export async function downloadedDocument(filePath: string): Promise<AuditExportDocument> {
+  const content = await readFile(filePath, 'utf8')
+  // The file is the document the database returned, written out as JSON by the page.
+  return JSON.parse(content) as AuditExportDocument
+}
