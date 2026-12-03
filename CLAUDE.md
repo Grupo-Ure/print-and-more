@@ -422,11 +422,14 @@ opens it in the orders view;
 — the business audit export: a period (whole days, the previous calendar
 year to start with, picked in `DateRangeFilter`'s period variant — both ends
 required, month and year selects), the nine groups of the transaction list as checkboxes,
-all ticked, and the format; *Export* asks the database for the document
-(`auditExportService.fetchDocument`, `useAuditExport`) and saves it as a
-browser download, which the desktop app asks where to save
-([src/lib/auditExport/](src/lib/auditExport/)); see *Business audit export*
-under the domain model;
+all ticked, and the format — JSON (the document as it is) or CSV (one
+semicolon-separated UTF-8 file per kind of record plus `statement.csv`, in a
+`.zip` written with `fflate`; each file's columns are listed in
+`columns.ts`, checked against the generated row types); *Export* asks the
+database for the document (`auditExportService.fetchDocument`,
+`useAuditExport`) and saves the file as a browser download, which the
+desktop app asks where to save ([src/lib/auditExport/](src/lib/auditExport/));
+see *Business audit export* under the domain model;
 `SettingsPage` ([src/pages/SettingsPage.tsx](src/pages/SettingsPage.tsx)) —
 a fixed, always-visible section list on the left and the active section on
 the right: *User management* (super admins;
