@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, LogOut, Settings, Sparkles } from 'lucide-react'
+import { ChevronDown, FileArchive, LogOut, Settings, Sparkles } from 'lucide-react'
 import { authService } from '../services/authService'
-import { useCurrentUser } from '../queries/userQueries'
+import { useCurrentUser, useIsAdmin } from '../queries/userQueries'
 import { ROLE_LABELS } from '../lib/roleLabels'
 import { useNavigation } from '../context/navigation.context'
 import { UserAvatar } from './UserAvatar'
@@ -21,12 +21,14 @@ function firstNameOf(name: string): string {
 
 /**
  * Navbar user section: avatar + greeting as a trigger for the account menu
- * (identity card, profile settings, sign out).
+ * (identity card, profile settings, release notes, the business audit export
+ * for admins, sign out).
  */
 export function NavbarUserMenu() {
   const { navigate } = useNavigation()
   const queryClient = useQueryClient()
   const { data: user } = useCurrentUser()
+  const { isAdmin } = useIsAdmin()
 
   if (!user) return null
 
@@ -88,6 +90,12 @@ export function NavbarUserMenu() {
           <Sparkles className="text-neutral-400" />
           Release notes
         </DropdownMenuItem>
+        {isAdmin && (
+          <DropdownMenuItem data-testid={TEST_IDS.navbar.userMenu.auditExport} onSelect={() => navigate('auditExport')}>
+            <FileArchive className="text-neutral-400" />
+            Business Audit Export
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuSeparator />
         <DropdownMenuItem
