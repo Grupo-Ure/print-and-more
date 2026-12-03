@@ -236,6 +236,33 @@ export function csvRows(text: string): Record<string, string>[] {
   return rows.map(row => Object.fromEntries(header.map((column, position) => [column, row[position] ?? ''])))
 }
 
+/** The format the page writes as a PDF. */
+export const PDF_FORMAT = 'pdf'
+
+/** The statement's line naming a period, as the PDF prints it: both days as `dd.MM.yyyy`. */
+export function pdfPeriodLine({ from, to }: AuditExportPeriod): string {
+  const day = (isoDate: string): string => isoDate.split('-').reverse().join('.')
+  return `Period: ${day(from)} to ${day(to)}`
+}
+
+/** How the PDF's entries table names the order an entry concerns. */
+export function pdfOrderRecord(orderNumber: string): string {
+  return `Order ${orderNumber}`
+}
+
+/** A text-showing operator's string in an uncompressed PDF content stream: `(…) Tj`. */
+const PDF_TEXT_STRING = /\(((?:\\.|[^\\)])*)\)\s*Tj/g
+
+/**
+ * The text a downloaded PDF shows, one string per line, read straight from
+ * its content streams: the app writes the PDF uncompressed, with the standard
+ * fonts, so each piece of text is a literal string there.
+ */
+export async function downloadedPdfText(filePath: string): Promise<string> {
+  const content = (await readFile(filePath)).toString('latin1')
+  return [...content.matchAll(PDF_TEXT_STRING)].map(([, text]) => text.replace(/\\(.)/g, '$1')).join('\n')
+}
+
 /** The document a JSON export saved, read back from the file the download wrote. */
 export async function downloadedDocument(filePath: string): Promise<AuditExportDocument> {
   const content = await readFile(filePath, 'utf8')
