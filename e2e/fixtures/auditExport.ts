@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises'
+import { strFromU8, unzipSync } from 'fflate'
+import type { TestCustomer } from './customers'
 import { addDays, format, parseISO } from 'date-fns'
 import { Constants, type Database } from '../../src/types/supabase'
 
@@ -156,6 +158,83 @@ export function exportedApprovalRequest(document: AuditExportDocument, requestId
 export const TOKEN_HASH_COLUMN = 'token_hash'
 
 // ── The page's file ───────────────────────────────────────────────────────
+
+/** The format the page writes as a `.zip` of CSV files. */
+export const CSV_FORMAT = 'csv'
+
+/** The files a CSV archive holds: the statement, then one file per kind of record. */
+export const ARCHIVE_FILE_NAMES = [
+  'statement.csv',
+  'entries.csv',
+  'orders.csv',
+  'products.csv',
+  'customers.csv',
+  'files.csv',
+  'product_files.csv',
+  'time_logs.csv',
+  'approval_requests.csv',
+  'approval_request_files.csv',
+  'sent_emails.csv',
+  'stamp_models.csv',
+  'textile_variants.csv',
+  'users.csv',
+  'erasure_runs.csv',
+]
+
+/** A customer whose name holds the CSV separator and a quote — both must survive the archive unchanged. */
+export const SEPARATOR_AND_QUOTE_CUSTOMER = {
+  name: 'E2E Müller; "Print" & Co',
+  email: 'separator-quote@e2e.local',
+} as const satisfies TestCustomer
+
+/** The byte-order mark each CSV file starts with. */
+const BYTE_ORDER_MARK = '﻿'
+
+/** A CSV archive the download wrote, read back as its files' text by name. */
+export async function downloadedArchive(filePath: string): Promise<Record<string, string>> {
+  const files = unzipSync(new Uint8Array(await readFile(filePath)))
+  return Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, strFromU8(bytes)]))
+}
+
+/**
+ * The rows of one CSV file, each keyed by the header's column names: a reader
+ * for the export's own dialect — semicolons, double quotes doubled inside a
+ * quoted value, CRLF line ends, a byte-order mark first.
+ */
+export function csvRows(text: string): Record<string, string>[] {
+  const lines: string[][] = []
+  let cells: string[] = []
+  let value = ''
+  let isQuoted = false
+  const content = text.startsWith(BYTE_ORDER_MARK) ? text.slice(BYTE_ORDER_MARK.length) : text
+  for (let index = 0; index < content.length; index += 1) {
+    const character = content[index]
+    if (isQuoted) {
+      if (character === '"' && content[index + 1] === '"') {
+        value += '"'
+        index += 1
+      } else if (character === '"') {
+        isQuoted = false
+      } else {
+        value += character
+      }
+      continue
+    }
+    if (character === '"') isQuoted = true
+    else if (character === ';') {
+      cells.push(value)
+      value = ''
+    } else if (character === '\r' && content[index + 1] === '\n') {
+      cells.push(value)
+      lines.push(cells)
+      cells = []
+      value = ''
+      index += 1
+    } else value += character
+  }
+  const [header = [], ...rows] = lines
+  return rows.map(row => Object.fromEntries(header.map((column, position) => [column, row[position] ?? ''])))
+}
 
 /** The document a JSON export saved, read back from the file the download wrote. */
 export async function downloadedDocument(filePath: string): Promise<AuditExportDocument> {
