@@ -83,38 +83,39 @@ identifiers, names, or strings.
 **Issue tracking** — work is tracked in **Jira**, project **Print And More**
 (issue key prefix `MKS`). When asked about tasks/tickets, look there first.
 
-**Project documentation lives in Obsidian.**
+**Project documentation lives in Notion; process maps in Obsidian.**
 
 The documentation that describes the *business* — how the shop works, what a
-feature is meant to do, what was agreed with the client — is written in the
-**Obsidian vault, folder `Print And More`** (on this machine
-`/mnt/c/Users/brian/Documents/Obsidian Vault/Print And More/`; index note
-`Print And More.md`). It is deliberately **not** kept in this repository, and
-it is **a source of truth to consult when assessing or planning work**,
-alongside the code and Jira.
+feature is meant to do, what was agreed with the client — is written in
+**Notion, workspace `pam`, page *App documentation***: the requirements pages,
+the mirrors of the technical plans, the E2E test plan (the *Tests* database,
+which is also the review tracker), the client briefs and the meeting notes. It
+is deliberately **not** kept in this repository, and it is **a source of truth
+to consult when assessing or planning work**, alongside the code and Jira.
 
-- **Written there:** process maps (`.bpmn` plus the note that embeds it — see
-  the `process-map` skill), the written plan for a workflow or feature, the
-  client-facing documents (what we sent the client, what came back), test
-  plans and system documentation meant to be walked through with the shop,
-  settings and catalog documentation, diagrams. The test: if the audience is
-  the client or the business rather than someone editing this codebase, it is
-  a vault note.
+The **process maps** are the one exception: they stay in the **Obsidian
+vault, folder `Print And More`** (on this machine
+`/mnt/c/Users/brian/Documents/Obsidian Vault/Print And More/`), as a `.bpmn`
+plus the note that embeds it — see the `process-map` skill.
+
+- **Written in Notion:** the requirement for a workflow or feature, the
+  client-facing documents (what we sent the client, what came back), the test
+  plan, system, settings and catalog documentation, and a mirror of each
+  technical plan. The test: if the audience is the client or the business
+  rather than someone editing this codebase, it is a Notion page.
 - **Stays in the repo:** documentation that only makes sense next to the code
   — [DOCS.md](DOCS.md) and [docs/](docs/) (coding standards, skill docs, tool
   reference), the e2e suite's own README and its test registry, the rename
-  maps, and the stream records in [.plans/](.plans/).
-- **Conventions:** one note per subject, named in sentence case with spaces
-  (`Shipping plan.md`, `Shipping client review.md`); notes reference each
-  other with `[[wikilinks]]`, not with repo paths, and are listed on the index
-  note. A map note describes the **target state** and is kept current; a plan
-  note carries the same `Created:` / `Finished:` header as a repo plan and is
-  a record once finished.
-- **Vault first, code second.** A feature is thought through, written up and
-  agreed in Obsidian before it is built, so the vault is where expectations
+  maps, and the technical plans and stream records in [.plans/](.plans/).
+- **Conventions:** one page per subject, under the section of *App
+  documentation* it belongs to. A map describes the **target state** and is
+  kept current; a plan page carries the same `Created:` / `Finished:` header
+  as a repo plan and is a record once finished.
+- **Requirements first, code second.** A feature is thought through, written
+  up and agreed in Notion before it is built, so Notion is where expectations
   are settled and the place to read before proposing work. When the code and
-  the vault note disagree, that is a discrepancy to raise — don't silently
-  change the code to match the note, or the note to match the code.
+  the requirement disagree, that is a discrepancy to raise — don't silently
+  change the code to match the page, or the page to match the code.
 
 **Where things go**
 - **CLAUDE.md** (this file) — stable architecture, domain model, workflows. No
@@ -122,11 +123,12 @@ alongside the code and Jira.
 - **[DOCS.md](DOCS.md)** — documentation index; entry point to
   [docs/](docs/) (coding standards, skill docs, reference). Consult it for the
   architectural patterns to follow.
-- **Obsidian vault `Print And More/`** — the business and client-facing
-  documentation: process maps, workflow plans, client reviews, system and
-  settings documentation. Outside the repo; see "Project documentation lives
-  in Obsidian" above. New documents of that kind are created there, not under
-  `.plans/`.
+- **Notion `pam` → *App documentation*** — the business and client-facing
+  documentation: requirements, client reviews, the test plan, system and
+  settings documentation, plan mirrors. **Obsidian vault `Print And More/`** —
+  the process maps only. Both outside the repo; see "Project documentation
+  lives in Notion; process maps in Obsidian" above. New documents of that kind
+  are created there, not under `.plans/`.
 - **[.plans/](.plans/)** — one file per work stream: the decisions it locked,
   the packages it shipped, and what each one found. It is the project's
   **history**, not a reference that tracks the current code — see "Plans are
@@ -135,9 +137,9 @@ alongside the code and Jira.
   [electron_workplan.md](.plans/electron_workplan.md) (the Electron port),
   [JOB_ELIMINATION.md](.plans/JOB_ELIMINATION.md) (the product replacing the
   job as the unit of work), [DB_RENAME_MAP.md](.plans/DB_RENAME_MAP.md) (the
-  German→English schema rename). It keeps the engineering record of the
-  streams already in it; a new workflow plan or client document belongs in the
-  vault instead.
+  German→English schema rename). A new stream's technical plan is written
+  here and mirrored in Notion; its requirement and any client document belong
+  in Notion only.
 - **`package.json`** = library versions; CSS files = UI dimensions. Don't
   duplicate those into prose.
 
@@ -165,10 +167,10 @@ This is why `DB_RENAME_MAP.md` still describes the schema as it stood after
 the German→English rename and says nothing about the job elimination that
 came later.
 
-The same holds for a **plan note in the Obsidian vault**: it carries the same
-header and is equally a record once finished. The **process maps and their
-notes are the exception** — they describe the target state of the business
-process, so they are edited as that process changes.
+The same holds for a **plan page in Notion**: it carries the same header and
+is equally a record once finished. The **process maps and their notes are the
+exception** — they describe the target state of the business process, so they
+are edited as that process changes.
 
 ## Tech Stack
 
@@ -428,7 +430,12 @@ wording, by the migration of the feature that owns the mail, and a mail
 without one is not sent) and *Customer approval* (admins;
 [`ApprovalSettings`](src/components/settings/ApprovalSettings.tsx), the
 approval link's validity and how long proofs are kept after billing, from
-`customer_approval_settings`); `ProfilePage`. Shared stock UI
+`customer_approval_settings`) and *Record retention* (admins;
+[`RecordRetentionSettings`](src/components/settings/RecordRetentionSettings.tsx),
+how many years every record is kept before it is erased, from
+`record_retention_settings`, a change confirming first; below it what the
+next run would erase, when the erasure last ran, and the runs of
+`record_erasure_runs` that erased something); `ProfilePage`. Shared stock UI
 (booking fields, movement views, reorder list) lives in
 [`src/components/stock/`](src/components/stock/).
 
@@ -646,6 +653,28 @@ open; the database, which finishes an order, never sees it either.
   `NOT NULL` with its default and a check of at least one day. Readable by
   all, admin-updatable; nobody inserts or deletes. Service
   [`customerApprovalSettingsService`](src/services/customerApprovalSettingsService.ts).
+- **Record erasure** — every record is erased from the database once its
+  retention period has ended, and never before. The period is
+  `record_retention_settings.retention_years` (exactly one row, like
+  `customer_approval_settings`; default 10, checked 6–30; readable by all,
+  admin-updatable, set in Settings → *Record retention*; service
+  [`recordRetentionService`](src/services/recordRetentionService.ts)). A
+  record is an order with everything that belongs to it, a customer with
+  their own history entries, a stock entry without an order, or a mail
+  without an order (the backup alerts). It is **due** once the calendar year
+  of its last change (`fn_record_year`, `Europe/Berlin`) lies more than the
+  period before the current year — an order's last change is its newest
+  history entry, a customer's their newest own entry, and a customer is due
+  only once every order of theirs is. `list_records_due_for_erasure` is that
+  rule in one place (admins may call it); `fn_erase_expired_records`
+  (service role only; a daily `pg_cron` job at 02:00 UTC, and the last step
+  of restoring a backup) erases everything due in one transaction: the
+  proof copies a due order still has in storage, then each order's history
+  entries, products and the order, the stock entries, the order-less mails,
+  and the customers with no order left. Each run is a row of
+  `record_erasure_runs`, counts only. Backups are not touched: a record
+  leaves them when the last backup holding it is deleted. The plan is
+  [.plans/RECORD_ERASURE.md](.plans/RECORD_ERASURE.md).
 - **Retired ERP export** — the `ERP_EXPORTED` history event is the one
   trace left of an export feature the shop retired; its table and the
   order flag were dropped. Rows that carry the event still render with
@@ -877,7 +906,10 @@ The rules live in one place each:
   file linked to a released product is not deleted, and a time log is
   deleted only while the product is open. The client hides what the
   database would refuse — a refusal reaches a user only through a stale
-  view. The plan is the vault note *GoBD record protection*.
+  view. The protection lasts for the record's retention period, which ends
+  in its erasure (see *Record erasure* under the domain model); the
+  erasure runs as the owner and changes none of the guards. The plan is the
+  vault note *GoBD record protection*.
 - **PDF production sheet** — one sheet per product, from the product header
   ([`src/lib/pdf/productionSheet.ts`](src/lib/pdf/productionSheet.ts)): a
   label/value list of the product's set spec fields, with a textile batch's
@@ -926,7 +958,8 @@ The rules live in one place each:
   — never a dashboard edit or a change to an applied migration.
 - **Open refactor streams** (see `.plans/`): value-rename of stored enum strings
   to English; the i18next UI-string pass. Don't fold these into unrelated work.
-- Business-process and client-facing documentation is in the Obsidian vault
-  `Print And More/`, not in this repo. Read the relevant note before planning
-  a feature or judging whether current behaviour is correct — it is what the
-  client agreed to.
+- Business and client-facing documentation is in Notion (`pam` → *App
+  documentation*), process maps in the Obsidian vault `Print And More/`;
+  neither is in this repo. Read the relevant page before planning a feature
+  or judging whether current behaviour is correct — it is what the client
+  agreed to.

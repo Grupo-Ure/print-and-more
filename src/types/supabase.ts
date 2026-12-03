@@ -827,6 +827,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"record_erasure_runs": {
+                  Row: {
+                    "customers": number,"cutoff_year": number,"emails": number,"files": number,"held_back_orders": number,"history_entries": number,"id": string,"orders": number,"products": number,"ran_at": string,"retention_years": number,"stock_bookings": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "customers": number,"cutoff_year": number,"emails": number,"files": number,"held_back_orders": number,"history_entries": number,"id"?: string,"orders": number,"products": number,"ran_at"?: string,"retention_years": number,"stock_bookings": number
+                  }
+                  Update: {
+                    "customers"?: number,"cutoff_year"?: number,"emails"?: number,"files"?: number,"held_back_orders"?: number,"history_entries"?: number,"id"?: string,"orders"?: number,"products"?: number,"ran_at"?: string,"retention_years"?: number,"stock_bookings"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"record_retention_settings": {
+                  Row: {
+                    "id": boolean,"retention_years": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"retention_years"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"retention_years"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"refill_ink_products": {
                   Row: {
                     "color": string | null,"ink_type": string | null,"product_id": string
@@ -1398,6 +1426,27 @@ isOneToOne: true
 "fn_department_abbreviation":
 { Args: { "dept": Database["public"]['Enums']["department"] }; Returns: string
                            },
+"fn_erase_expired_records":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "customers": number,
+"cutoff_year": number,
+"emails": number,
+"files": number,
+"held_back_orders": number,
+"history_entries": number,
+"id": string,
+"orders": number,
+"products": number,
+"ran_at": string,
+"retention_years": number,
+"stock_bookings": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "record_erasure_runs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "fn_expire_approval_requests":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -1430,6 +1479,9 @@ isOneToOne: true
                            },
 "fn_record_product_created":
 { Args: { "p_product_id": string }; Returns: undefined
+                           },
+"fn_record_year":
+{ Args: { "ts": string }; Returns: number
                            },
 "fn_start_due_backup":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -1473,6 +1525,11 @@ isOneToOne: true
 "list_queued_emails":
 { Args: { "order_id": string }; Returns: {
               "attempts": number,"due_at": string,"msg_id": number,"product_id": string,"queued_at": string,"template": string
+            }[]
+                           },
+"list_records_due_for_erasure":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"kind": string,"record_year": number
             }[]
                            },
 "queue_email":

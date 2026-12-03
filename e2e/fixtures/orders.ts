@@ -3,7 +3,8 @@
  * Adds the orders view's page object (`ordersPage`) and the per-test data of
  * that view (`customer`, `order`, `product`, `newCustomer`,
  * `departmentDefault`, `developer`, `customerApprovalSettings`, `backupSettings`,
- * `backupJob`, `backupJobs`, `backupDispatch`, `backupAlerts`).
+ * `recordRetentionSettings`, `recordErasure`, `erasureRun`, `backupJob`, `backupJobs`,
+ * `backupDispatch`, `backupAlerts`).
  *
  * Fixtures only seed data and reload so the app can see it. They never
  * navigate: getting to the order or product under test is the test's own Setup
@@ -18,6 +19,12 @@ import { NEW_CUSTOMER, TEST_CUSTOMER, type TestCustomer } from './customers'
 import { OTHER_PRODUCT } from './products'
 import { DEFAULT_CUSTOMER_APPROVAL_SETTINGS, type CustomerApprovalSettingsSeed } from './customerApprovalSettings'
 import { DEFAULT_BACKUP_SETTINGS, type BackupSettingsSeed } from './backupSettings'
+import {
+  DEFAULT_RECORD_RETENTION_SETTINGS,
+  ERASING_RUN,
+  type ErasureRunSeed,
+  type RecordRetentionSettingsSeed,
+} from './recordRetention'
 import { DELIVERED_BACKUP_JOB, WAITING_BACKUP_JOB, type BackupJobSeed, type TestBackupJob } from './backupJobs'
 import { OPEN_BACKUP_DISPATCH, type BackupDispatchSeed, type TestBackupDispatch } from './backupDispatches'
 import { EMPTY_PREPRESS_DEFAULT, type DepartmentDefaultSeed } from './departments'
@@ -25,7 +32,7 @@ import { APPROVAL_FILE } from './files'
 import { IN_STOCK_STAMP_MODEL, OUT_OF_STOCK_STAMP_MODEL } from './stamps'
 import { IN_STOCK_TEXTILE_CHAIN } from './textiles'
 import { ADMIN_AS_DEVELOPER, type TestUser } from './users'
-import type { ProductSeed, TestCustomerRow, TestFile, TestOrder, TestProduct } from '../support/database'
+import type { ProductSeed, RecordErasureRun, TestCustomerRow, TestFile, TestOrder, TestProduct } from '../support/database'
 import { NavbarPOM } from '../pom/NavbarPOM'
 import { OrdersPOM } from '../pom/OrdersPOM'
 
@@ -163,6 +170,23 @@ export type TestDepartmentDefault = {
   userId: string | null
 }
 
+/** The record erasure as a spec runs it: one call is one run, returned as recorded. */
+export type RecordErasure = {
+  run: () => Promise<RecordErasureRun>
+}
+
+/** A run of the erasure the `erasureRun` fixture recorded: its id and when it ran. */
+export type TestErasureRun = {
+  id: string
+  ranAt: string
+}
+
+/** The moment an `ErasureRunSeed` names, produced at call time. */
+function erasureRunTime(ranAt: ErasureRunSeed['ranAt']): string {
+  // 02:00 in the shop's time zone on 1 January is 01:00 UTC.
+  return ranAt === 'firstOfJanuary' ? `${new Date().getFullYear()}-01-01T01:00:00Z` : new Date().toISOString()
+}
+
 type OrdersViewFixtures = {
   /**
    * The catalog rows the product seeds reference (two stamp models, one
@@ -242,6 +266,25 @@ type OrdersViewFixtures = {
    * reaches the next one.
    */
   backupSettings: BackupSettingsSeed
+  /**
+   * The record retention setting at its default, written onto the one row
+   * before the test and again after it — so a period a test changed in the
+   * app does not reach the next one.
+   */
+  recordRetentionSettings: RecordRetentionSettingsSeed
+  /**
+   * The record erasure, run on demand through the runner's connection the
+   * way the cron job runs it. Every run a test records is deleted after it.
+   */
+  recordErasure: RecordErasure
+  /** What `erasureRun` records; override per describe block with `test.use({ erasureRunSeed })`. */
+  erasureRunSeed: ErasureRunSeed
+  /**
+   * A run of the erasure, as `erasureRunSeed` describes it, recorded before
+   * the test and deleted after it. The app is reloaded so the Settings page
+   * reads it.
+   */
+  erasureRun: TestErasureRun
   /** What `backupJob` inserts; override per describe block with `test.use({ backupJobSeed })`. */
   backupJobSeed: BackupJobSeed
   /** One backup job, as `backupJobSeed` describes it, inserted before the test and removed after it. */
@@ -318,6 +361,7 @@ export const test = base.extend<OrdersViewFixtures>({
   developerSeed: [ADMIN_AS_DEVELOPER, { option: true }],
   customerApprovalSettingsSeed: [DEFAULT_CUSTOMER_APPROVAL_SETTINGS, { option: true }],
   backupSettingsSeed: [DEFAULT_BACKUP_SETTINGS, { option: true }],
+  erasureRunSeed: [ERASING_RUN, { option: true }],
   backupJobSeed: [WAITING_BACKUP_JOB, { option: true }],
   backupJobSeeds: [[], { option: true }],
   backupDispatchSeed: [OPEN_BACKUP_DISPATCH, { option: true }],
@@ -411,6 +455,38 @@ export const test = base.extend<OrdersViewFixtures>({
 
     await use(backupSettingsSeed)
     await database.updateBackupSettings(DEFAULT_BACKUP_SETTINGS)
+  },
+
+  erasureRun: async ({ page, navbar, database, erasureRunSeed }, use) => {
+    const { ranAt: when, ...counts } = erasureRunSeed
+    const ranAt = erasureRunTime(when)
+    const id = await database.createErasureRun(counts, ranAt)
+    await reloadApp(page, navbar)
+
+    await use({ id, ranAt })
+    await database.removeErasureRuns([id])
+  },
+
+  recordErasure: async ({ database }, use) => {
+    const runIds: string[] = []
+
+    await use({
+      run: async () => {
+        const run = await database.eraseExpiredRecords()
+        runIds.push(run.id)
+        return run
+      },
+    })
+    await database.removeErasureRuns(runIds)
+  },
+
+  recordRetentionSettings: async ({ page, navbar, database }, use) => {
+    await database.updateRecordRetentionSettings(DEFAULT_RECORD_RETENTION_SETTINGS)
+    // The app caches the setting; reload so the Settings page shows the default.
+    await reloadApp(page, navbar)
+
+    await use(DEFAULT_RECORD_RETENTION_SETTINGS)
+    await database.updateRecordRetentionSettings(DEFAULT_RECORD_RETENTION_SETTINGS)
   },
 
   backupJob: async ({ database, backupJobSeed }, use) => {

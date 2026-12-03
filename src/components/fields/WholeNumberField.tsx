@@ -55,7 +55,12 @@ export function WholeNumberField({
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') event.currentTarget.blur()
+    if (event.key === 'Enter') {
+      // No keypress follows: a confirmation the save opens takes the focus, and
+      // the same Enter would otherwise click its first button (Cancel).
+      event.preventDefault()
+      event.currentTarget.blur()
+    }
     if (event.key === 'Escape') setDraft(null)
   }
 

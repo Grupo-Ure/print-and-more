@@ -65,7 +65,8 @@ e2e/
 │  └─ booking.spec.ts             a booking by hand on a stock page: the row's stock and the line in the movement list
 ├─ settings-page/
 │  ├─ departments.spec.ts         the default assignee per department and stage
-│  └─ emails.spec.ts              a mail's delay and on/off switch, as the next queued mail sees them
+│  ├─ emails.spec.ts              a mail's delay and on/off switch, as the next queued mail sees them
+│  └─ record-retention.spec.ts    the record retention period: changed after a confirmation, refused below six years
 ├─ email-runtime/
 │  ├─ transport.spec.ts           what one drain of the email queue does: send and record, wait, refuse, give up
 │  ├─ settings.spec.ts            what a template's settings change about a drain: the repeat, its maximum, a mail switched off

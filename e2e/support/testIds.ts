@@ -667,6 +667,27 @@ export const TEST_IDS = {
       /** Days proof copies are kept after billing; `data-value` = the stored retention_days. */
       retentionDays: 'approval-settings-retention-days',
     },
+    records: {
+      root: 'record-retention-settings',
+      /** Years every record is kept after the end of its last change's year; `data-value` = the stored retention_years. */
+      retentionYears: 'record-retention-settings-retention-years',
+      /** What the next run would erase; `data-orders`, `data-customers`, `data-stock-bookings`, `data-emails` = the counts, empty while loading. */
+      nextRun: 'record-retention-settings-next-run',
+      /** When the erasure last ran; `data-ran-at` = the run's time, empty before the first run. */
+      lastRun: 'record-retention-settings-last-run',
+      /** The runs that erased something, newest first. */
+      runs: {
+        root: 'record-erasure-runs',
+        /** Shown instead of the rows while no run has erased anything. */
+        empty: 'record-erasure-runs-empty',
+        /**
+         * One per run that erased something; `data-run-id`, `data-ran-at`, and
+         * `data-orders`, `data-products`, `data-files`, `data-customers`,
+         * `data-stock-bookings`, `data-emails`, `data-history-entries` = its counts.
+         */
+        row: 'record-erasure-runs-row',
+      },
+    },
     /** Every number field carries `data-value` = the stored value; every text field `data-value` = the stored text, empty while unset. */
     backups: {
       root: 'backup-settings',

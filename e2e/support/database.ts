@@ -10,6 +10,7 @@ import { BACKUP_FILE_CONTENT, type BackupJobSeed, type TestBackupJob } from '../
 import type { BackupSettingsSeed } from '../fixtures/backupSettings'
 import type { TestCustomer } from '../fixtures/customers'
 import type { CustomerApprovalSettingsSeed } from '../fixtures/customerApprovalSettings'
+import type { RecordRetentionSettingsSeed } from '../fixtures/recordRetention'
 import type { EmailSettingPatch, EmailSettingRow, QueuedEmailSeed, SentEmailSeed } from '../fixtures/emailMessages'
 import type { TestUser } from '../fixtures/users'
 
@@ -21,6 +22,15 @@ type DeliveryType = Database['public']['Enums']['delivery_type']
 type PaymentMethod = Database['public']['Enums']['payment_method']
 type ProductStatus = Database['public']['Enums']['product_status']
 type HistoryEvent = Database['public']['Enums']['history_event']
+
+/** One run of the record erasure, as `fn_erase_expired_records` records and returns it. */
+export type RecordErasureRun = Database['public']['Tables']['record_erasure_runs']['Row']
+
+/** How many records of each kind a run erased, as a seeded run records them. */
+export type ErasureRunCounts = Pick<
+  RecordErasureRun,
+  'orders' | 'products' | 'files' | 'customers' | 'stock_bookings' | 'emails' | 'history_entries'
+>
 
 /** One row of list_queued_emails: a message still on the queue for an order. */
 export type QueuedEmailRow = Database['public']['Functions']['list_queued_emails']['Returns'][number]
@@ -329,6 +339,21 @@ export class TestDatabase {
   async updateCustomerApprovalSettings(seed: CustomerApprovalSettingsSeed): Promise<void> {
     const { error } = await this.client.from('customer_approval_settings').update(seed).eq('id', true)
     if (error) throw error
+  }
+
+  // ── Record retention settings ────────────────────────────────────────────
+
+  /** Writes the record retention setting onto the one row, replacing whatever it held. */
+  async updateRecordRetentionSettings(seed: RecordRetentionSettingsSeed): Promise<void> {
+    const { error } = await this.client.from('record_retention_settings').update(seed).eq('id', true)
+    if (error) throw error
+  }
+
+  /** The record retention period as stored. */
+  async recordRetentionYears(): Promise<number> {
+    const { data, error } = await this.client.from('record_retention_settings').select('retention_years').single()
+    if (error) throw error
+    return data.retention_years
   }
 
   // ── Backup settings ──────────────────────────────────────────────────────
@@ -1521,5 +1546,135 @@ export class TestDatabase {
     const rows = Array.from({ length: count }, () => ({ order_id: orderId, event_type: eventType }))
     const { error } = await this.client.from('history').insert(rows)
     if (error) throw error
+  }
+
+  // ── Record erasure ───────────────────────────────────────────────────────
+  //
+  // A record is due by the year of its last change, so a spec dates its
+  // records back; the runner's connection is exempt from the guards that
+  // keep a record's dates for the app. A row is dated before its entries:
+  // changing it may write an entry of today, which the entries' update then
+  // dates back too.
+
+  /** Runs the record erasure the way the cron job runs it, and returns the run it recorded. */
+  async eraseExpiredRecords(): Promise<RecordErasureRun> {
+    const { data, error } = await this.client.rpc('fn_erase_expired_records')
+    if (error) throw error
+    return data
+  }
+
+  /**
+   * Records a run of the erasure with those counts at that moment, as if the
+   * erasure had run then under a 10-year period. Returns its id.
+   */
+  async createErasureRun(counts: ErasureRunCounts, ranAt: string): Promise<string> {
+    const retentionYears = 10
+    const { data, error } = await this.client
+      .from('record_erasure_runs')
+      .insert({
+        ran_at: ranAt,
+        retention_years: retentionYears,
+        cutoff_year: new Date(ranAt).getFullYear() - retentionYears - 1,
+        held_back_orders: 0,
+        ...counts,
+      })
+      .select('id')
+      .single()
+    if (error) throw error
+    return data.id
+  }
+
+  /** Deletes the recorded runs. */
+  async removeErasureRuns(runIds: string[]): Promise<void> {
+    if (runIds.length === 0) return
+    const { error } = await this.client.from('record_erasure_runs').delete().in('id', runIds)
+    if (error) throw error
+  }
+
+  /** Dates the order and every history entry about it back to that moment, so its last change lies there. */
+  async backdateOrderRecord(orderId: string, at: string): Promise<void> {
+    const { error: orderError } = await this.client.from('orders').update({ created_at: at }).eq('id', orderId)
+    if (orderError) throw orderError
+    const { error } = await this.client.from('history').update({ created_at: at }).eq('order_id', orderId)
+    if (error) throw error
+  }
+
+  /** Dates the customer and their own history entries (those about no order) back to that moment. */
+  async backdateCustomerRecord(customerId: string, at: string): Promise<void> {
+    const { error: customerError } = await this.client.from('customers').update({ created_at: at }).eq('id', customerId)
+    if (customerError) throw customerError
+    const { error } = await this.client
+      .from('history')
+      .update({ created_at: at })
+      .eq('customer_id', customerId)
+      .is('order_id', null)
+    if (error) throw error
+  }
+
+  /** Releases the product to production as the login would, through `release_to_production`; throws if refused. */
+  async releaseToProductionAs(user: TestUser, productId: string): Promise<void> {
+    const client = await this.asUser(user)
+    const { error } = await client.rpc('release_to_production', { product_id: productId })
+    if (error) throw error
+  }
+
+  /** Cancels the order as the login would from its header, through `cancel_order`; throws if refused. */
+  async cancelOrderAs(user: TestUser, orderId: string): Promise<void> {
+    const client = await this.asUser(user)
+    const { error } = await client.rpc('cancel_order', { p_order_id: orderId })
+    if (error) throw error
+  }
+
+  /** Books stock as the login would on a stock page, through `book_stock`; throws if refused. */
+  async bookStockAs(user: TestUser, booking: Database['public']['Functions']['book_stock']['Args']): Promise<void> {
+    const client = await this.asUser(user)
+    const { error } = await client.rpc('book_stock', booking)
+    if (error) throw error
+  }
+
+  /** Dates one history entry back to that moment. */
+  async backdateHistoryEntry(historyId: string, at: string): Promise<void> {
+    const { error } = await this.client.from('history').update({ created_at: at }).eq('id', historyId)
+    if (error) throw error
+  }
+
+  /** Records a mail about no order (a backup alert) as sent at that moment. Returns its id. */
+  async createOrderlessSentEmail(seed: SentEmailSeed, sentAt: string): Promise<string> {
+    const { data, error } = await this.client
+      .from('sent_emails')
+      .insert({
+        order_id: null,
+        queue_msg_id: -(Date.now() * 1000 + Math.floor(Math.random() * 1000)),
+        provider_id: crypto.randomUUID(),
+        sent_at: sentAt,
+        ...seed,
+      })
+      .select('id')
+      .single()
+    if (error) throw error
+    return data.id
+  }
+
+  /** Deletes the sent mail's record, if it is there. */
+  async removeSentEmail(sentEmailId: string): Promise<void> {
+    const { error } = await this.client.from('sent_emails').delete().eq('id', sentEmailId)
+    if (error) throw error
+  }
+
+  /** Whether the sent mail's record is still there. */
+  async sentEmailExists(sentEmailId: string): Promise<boolean> {
+    const { count, error } = await this.client.from('sent_emails').select('id', { count: 'exact', head: true }).eq('id', sentEmailId)
+    if (error) throw error
+    return (count ?? 0) > 0
+  }
+
+  /** Whether the approval round is still there. */
+  async approvalRequestExists(requestId: string): Promise<boolean> {
+    const { count, error } = await this.client
+      .from('product_approval_requests')
+      .select('id', { count: 'exact', head: true })
+      .eq('id', requestId)
+    if (error) throw error
+    return (count ?? 0) > 0
   }
 }

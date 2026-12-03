@@ -4,22 +4,23 @@
 
 ---
 
-## Business & Client Documentation (Obsidian)
+## Business & Client Documentation (Notion, maps in Obsidian)
 
 This repository holds the **engineering** documentation. The documentation of
-the business — process maps, the written plan for a feature before it is
-built, what was agreed with the client, system, catalog and settings
-documentation, test plans meant for the shop — lives in the **Obsidian vault,
-folder `Print And More`**
-(`/mnt/c/Users/brian/Documents/Obsidian Vault/Print And More/`), whose index
-note is `Print And More.md`.
+the business — the requirement for a feature before it is built, what was
+agreed with the client, system, catalog and settings documentation, the test
+plan, and a mirror of each technical plan — lives in **Notion, workspace
+`pam`, page *App documentation***. The **process maps** live in the
+**Obsidian vault, folder `Print And More`**
+(`/mnt/c/Users/brian/Documents/Obsidian Vault/Print And More/`).
 
-Treat it as **a source of truth on expectations, to be read alongside this
-repository**: the vault is written first and the implementation follows it, so
-a question of the form "what is this supposed to do?" is answered there, not
-by the code. Documents in that category are created in the vault — not under
-`.plans/`, not in `docs/`. The rule and the exact split are in
-[CLAUDE.md](CLAUDE.md), "Project documentation lives in Obsidian".
+Treat both as **a source of truth on expectations, to be read alongside this
+repository**: the requirement is written first and the implementation follows
+it, so a question of the form "what is this supposed to do?" is answered
+there, not by the code. Documents in that category are created in Notion (or,
+for a map, in the vault) — not under `.plans/`, not in `docs/`. The rule and
+the exact split are in [CLAUDE.md](CLAUDE.md), "Project documentation lives in
+Notion; process maps in Obsidian".
 
 ---
 
@@ -88,8 +89,9 @@ Vendor documentation snapshots for the tools these guidelines build on.
 ## How to Use This Documentation
 
 1. **Planning a feature, or judging whether current behaviour is right?** Read
-   the workflow's note in the Obsidian vault first (see above) — that is where
-   the intent and the client's agreement are recorded.
+   the feature's requirement in Notion, and its process map in the Obsidian
+   vault if it has one, first (see above) — that is where the intent and the
+   client's agreement are recorded.
 2. **Starting any work?** Read [Coding Standards](docs/coding-standards.md) first.
 3. **Building a component?** Read [Frontend Designer](docs/skills/skill-frontend-designer.md).
 4. **Adding business logic, types, or Server Actions?** Read [Business Logic Engineer](docs/skills/skill-business-logic.md).
