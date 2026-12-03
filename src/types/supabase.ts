@@ -1408,8 +1408,16 @@ isOneToOne: true
 "duplicate_order":
 { Args: { "new_deadline": string,"new_delivery": Database["public"]['Enums']["delivery_type"],"new_priority": Database["public"]['Enums']["priority_type"],"selected_product_ids": (string)[],"source_order_id": string }; Returns: string
                            },
+"export_business_audit":
+{ Args: { "p_from": string,"p_groups": (string)[],"p_to": string }; Returns: Json
+                           },
 "fn_apply_automatic_status":
 { Args: { "p_product_ids": (string)[] }; Returns: undefined
+                           },
+"fn_audit_export_class":
+{ Args: { "p_event": Database["public"]['Enums']["history_event"],"p_meta": Json,"p_product_id": string }; Returns: {
+              "group_key": string,"transaction_name": string
+            }[]
                            },
 "fn_available_stock":
 { Args: { "p_item_id": string,"p_kind": string }; Returns: number
