@@ -8,6 +8,7 @@ import { isCompletePeriod, previousCalendarYear, type AuditExportPeriod } from '
 import type { AuditExportDocument, AuditExportStatement } from '../lib/auditExport/document'
 import { auditExportJson } from '../lib/auditExport/json'
 import { auditExportArchive } from '../lib/auditExport/archive'
+import { renderAuditExport } from '../lib/auditExport/pdf'
 import { auditExportFileName } from '../lib/auditExport/fileName'
 import { saveFile } from '../lib/auditExport/saveFile'
 import { Login } from '../components/Login'
@@ -36,7 +37,7 @@ type FormatOption = {
   build: (document: AuditExportDocument) => BlobPart
 }
 
-/** The file formats the page offers; PDF joins them in a later package. */
+/** The file formats the page offers. */
 const FORMATS = [
   { key: 'json', label: 'JSON', extension: 'json', type: 'application/json', build: auditExportJson },
   {
@@ -46,6 +47,13 @@ const FORMATS = [
     type: 'application/zip',
     // A zip's bytes; the cast narrows fflate's array to the ArrayBuffer-backed one a Blob takes.
     build: document => auditExportArchive(document) as Uint8Array<ArrayBuffer>,
+  },
+  {
+    key: 'pdf',
+    label: 'PDF',
+    extension: 'pdf',
+    type: 'application/pdf',
+    build: document => renderAuditExport(document).output('arraybuffer'),
   },
 ] as const satisfies readonly FormatOption[]
 
@@ -156,7 +164,7 @@ function AuditExportForm() {
 
         <SettingRow
           title="Format"
-          description="JSON holds the whole document in one file. CSV is one table per kind of record, with the statement, in a .zip archive."
+          description="JSON holds the whole document in one file. CSV is one table per kind of record, with the statement, in a .zip archive. PDF is the readable account: the statement and every transaction, worded as on the History page."
         >
           <div className="flex shrink-0 gap-1">
             {FORMATS.map(candidate => (
