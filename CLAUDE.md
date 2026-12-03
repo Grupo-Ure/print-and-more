@@ -425,7 +425,10 @@ required, month and year selects), the nine groups of the transaction list as ch
 all ticked, and the format — JSON (the document as it is) or CSV (one
 semicolon-separated UTF-8 file per kind of record plus `statement.csv`, in a
 `.zip` written with `fflate`; each file's columns are listed in
-`columns.ts`, checked against the generated row types); *Export* asks the
+`columns.ts`, checked against the generated row types) or PDF (the readable
+account: the statement and every transaction, worded by `historySegments`
+as on the History page; `renderAuditExport`, pure, with `jspdf` as the
+production sheet uses it); *Export* asks the
 database for the document (`auditExportService.fetchDocument`,
 `useAuditExport`) and saves the file as a browser download, which the
 desktop app asks where to save ([src/lib/auditExport/](src/lib/auditExport/));
