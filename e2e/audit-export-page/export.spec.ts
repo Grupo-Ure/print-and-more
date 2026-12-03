@@ -1,5 +1,16 @@
-import { expect, test } from '../fixtures/auth'
-import { STOCK_GROUP, downloadedDocument, pickedPeriod, previousCalendarYear } from '../fixtures/auditExport'
+import { expect, test } from '../fixtures/orders'
+import {
+  ARCHIVE_FILE_NAMES,
+  CSV_FORMAT,
+  SEPARATOR_AND_QUOTE_CUSTOMER,
+  STOCK_GROUP,
+  csvRows,
+  downloadedArchive,
+  downloadedDocument,
+  pickedPeriod,
+  previousCalendarYear,
+  todaysPeriod,
+} from '../fixtures/auditExport'
 import { TEST_USERS } from '../fixtures/users'
 
 // The Business Audit Export page, reached from the account menu. An export
@@ -111,5 +122,50 @@ test.describe('as admin', () => {
     const exported = await downloadedDocument(await download.saved())
     expect(exported.statement.from).toBe(period.from)
     expect(exported.statement.to).toBe(period.to)
+  })
+
+  test('AUD-PAG-008 exporting as CSV downloads an archive holding the statement and one file per kind of record', async ({
+    downloads,
+    auditExportPage,
+  }) => {
+    // Setup
+    await auditExportPage.open()
+
+    // Act
+    await auditExportPage.format(CSV_FORMAT).click()
+    const download = await downloads.next()
+    await auditExportPage.exportButton.click()
+
+    // Assert
+    const archive = await downloadedArchive(await download.saved())
+    const fileNames = Object.keys(archive)
+    expect(new Set(fileNames)).toEqual(new Set(ARCHIVE_FILE_NAMES))
+  })
+})
+
+test.describe('as admin, a customer created today whose name holds a semicolon and a quote', () => {
+  test.use({ user: TEST_USERS.admin, customerSeed: SEPARATOR_AND_QUOTE_CUSTOMER })
+
+  test("AUD-PAG-009 exporting today as CSV keeps the customer's name unchanged in customers.csv", async ({
+    downloads,
+    auditExportPage,
+    customer,
+  }) => {
+    // Setup — the period's calendar open on today, the day the customer was created.
+    const today = todaysPeriod()
+    await auditExportPage.open()
+    await auditExportPage.showPeriodMonthOf(today.from)
+
+    // Act — today as a one-day period, exported as CSV.
+    await auditExportPage.day(today.from).click()
+    await auditExportPage.day(today.to).click()
+    await auditExportPage.format(CSV_FORMAT).click()
+    const download = await downloads.next()
+    await auditExportPage.exportButton.click()
+
+    // Assert
+    const archive = await downloadedArchive(await download.saved())
+    const exportedCustomer = csvRows(archive['customers.csv']).find(row => row.id === customer.id)
+    expect(exportedCustomer?.name).toBe(SEPARATOR_AND_QUOTE_CUSTOMER.name)
   })
 })
