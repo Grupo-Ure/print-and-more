@@ -26,6 +26,12 @@ type HistoryEvent = Database['public']['Enums']['history_event']
 /** One run of the record erasure, as `fn_erase_expired_records` records and returns it. */
 export type RecordErasureRun = Database['public']['Tables']['record_erasure_runs']['Row']
 
+/** How many records of each kind a run erased, as a seeded run records them. */
+export type ErasureRunCounts = Pick<
+  RecordErasureRun,
+  'orders' | 'products' | 'files' | 'customers' | 'stock_bookings' | 'emails' | 'history_entries'
+>
+
 /** One row of list_queued_emails: a message still on the queue for an order. */
 export type QueuedEmailRow = Database['public']['Functions']['list_queued_emails']['Returns'][number]
 
@@ -1555,6 +1561,27 @@ export class TestDatabase {
     const { data, error } = await this.client.rpc('fn_erase_expired_records')
     if (error) throw error
     return data
+  }
+
+  /**
+   * Records a run of the erasure with those counts at that moment, as if the
+   * erasure had run then under a 10-year period. Returns its id.
+   */
+  async createErasureRun(counts: ErasureRunCounts, ranAt: string): Promise<string> {
+    const retentionYears = 10
+    const { data, error } = await this.client
+      .from('record_erasure_runs')
+      .insert({
+        ran_at: ranAt,
+        retention_years: retentionYears,
+        cutoff_year: new Date(ranAt).getFullYear() - retentionYears - 1,
+        held_back_orders: 0,
+        ...counts,
+      })
+      .select('id')
+      .single()
+    if (error) throw error
+    return data.id
   }
 
   /** Deletes the recorded runs. */

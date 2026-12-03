@@ -1,7 +1,9 @@
-import type { RecordErasureRun } from '../support/database'
+import type { ErasureRunCounts, RecordErasureRun } from '../support/database'
 import type { SentEmailSeed } from './emailMessages'
 import { BILLED_STATUS, FINISHED_ORDER, type OrderSeed } from './orders'
-import { DEFAULT_RECORD_RETENTION_SETTINGS } from './recordRetention'
+import { DEFAULT_RECORD_RETENTION_SETTINGS, NOTHING_ERASED } from './recordRetention'
+
+export { NOTHING_ERASED } from './recordRetention'
 
 /** The period the record erasure judges by in these specs: the setting at its shipped default. */
 export const RETENTION_YEARS = DEFAULT_RECORD_RETENTION_SETTINGS.retention_years
@@ -44,26 +46,12 @@ export const ORDERLESS_SENT_EMAIL: SentEmailSeed = {
 }
 
 /** How many records of each kind a run erased. */
-export type ErasedCounts = Pick<
-  RecordErasureRun,
-  'orders' | 'products' | 'files' | 'customers' | 'stock_bookings' | 'emails' | 'history_entries'
->
+export type ErasedCounts = ErasureRunCounts
 
 /** The counts out of a recorded run, without when it ran or the period it used. */
 export function erasedCounts(run: RecordErasureRun): ErasedCounts {
   const { orders, products, files, customers, stock_bookings, emails, history_entries } = run
   return { orders, products, files, customers, stock_bookings, emails, history_entries }
-}
-
-/** A run that found nothing due. */
-export const NOTHING_ERASED: ErasedCounts = {
-  orders: 0,
-  products: 0,
-  files: 0,
-  customers: 0,
-  stock_bookings: 0,
-  emails: 0,
-  history_entries: 0,
 }
 
 /**
