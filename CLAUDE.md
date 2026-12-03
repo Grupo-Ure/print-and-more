@@ -433,7 +433,9 @@ approval link's validity and how long proofs are kept after billing, from
 `customer_approval_settings`) and *Record retention* (admins;
 [`RecordRetentionSettings`](src/components/settings/RecordRetentionSettings.tsx),
 how many years every record is kept before it is erased, from
-`record_retention_settings`; a change confirms first); `ProfilePage`. Shared stock UI
+`record_retention_settings`, a change confirming first; below it what the
+next run would erase, when the erasure last ran, and the runs of
+`record_erasure_runs` that erased something); `ProfilePage`. Shared stock UI
 (booking fields, movement views, reorder list) lives in
 [`src/components/stock/`](src/components/stock/).
 
