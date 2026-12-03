@@ -62,7 +62,7 @@ e2e/
 ├─ history-page/
 │  └─ history-page.spec.ts        the admins' page of every entry: not offered to an employee, an entry without an order, narrowing to a customer or an event, an order number opening its order, the next page loading on scroll
 ├─ audit-export-page/
-│  └─ export.spec.ts              the admins' export page: offered in the account menu to an admin only, the downloaded file's period (as the page starts and as picked in the calendar), producer and groups left out
+│  └─ export.spec.ts              the admins' export page: offered in the account menu to an admin only, the downloaded file's period (as the page starts and as picked in the calendar), producer and groups left out; the CSV archive's files, and a customer name with a semicolon and a quote read back unchanged
 ├─ stock/
 │  └─ booking.spec.ts             a booking by hand on a stock page: the row's stock and the line in the movement list
 ├─ settings-page/
