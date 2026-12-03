@@ -5,8 +5,9 @@ import { useAuditExport } from '../queries/auditExportQueries'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
 import { ALL_AUDIT_EXPORT_GROUPS, AUDIT_EXPORT_GROUPS, type AuditExportGroup } from '../lib/auditExport/groups'
 import { isCompletePeriod, previousCalendarYear, type AuditExportPeriod } from '../lib/auditExport/period'
-import type { AuditExportStatement } from '../lib/auditExport/document'
+import type { AuditExportDocument, AuditExportStatement } from '../lib/auditExport/document'
 import { auditExportJson } from '../lib/auditExport/json'
+import { auditExportArchive } from '../lib/auditExport/archive'
 import { auditExportFileName } from '../lib/auditExport/fileName'
 import { saveFile } from '../lib/auditExport/saveFile'
 import { Login } from '../components/Login'
@@ -26,8 +27,27 @@ const EARLIEST_MONTH = new Date(new Date().getFullYear() - 30, 0)
 /** The newest month the period reaches: nothing is recorded after today. */
 const LATEST_MONTH = new Date()
 
-/** The file formats the page offers; CSV and PDF join JSON in later packages. */
-const FORMATS = [{ key: 'json', label: 'JSON', extension: 'json', type: 'application/json' }] as const
+/** One file format: how the page names it, and how it turns the document into the file's content. */
+type FormatOption = {
+  key: string
+  label: string
+  extension: string
+  type: string
+  build: (document: AuditExportDocument) => BlobPart
+}
+
+/** The file formats the page offers; PDF joins them in a later package. */
+const FORMATS = [
+  { key: 'json', label: 'JSON', extension: 'json', type: 'application/json', build: auditExportJson },
+  {
+    key: 'csv',
+    label: 'CSV',
+    extension: 'zip',
+    type: 'application/zip',
+    // A zip's bytes; the cast narrows fflate's array to the ArrayBuffer-backed one a Blob takes.
+    build: document => auditExportArchive(document) as Uint8Array<ArrayBuffer>,
+  },
+] as const satisfies readonly FormatOption[]
 
 type AuditExportFormat = (typeof FORMATS)[number]['key']
 
@@ -70,7 +90,7 @@ function AuditExportForm() {
       const exported = await exportDocument.mutateAsync({ period, groups })
       saveFile({
         fileName: auditExportFileName(period, chosen.extension),
-        content: auditExportJson(exported),
+        content: chosen.build(exported),
         type: chosen.type,
       })
       setStatement(exported.statement)
@@ -134,7 +154,10 @@ function AuditExportForm() {
           )}
         </div>
 
-        <SettingRow title="Format" description="JSON holds the whole document in one file.">
+        <SettingRow
+          title="Format"
+          description="JSON holds the whole document in one file. CSV is one table per kind of record, with the statement, in a .zip archive."
+        >
           <div className="flex shrink-0 gap-1">
             {FORMATS.map(candidate => (
               <Button
