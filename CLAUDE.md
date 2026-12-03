@@ -430,7 +430,10 @@ wording, by the migration of the feature that owns the mail, and a mail
 without one is not sent) and *Customer approval* (admins;
 [`ApprovalSettings`](src/components/settings/ApprovalSettings.tsx), the
 approval link's validity and how long proofs are kept after billing, from
-`customer_approval_settings`); `ProfilePage`. Shared stock UI
+`customer_approval_settings`) and *Record retention* (admins;
+[`RecordRetentionSettings`](src/components/settings/RecordRetentionSettings.tsx),
+how many years every record is kept before it is erased, from
+`record_retention_settings`; a change confirms first); `ProfilePage`. Shared stock UI
 (booking fields, movement views, reorder list) lives in
 [`src/components/stock/`](src/components/stock/).
 
@@ -648,6 +651,28 @@ open; the database, which finishes an order, never sees it either.
   `NOT NULL` with its default and a check of at least one day. Readable by
   all, admin-updatable; nobody inserts or deletes. Service
   [`customerApprovalSettingsService`](src/services/customerApprovalSettingsService.ts).
+- **Record erasure** — every record is erased from the database once its
+  retention period has ended, and never before. The period is
+  `record_retention_settings.retention_years` (exactly one row, like
+  `customer_approval_settings`; default 10, checked 6–30; readable by all,
+  admin-updatable, set in Settings → *Record retention*; service
+  [`recordRetentionService`](src/services/recordRetentionService.ts)). A
+  record is an order with everything that belongs to it, a customer with
+  their own history entries, a stock entry without an order, or a mail
+  without an order (the backup alerts). It is **due** once the calendar year
+  of its last change (`fn_record_year`, `Europe/Berlin`) lies more than the
+  period before the current year — an order's last change is its newest
+  history entry, a customer's their newest own entry, and a customer is due
+  only once every order of theirs is. `list_records_due_for_erasure` is that
+  rule in one place (admins may call it); `fn_erase_expired_records`
+  (service role only; a daily `pg_cron` job at 02:00 UTC, and the last step
+  of restoring a backup) erases everything due in one transaction: the
+  proof copies a due order still has in storage, then each order's history
+  entries, products and the order, the stock entries, the order-less mails,
+  and the customers with no order left. Each run is a row of
+  `record_erasure_runs`, counts only. Backups are not touched: a record
+  leaves them when the last backup holding it is deleted. The plan is
+  [.plans/RECORD_ERASURE.md](.plans/RECORD_ERASURE.md).
 - **Retired ERP export** — the `ERP_EXPORTED` history event is the one
   trace left of an export feature the shop retired; its table and the
   order flag were dropped. Rows that carry the event still render with
@@ -879,7 +904,10 @@ The rules live in one place each:
   file linked to a released product is not deleted, and a time log is
   deleted only while the product is open. The client hides what the
   database would refuse — a refusal reaches a user only through a stale
-  view. The plan is the vault note *GoBD record protection*.
+  view. The protection lasts for the record's retention period, which ends
+  in its erasure (see *Record erasure* under the domain model); the
+  erasure runs as the owner and changes none of the guards. The plan is the
+  vault note *GoBD record protection*.
 - **PDF production sheet** — one sheet per product, from the product header
   ([`src/lib/pdf/productionSheet.ts`](src/lib/pdf/productionSheet.ts)): a
   label/value list of the product's set spec fields, with a textile batch's
