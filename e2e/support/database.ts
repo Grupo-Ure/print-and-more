@@ -5,6 +5,7 @@ import type { ChildTable } from '../../src/types/product'
 import { createHash, randomBytes } from 'node:crypto'
 import { addDays } from 'date-fns'
 import type { ApprovalRequestSeed } from '../fixtures/approvalRequests'
+import type { AuditExportDocument, AuditExportGroup, AuditExportPeriod } from '../fixtures/auditExport'
 import type { BackupDispatchSeed, RecordedBackupSeed, TestBackupDispatch } from '../fixtures/backupDispatches'
 import { BACKUP_FILE_CONTENT, type BackupJobSeed, type TestBackupJob } from '../fixtures/backupJobs'
 import type { BackupSettingsSeed } from '../fixtures/backupSettings'
@@ -1676,5 +1677,76 @@ export class TestDatabase {
       .eq('id', requestId)
     if (error) throw error
     return (count ?? 0) > 0
+  }
+
+  // ── Business audit export ────────────────────────────────────────────────
+  //
+  // The document export_business_audit returns, asked for as the login would
+  // from the export page; and what a spec needs around it.
+
+  /** The export's document for the period and groups, asked for as the login; throws if refused. */
+  async exportBusinessAuditAs(
+    user: TestUser,
+    period: AuditExportPeriod,
+    groups: readonly AuditExportGroup[],
+  ): Promise<AuditExportDocument> {
+    const client = await this.asUser(user)
+    const { data, error } = await client.rpc('export_business_audit', { p_from: period.from, p_to: period.to, p_groups: [...groups] })
+    if (error) throw error
+    return data as unknown as AuditExportDocument
+  }
+
+  /** Asks for the export's document as the login; the database's answer is returned, not thrown, since refusing is a case. */
+  async tryExportBusinessAuditAs(
+    user: TestUser,
+    period: AuditExportPeriod,
+    groups: readonly AuditExportGroup[],
+  ): Promise<{ error: { code: string } | null }> {
+    const client = await this.asUser(user)
+    const { error } = await client.rpc('export_business_audit', { p_from: period.from, p_to: period.to, p_groups: [...groups] })
+    return { error }
+  }
+
+  /**
+   * The events `fn_audit_export_class` refuses to classify, out of those
+   * named: it raises for an event it does not name, exported or not.
+   */
+  async unclassifiedHistoryEvents(events: readonly HistoryEvent[]): Promise<HistoryEvent[]> {
+    const unclassified: HistoryEvent[] = []
+    for (const event of events) {
+      // An entry about no product with nothing recorded: the generated types
+      // mark every argument required, so the two empty ones are cast.
+      const { error } = await this.client.rpc('fn_audit_export_class', {
+        p_event: event,
+        p_product_id: null as unknown as string,
+        p_meta: null as unknown as Json,
+      })
+      if (error) unclassified.push(event)
+    }
+    return unclassified
+  }
+
+  /** How many history entries the database holds, whatever they are about. */
+  async historyTotal(): Promise<number> {
+    const { count, error } = await this.client.from('history').select('id', { count: 'exact', head: true })
+    if (error) throw error
+    return count ?? 0
+  }
+
+  /** The ids of the product's history entries of that event. */
+  async productHistoryIds(productId: string, eventType: HistoryEvent): Promise<string[]> {
+    const { data, error } = await this.client
+      .from('history')
+      .select('id')
+      .eq('product_id', productId)
+      .eq('event_type', eventType)
+    if (error) throw error
+    return data.map(entry => entry.id)
+  }
+
+  /** Archives the order behind the app's back, as the header's archive action would. */
+  async archiveOrder(orderId: string): Promise<void> {
+    const { error } = await this.client.from('orders').update({ is_archived: true }).eq('id', orderId)
+    if (error) throw error
   }
 }
