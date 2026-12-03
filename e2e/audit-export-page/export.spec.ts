@@ -2,11 +2,15 @@ import { expect, test } from '../fixtures/orders'
 import {
   ARCHIVE_FILE_NAMES,
   CSV_FORMAT,
+  PDF_FORMAT,
   SEPARATOR_AND_QUOTE_CUSTOMER,
   STOCK_GROUP,
   csvRows,
   downloadedArchive,
   downloadedDocument,
+  downloadedPdfText,
+  pdfOrderRecord,
+  pdfPeriodLine,
   pickedPeriod,
   previousCalendarYear,
   todaysPeriod,
@@ -167,5 +171,52 @@ test.describe('as admin, a customer created today whose name holds a semicolon a
     const archive = await downloadedArchive(await download.saved())
     const exportedCustomer = csvRows(archive['customers.csv']).find(row => row.id === customer.id)
     expect(exportedCustomer?.name).toBe(SEPARATOR_AND_QUOTE_CUSTOMER.name)
+  })
+})
+
+test.describe('as admin, exporting as PDF', () => {
+  test.use({ user: TEST_USERS.admin })
+
+  test('AUD-PAG-010 exporting a picked period as PDF downloads a PDF stating that period', async ({
+    downloads,
+    auditExportPage,
+  }) => {
+    // Setup — the period's calendar open on the month of the period to pick.
+    const period = pickedPeriod()
+    await auditExportPage.open()
+    await auditExportPage.showPeriodMonthOf(period.from)
+
+    // Act
+    await auditExportPage.day(period.from).click()
+    await auditExportPage.day(period.to).click()
+    await auditExportPage.format(PDF_FORMAT).click()
+    const download = await downloads.next()
+    await auditExportPage.exportButton.click()
+
+    // Assert
+    const pdfText = await downloadedPdfText(await download.saved())
+    expect(pdfText).toContain(pdfPeriodLine(period))
+  })
+
+  test("AUD-PAG-011 exporting today as PDF downloads a PDF naming the order of today's entry", async ({
+    downloads,
+    auditExportPage,
+    order,
+  }) => {
+    // Setup — the order was created today, which wrote its first entry; the calendar open on today.
+    const today = todaysPeriod()
+    await auditExportPage.open()
+    await auditExportPage.showPeriodMonthOf(today.from)
+
+    // Act — today as a one-day period, exported as PDF.
+    await auditExportPage.day(today.from).click()
+    await auditExportPage.day(today.to).click()
+    await auditExportPage.format(PDF_FORMAT).click()
+    const download = await downloads.next()
+    await auditExportPage.exportButton.click()
+
+    // Assert
+    const pdfText = await downloadedPdfText(await download.saved())
+    expect(pdfText).toContain(pdfOrderRecord(order.orderNumber))
   })
 })
