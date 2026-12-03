@@ -1,5 +1,12 @@
 import { expect, reloadApp, test } from '../fixtures/orders'
-import { EDITED_RETENTION_YEARS, TOO_SHORT_RETENTION_YEARS } from '../fixtures/recordRetention'
+import { DUE_YEARS_AGO, yearsAgo } from '../fixtures/recordErasure'
+import {
+  EDITED_RETENTION_YEARS,
+  ERASING_RUN_COUNTS,
+  NOTHING_ERASED_RUN,
+  ONE_ORDER_DUE,
+  TOO_SHORT_RETENTION_YEARS,
+} from '../fixtures/recordRetention'
 import { CHECK_VIOLATION } from '../fixtures/recordProtection'
 import { TEST_USERS } from '../fixtures/users'
 
@@ -47,4 +54,66 @@ test('SET-RET-004 setting a period below six years is refused', async ({ databas
   // Assert — refused by the period's check, and the period as seeded.
   expect(error?.code).toBe(CHECK_VIOLATION)
   expect(await database.recordRetentionYears()).toBe(recordRetentionSettings.retention_years)
+})
+
+// ── The erasure's runs ────────────────────────────────────────────────────
+
+test.describe('a run that erased records', () => {
+  test('SET-RET-005 opening the section lists the run with its time and counts', async ({ settingsPage, erasureRun }) => {
+    // Setup — the `erasureRun` fixture recorded the run; its time as a number to compare.
+    const { records } = settingsPage
+    const ranAt = Date.parse(erasureRun.ranAt)
+
+    // Act
+    await settingsPage.openSection('records')
+
+    // Assert — the run's row carries what it erased and when it ran.
+    await expect.poll(() => records.runCounts(erasureRun.id)).toEqual(ERASING_RUN_COUNTS)
+    await expect.poll(() => records.runRanAt(erasureRun.id)).toBe(ranAt)
+  })
+})
+
+test.describe('a run that erased nothing, just now', () => {
+  test.use({ erasureRunSeed: NOTHING_ERASED_RUN })
+
+  test('SET-RET-006 the list leaves out a run that erased nothing', async ({ settingsPage, erasureRun }) => {
+    // Setup — the section open and its list of runs loaded.
+    await settingsPage.openSection('records')
+    const { records } = settingsPage
+    await records.waitForRuns()
+
+    // Assert
+    await expect(records.run(erasureRun.id)).toHaveCount(0)
+  })
+
+  test("SET-RET-007 opening the section shows the run's time as the last run", async ({ settingsPage, erasureRun }) => {
+    // Setup — the run's time as a number to compare.
+    const { records } = settingsPage
+    const ranAt = Date.parse(erasureRun.ranAt)
+
+    // Act
+    await settingsPage.openSection('records')
+
+    // Assert
+    await expect.poll(() => records.lastRunAt()).toBe(ranAt)
+  })
+})
+
+test.describe('order last changed eleven years ago', () => {
+  test('SET-RET-008 opening the section counts the order under the next run', async ({
+    settingsPage,
+    database,
+    recordRetentionSettings: _period,
+    order,
+  }) => {
+    // Setup — the order and its entries dated back into a year the period no longer covers.
+    await database.backdateOrderRecord(order.id, yearsAgo(DUE_YEARS_AGO))
+    const { records } = settingsPage
+
+    // Act
+    await settingsPage.openSection('records')
+
+    // Assert
+    await expect.poll(() => records.recordsDue()).toEqual(ONE_ORDER_DUE)
+  })
 })
