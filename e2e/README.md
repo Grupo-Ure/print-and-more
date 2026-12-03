@@ -61,6 +61,8 @@ e2e/
 │  └─ feed.spec.ts                which products the feed lists, the assignee filter (and who it leaves out), the product detail beside it
 ├─ history-page/
 │  └─ history-page.spec.ts        the admins' page of every entry: not offered to an employee, an entry without an order, narrowing to a customer or an event, an order number opening its order, the next page loading on scroll
+├─ audit-export-page/
+│  └─ export.spec.ts              the admins' export page: offered in the account menu to an admin only, the downloaded file's period (as the page starts and as picked in the calendar), producer and groups left out
 ├─ stock/
 │  └─ booking.spec.ts             a booking by hand on a stock page: the row's stock and the line in the movement list
 ├─ settings-page/
@@ -165,8 +167,8 @@ Nothing here is imported by hand; the runner drives it from the config:
 |---|---|
 | `<page>/<feature>/*.spec.ts` | The specs: a folder per page, subfolders per feature (see "Where specs live") |
 | `fixtures/database.ts` | Base of the chain: the worker-scoped `database` connection |
-| `fixtures/electron.ts` | Launches the built app; replaces Playwright's browser `page` |
-| `fixtures/auth.ts` | `user` option + signed-in `page`; `login` / `navbar` / `settingsPage` page objects; `signIn` / `signOut` helpers |
+| `fixtures/electron.ts` | Launches the built app; replaces Playwright's browser `page`; `clipboard` and `downloads` reach the main process — Playwright's `download` event does not fire in Electron, so `downloads.next()` makes the main process save the next download into a temporary folder (removed after the test) instead of asking where |
+| `fixtures/auth.ts` | `user` option + signed-in `page`; `login` / `navbar` / `settingsPage` / `auditExportPage` page objects; `signIn` / `signOut` helpers |
 | `fixtures/users.ts` | The test logins, and which of them the `developer` fixture flags (data fixture) |
 | `fixtures/orders.ts` | `ordersPage` page object + per-test data of the orders view: `customer` (a fresh customer), `order` (a fresh order for it; a billed one dated back by its seed, for the proof purge), `product` (a fresh product in that order), `orderFile` (a file linked to it), `newCustomer` (data for a customer the test creates in the app), `departmentDefault` (one department's default assignee for one stage, emptied afterwards), `developer` (a login flagged as a developer account, unflagged afterwards) — each created/cleaned up around the test. The state `order` and `product` are inserted in comes from the `orderSeed` / `productSeed` options (`test.use({ orderSeed: IN_PROGRESS_ORDER })`); the defaults are an empty quote and an OTHER product in setup. `catalog` (automatic) keeps the stamp models and the textile chain the product seeds reference in the catalog, reset to their seed stock before every test |
 | `fixtures/stock.ts` | `stampStockPage` / `textileStockPage` page objects, for reading stock after a release |
