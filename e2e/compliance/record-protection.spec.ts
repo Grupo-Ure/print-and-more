@@ -336,6 +336,48 @@ test.describe('as admin, in progress, product in production', () => {
   })
 })
 
+// ── An order keeps its customer ───────────────────────────────────────────
+// The invoice rests on who the order is for, so the customer is fixed from the
+// order's creation on, not only once it is finished (CMP-LOCK-006).
+
+test.describe('as admin, quote', () => {
+  test("CMP-LOCK-040 changing the quote's customer is refused", async ({ database, order }) => {
+    // Setup — another customer to move the quote to, and the admin's connection.
+    const other = await database.createCustomer(NEW_CUSTOMER)
+    const asAdmin = await database.asUser(TEST_USERS.admin)
+
+    // Act
+    const { error } = await asAdmin.from('orders').update({ customer_id: other.id }).eq('id', order.id)
+
+    // Assert — refused by the guard, not by row-level security, and the quote still with its customer.
+    expect(error?.code).toBe(GUARD_REFUSAL)
+    expect((await database.orderState(order.id)).customer_id).toBe(order.customerId)
+
+    // Cleanup — the other customer has no orders, so it goes on its own.
+    await database.removeCustomer(other.id)
+  })
+})
+
+test.describe('as admin, in progress', () => {
+  test.use({ orderSeed: IN_PROGRESS_ORDER })
+
+  test("CMP-LOCK-041 changing the order's customer is refused", async ({ database, order }) => {
+    // Setup — another customer to move the order to, and the admin's connection.
+    const other = await database.createCustomer(NEW_CUSTOMER)
+    const asAdmin = await database.asUser(TEST_USERS.admin)
+
+    // Act
+    const { error } = await asAdmin.from('orders').update({ customer_id: other.id }).eq('id', order.id)
+
+    // Assert — refused by the guard, not by row-level security, and the order still with its customer.
+    expect(error?.code).toBe(GUARD_REFUSAL)
+    expect((await database.orderState(order.id)).customer_id).toBe(order.customerId)
+
+    // Cleanup — the other customer has no orders, so it goes on its own.
+    await database.removeCustomer(other.id)
+  })
+})
+
 // ── A product in setup is no record yet ───────────────────────────────────
 // The default quote seed holds the product in setup.
 
