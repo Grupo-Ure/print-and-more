@@ -271,12 +271,6 @@ function parseDecision(raw: unknown): ApprovalDecisionBody | string {
   return { token, decision: decision as ApprovalDecision, note: cleanNote }
 }
 
-/** The caller's address as the gateway saw it: the first hop of x-forwarded-for. */
-function callerIp(req: Request): string | null {
-  const forwarded = req.headers.get('x-forwarded-for')
-  return forwarded?.split(',')[0]?.trim() || null
-}
-
 async function handlePost(req: Request): Promise<Response> {
   let raw: unknown
   try {
@@ -296,8 +290,6 @@ async function handlePost(req: Request): Promise<Response> {
     token: body.token,
     decision: body.decision,
     note: body.note,
-    ip: callerIp(req),
-    user_agent: req.headers.get('user-agent'),
   })
   if (error) {
     // Lost a race with another answer, a withdrawal or the expiry: show what
