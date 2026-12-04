@@ -10,12 +10,8 @@ export type AuditExportEntry = Tables<'history'> & {
 /** One exported product, with its specification as `fn_product_snapshot` serialises it. */
 export type AuditExportProduct = Tables<'products'> & { specification: Json }
 
-/** One exported approval round: the row without the link's secret and without where the customer answered from. */
-export type AuditExportApprovalRequest = Omit<
-  Tables<'product_approval_requests'>,
-  'token_hash' | 'responded_ip' | 'responded_user_agent'
->
-
+/** One exported approval round: the row without the link's secret. */
+export type AuditExportApprovalRequest = Omit<Tables<'product_approval_requests'>, 'token_hash'>
 /** One exported textile variant, with the names of its model and brand. */
 export type AuditExportTextileVariant = Tables<'textile_variants'> & { model_name: string; brand_name: string }
 
