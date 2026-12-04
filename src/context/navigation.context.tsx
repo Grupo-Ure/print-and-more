@@ -16,6 +16,7 @@ export type AppView =
   | 'stampStock'
   | 'textileStock'
   | 'history'
+  | 'auditExport'
   | 'settings'
   | 'profile'
   | 'releaseNotes'

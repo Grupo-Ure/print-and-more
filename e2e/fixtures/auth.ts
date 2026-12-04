@@ -1,7 +1,8 @@
 /**
  * Fixture chain: `@playwright/test` → database → electron → **auth** → orders.
  * Adds `user` (who the test runs as), brings `page` into that auth state, and
- * hands out the page objects of the session-level UI (`login`, `navbar`).
+ * hands out the page objects of the session-level UI (`login`, `navbar`) and
+ * of the pages that need nothing seeded (`settingsPage`, `auditExportPage`).
  */
 import type { Page } from '@playwright/test'
 import { test as base } from './electron'
@@ -9,6 +10,7 @@ import { TEST_USERS, type TestUser } from './users'
 import { LoginPOM } from '../pom/LoginPOM'
 import { NavbarPOM } from '../pom/NavbarPOM'
 import { SettingsPOM } from '../pom/SettingsPOM'
+import { AuditExportPOM } from '../pom/AuditExportPOM'
 
 type AuthFixtures = {
   /**
@@ -22,6 +24,8 @@ type AuthFixtures = {
   navbar: NavbarPOM
   /** The Settings page (admins), with its user management and department sections. */
   settingsPage: SettingsPOM
+  /** The Business Audit Export page (admins), reached from the account menu. */
+  auditExportPage: AuditExportPOM
 }
 
 // No `expect` in here: fixtures synchronise with `waitFor()`. A timeout then
@@ -93,6 +97,10 @@ export const test = base.extend<AuthFixtures>({
 
   settingsPage: async ({ page }, use) => {
     await use(new SettingsPOM(page))
+  },
+
+  auditExportPage: async ({ page }, use) => {
+    await use(new AuditExportPOM(page))
   },
 })
 

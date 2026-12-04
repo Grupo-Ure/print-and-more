@@ -4,6 +4,7 @@ import { ProductionPage } from './pages/ProductionPage'
 import { StampStockPage } from './pages/StampStockPage'
 import { TextileStockPage } from './pages/TextileStockPage'
 import { HistoryPage } from './pages/HistoryPage'
+import { AuditExportPage } from './pages/AuditExportPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { ReleaseNotesPage } from './pages/ReleaseNotesPage'
@@ -27,6 +28,8 @@ function ActiveView({ view }: { view: AppView }) {
       return <TextileStockPage />
     case 'history':
       return <HistoryPage />
+    case 'auditExport':
+      return <AuditExportPage />
     case 'settings':
       return <SettingsPage />
     case 'profile':

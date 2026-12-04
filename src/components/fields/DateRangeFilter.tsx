@@ -18,6 +18,18 @@ type DateRangeFilterProps = {
   testId?: string
   /** data-testid for the calendar popover (portalled, so it cannot be found through the trigger). */
   calendarTestId?: string
+  /**
+   * A period rather than a filter: both ends are wanted, so there is no *Any
+   * date*; a click on a complete range starts a new one, the next click ends
+   * it, and the popover closes once both ends are picked.
+   */
+  required?: boolean
+  /** `dropdown` puts month and year selects in the caption, for a range far from today. */
+  captionLayout?: 'label' | 'dropdown'
+  /** The first month the calendar reaches (and its year select offers). */
+  startMonth?: Date
+  /** The last month the calendar reaches (and its year select offers). */
+  endMonth?: Date
 }
 
 function toDate(value: string): Date | undefined {
@@ -40,9 +52,20 @@ function rangeLabel(from: string, to: string): string | null {
  * A date range in a popover: shadcn's date range picker pattern — the
  * `Calendar` in range mode, two months side by side — behind a combobox-style
  * trigger that names the range. The first click starts the range, the second
- * ends it; *Any date* clears it.
+ * ends it; *Any date* clears it. With `required` it is a period picker (see
+ * the prop).
  */
-export function DateRangeFilter({ from, to, onChange, testId, calendarTestId }: DateRangeFilterProps) {
+export function DateRangeFilter({
+  from,
+  to,
+  onChange,
+  testId,
+  calendarTestId,
+  required = false,
+  captionLayout = 'label',
+  startMonth,
+  endMonth,
+}: DateRangeFilterProps) {
   const [open, setOpen] = useState(false)
   const label = rangeLabel(from, to)
   const selected: DateRange | undefined = from || to ? { from: toDate(from), to: toDate(to) } : undefined
@@ -73,24 +96,36 @@ export function DateRangeFilter({ from, to, onChange, testId, calendarTestId }: 
         <Calendar
           mode="range"
           numberOfMonths={2}
+          captionLayout={captionLayout}
+          startMonth={startMonth}
+          endMonth={endMonth}
           defaultMonth={toDate(from) ?? toDate(to)}
           selected={selected}
-          onSelect={range => onChange({ from: toValue(range?.from), to: toValue(range?.to) })}
+          resetOnSelect={required}
+          onSelect={range => {
+            // A second click on a one-day period would clear it; a period keeps its day instead.
+            if (required && !range?.from) return
+            onChange({ from: toValue(range?.from), to: toValue(range?.to) })
+            // A period's first click leaves its end open; the click that sets it completes the pick.
+            if (required && range?.from && range.to) setOpen(false)
+          }}
         />
-        <div className="flex justify-end border-t p-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={!label}
-            onClick={() => {
-              onChange({ from: '', to: '' })
-              setOpen(false)
-            }}
-          >
-            Any date
-          </Button>
-        </div>
+        {!required && (
+          <div className="flex justify-end border-t p-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!label}
+              onClick={() => {
+                onChange({ from: '', to: '' })
+                setOpen(false)
+              }}
+            >
+              Any date
+            </Button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   )

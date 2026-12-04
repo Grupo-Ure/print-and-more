@@ -233,10 +233,12 @@ change), the top [`AppNavbar`](src/components/AppNavbar.tsx), and the active
 view. There is **no router**: the view and the active order/product selection
 live in [`navigation.context.tsx`](src/context/navigation.context.tsx)
 (`AppView`: `orders`, `production`, `stampStock`, `textileStock`, `history`,
-`settings`, `profile`, `releaseNotes`). Orders and production are for everyone;
-the stock views, the history page and settings are admin-only, and the
-user-management section inside
-settings is super-admin only.
+`auditExport`, `settings`, `profile`, `releaseNotes`). Orders and production
+are for everyone; the stock views, the history page, the business audit
+export and settings are admin-only, and the user-management section inside
+settings is super-admin only. The audit export has no navbar link: it is an
+entry of the account menu ([`NavbarUserMenu`](src/components/NavbarUserMenu.tsx)),
+rendered for admins only.
 
 ### The orders view
 
@@ -416,6 +418,21 @@ date range, person, event and record (an order, a customer — its own entries
 and its orders' —, a stock item or a file, found through one search); each
 line names its record beside the sentence, and an order or product number
 opens it in the orders view;
+`AuditExportPage` ([src/pages/AuditExportPage.tsx](src/pages/AuditExportPage.tsx))
+— the business audit export: a period (whole days, the previous calendar
+year to start with, picked in `DateRangeFilter`'s period variant — both ends
+required, month and year selects), the nine groups of the transaction list as checkboxes,
+all ticked, and the format — JSON (the document as it is) or CSV (one
+semicolon-separated UTF-8 file per kind of record plus `statement.csv`, in a
+`.zip` written with `fflate`; each file's columns are listed in
+`columns.ts`, checked against the generated row types) or PDF (the readable
+account: the statement and every transaction, worded by `historySegments`
+as on the History page; `renderAuditExport`, pure, with `jspdf` as the
+production sheet uses it); *Export* asks the
+database for the document (`auditExportService.fetchDocument`,
+`useAuditExport`) and saves the file as a browser download, which the
+desktop app asks where to save ([src/lib/auditExport/](src/lib/auditExport/));
+see *Business audit export* under the domain model;
 `SettingsPage` ([src/pages/SettingsPage.tsx](src/pages/SettingsPage.tsx)) —
 a fixed, always-visible section list on the left and the active section on
 the right: *User management* (super admins;
@@ -675,6 +692,27 @@ open; the database, which finishes an order, never sees it either.
   `record_erasure_runs`, counts only. Backups are not touched: a record
   leaves them when the last backup holding it is deleted. The plan is
   [.plans/RECORD_ERASURE.md](.plans/RECORD_ERASURE.md).
+- **Business audit export** — what an admin hands a tax auditor (GoBD data
+  access): the business records and their transaction record for a period.
+  Every `history` entry is recorded and protected alike; the export is the
+  one place that tells a business transaction from an entry about the shop's
+  internal handling. `fn_audit_export_class` is that line, the *Audit export*
+  column of the Notion list *GoBD business transactions*: it names each
+  entry's transaction (a `SETTINGS_CHANGED` becomes `ORDER_DEADLINE_CHANGED`
+  and its kin, or `PRODUCT_SETTINGS_CHANGED`; `CANCELLED` becomes
+  `ORDER_CANCELLED`) and group, leaves out `ORDER_ARCHIVED`,
+  `ASSIGNEE_CHANGED`, `EMAIL_FAILED` and `EMAIL_BOUNCED`, and raises for an
+  event it does not name, so a new event cannot be left unclassified.
+  `export_business_audit(from, to, groups)` (admins; `STABLE`, so it cannot
+  write) returns the whole document in one call: a statement (who, when, the
+  period, the groups left out, the counts), the exported entries oldest
+  first, and the records they name — every order whole, with its products
+  and their specification, files, links, time logs, approval rounds (without
+  the link token's hash) and sent mails; the customers; the stock items; the
+  users named; and every record erasure run. The period is whole days in
+  `Europe/Berlin`. The app formats the document
+  ([src/lib/auditExport/](src/lib/auditExport/)). The plan is
+  [.plans/BUSINESS_AUDIT_EXPORT.md](.plans/BUSINESS_AUDIT_EXPORT.md).
 - **Retired ERP export** — the `ERP_EXPORTED` history event is the one
   trace left of an export feature the shop retired; its table and the
   order flag were dropped. Rows that carry the event still render with

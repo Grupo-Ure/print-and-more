@@ -34,6 +34,8 @@ export const TEST_IDS = {
       role: 'navbar-user-menu-role',
       profile: 'navbar-user-menu-profile',
       releaseNotes: 'navbar-user-menu-release-notes',
+      /** Rendered for admins only. */
+      auditExport: 'navbar-user-menu-audit-export',
       signOut: 'navbar-user-menu-sign-out',
     },
   },
@@ -791,5 +793,23 @@ export const TEST_IDS = {
     sidebarRow: 'release-notes-sidebar-row',
     /** The selected release's detail pane. */
     detail: 'release-notes-detail',
+  },
+
+  /** The Business Audit Export page (admins). */
+  auditExportPage: {
+    root: 'audit-export-page',
+    /** The period's trigger; `data-from` / `data-to` = the period, `YYYY-MM-DD`. */
+    period: 'audit-export-page-period',
+    /** The period's calendar popover, with month and year selects in its captions. */
+    periodCalendar: 'audit-export-page-period-calendar',
+    /** One checkbox per group; `data-group` = the group's key. */
+    group: 'audit-export-page-group',
+    /** Shown while a group is left out. */
+    narrowed: 'audit-export-page-narrowed',
+    /** One button per file format; `data-format` = the format, `aria-pressed` on the chosen one. */
+    format: 'audit-export-page-format',
+    exportButton: 'audit-export-page-export',
+    /** After an export: what the file held; `data-entries` = how many entries. */
+    result: 'audit-export-page-result',
   },
 } as const
