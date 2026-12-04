@@ -520,7 +520,9 @@ open; the database, which finishes an order, never sees it either.
   `is_archived`, `billed_at`, `created_by`, `created_at`). `billed_at` is kept
   by a trigger — stamped when the order becomes `BILLED`, cleared otherwise,
   never written by the client — and starts the retention of its approval
-  proofs. **Every order has a deadline**: the column is `NOT NULL`, and the
+  proofs. **An order keeps its customer**: chosen when the order is created,
+  and the order's record guard refuses any later change of `customer_id` by
+  an app login, whatever the status. **Every order has a deadline**: the column is `NOT NULL`, and the
   deadline can be changed but never removed (`DeadlinePicker` always holds a
   date). A new order is created as a quote with its deadline one week from
   today, and a duplicate starts with the same default in its dialog
@@ -936,8 +938,9 @@ The rules live in one place each:
   cascades): its products and files first, so that each takes its own
   entries along and a product that took stock refuses the delete, then the
   order's remaining entries, then the quote. Past that: a product is deleted only in setup on an open
-  order; once an order is `FINISHED`/`BILLED` its billing-relevant columns
-  (number, customer, dates, payment, delivery, deadline, priority), its
+  order; an order's customer never changes; once an order is
+  `FINISHED`/`BILLED` its other billing-relevant columns
+  (number, dates, payment, delivery, deadline, priority), its
   files and its products' workflow columns are locked, `BILLED` is final,
   and only archiving, the billing note and the lifecycle out of `FINISHED`
   stay open; a product's file links lock from `AWAITING_APPROVAL` on, a
