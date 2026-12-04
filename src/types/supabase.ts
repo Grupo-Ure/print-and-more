@@ -687,14 +687,14 @@ isOneToOne: false
                   ]
                 },"product_approval_requests": {
                   Row: {
-                    "created_at": string,"expires_at": string,"id": string,"mailed": boolean,"message": string | null,"note": string | null,"product_id": string,"requested_by": string | null,"responded_at": string | null,"responded_ip": string | null,"responded_user_agent": string | null,"round": number,"settled_by": string | null,"status": Database["public"]['Enums']["approval_request_status"],"token_hash": string
+                    "created_at": string,"expires_at": string,"id": string,"mailed": boolean,"message": string | null,"note": string | null,"product_id": string,"requested_by": string | null,"responded_at": string | null,"round": number,"settled_by": string | null,"status": Database["public"]['Enums']["approval_request_status"],"token_hash": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"expires_at": string,"id": string,"mailed"?: boolean,"message"?: string | null,"note"?: string | null,"product_id": string,"requested_by"?: string | null,"responded_at"?: string | null,"responded_ip"?: string | null,"responded_user_agent"?: string | null,"round": number,"settled_by"?: string | null,"status"?: Database["public"]['Enums']["approval_request_status"],"token_hash": string
+                    "created_at"?: string,"expires_at": string,"id": string,"mailed"?: boolean,"message"?: string | null,"note"?: string | null,"product_id": string,"requested_by"?: string | null,"responded_at"?: string | null,"round": number,"settled_by"?: string | null,"status"?: Database["public"]['Enums']["approval_request_status"],"token_hash": string
                   }
                   Update: {
-                    "created_at"?: string,"expires_at"?: string,"id"?: string,"mailed"?: boolean,"message"?: string | null,"note"?: string | null,"product_id"?: string,"requested_by"?: string | null,"responded_at"?: string | null,"responded_ip"?: string | null,"responded_user_agent"?: string | null,"round"?: number,"settled_by"?: string | null,"status"?: Database["public"]['Enums']["approval_request_status"],"token_hash"?: string
+                    "created_at"?: string,"expires_at"?: string,"id"?: string,"mailed"?: boolean,"message"?: string | null,"note"?: string | null,"product_id"?: string,"requested_by"?: string | null,"responded_at"?: string | null,"round"?: number,"settled_by"?: string | null,"status"?: Database["public"]['Enums']["approval_request_status"],"token_hash"?: string
                   }
                   Relationships: [
                     {
@@ -1690,7 +1690,7 @@ isOneToOne: true
 { Args: { "decision": Database["public"]['Enums']["approval_request_status"],"note"?: string,"request_id": string }; Returns: undefined
                            },
 "settle_approval_request_by_token":
-{ Args: { "decision": Database["public"]['Enums']["approval_request_status"],"ip"?: string,"note"?: string,"token": string,"user_agent"?: string }; Returns: string
+{ Args: { "decision": Database["public"]['Enums']["approval_request_status"],"note"?: string,"token": string }; Returns: string
                            },
 "withdraw_approval_request":
 { Args: { "request_id": string }; Returns: undefined
