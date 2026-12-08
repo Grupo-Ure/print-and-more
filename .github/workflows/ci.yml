@@ -13,7 +13,8 @@
 #   3. The pipeline applies the new migrations and deploys the edge functions
 #      to the hosted Supabase project, then builds the Windows installer,
 #      uploads it to a DRAFT release, and fills the draft's body from the
-#      merged PRs' user-facing notes — review it on GitHub and click "Publish
+#      merged PRs' user-facing notes; then builds the macOS app into the same
+#      draft — once both are done, review it on GitHub and click "Publish
 #      release" to ship it to the auto-updater feed.
 #
 # Test database:
@@ -34,6 +35,10 @@
 #   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY  (baked into the renderer bundle)
 #   VITE_SENTRY_DSN                            (leave unset to disable Sentry)
 #   SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN  (source map upload)
+#
+# Secrets, release-mac job only:
+#   MAC_CSC_LINK          (the self-signed signing certificate, base64 .p12)
+#   MAC_CSC_KEY_PASSWORD  (its password)
 #
 # Secrets, deploy job only:
 #   SUPABASE_ACCESS_TOKEN  (a personal access token of a project member)
@@ -283,3 +288,47 @@ jobs:
         run: node scripts/release-notes.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-mac:
+    name: Build & publish macOS app
+    # After the Windows job, which creates the one draft release: running
+    # alongside it, electron-builder would create a second draft
+    # (electron-builder#6676, see "Create the draft release" above).
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-latest
+    permissions:
+      contents: write # upload artifacts into the draft release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Trust the signing certificate
+        # The certificate is self-signed, and codesign only offers an identity
+        # the machine trusts. Trusting it on this throwaway runner lets
+        # electron-builder find it in the keychain it imports CSC_LINK into.
+        run: |
+          echo "$MAC_CSC_LINK" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          openssl pkcs12 -in "$RUNNER_TEMP/signing.p12" -nokeys -clcerts \
+            -passin env:MAC_CSC_KEY_PASSWORD -out "$RUNNER_TEMP/signing.pem"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign \
+            -k /Library/Keychains/System.keychain "$RUNNER_TEMP/signing.pem"
+          rm "$RUNNER_TEMP/signing.p12" "$RUNNER_TEMP/signing.pem"
+        env:
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+      - name: Build and publish
+        run: npm run dist:mac -- --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
