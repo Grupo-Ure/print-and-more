@@ -12,6 +12,7 @@
     "build": "tsc -b && vite build",
     "start": "electron .",
     "dist": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
     "release:tag": "node scripts/tag-release.mjs",
     "release:notes": "node scripts/release-notes.mjs",
     "lint": "eslint .",
