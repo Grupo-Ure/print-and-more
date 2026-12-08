@@ -36,13 +36,15 @@ that choice decides where a change's notes appear.
    Supabase CLI v3 release pinned in `ci.yml`; then `release`
    creates one **draft** GitHub release for the tag, uploads the Windows
    installer set into it, and fills its body from the user-facing sections
-   of the PRs merged since the last release of the previous feature line.
+   of the PRs merged since the last release of the previous feature line;
+   after it, `release-mac` builds the macOS app into the same draft.
    The schema and the functions are live from this step on, before anyone
    installs the new version — so a migration must keep the version still
    installed working.
-7. Open the draft on GitHub: read the notes, fix wording if needed, confirm
-   the assets are attached (setup and portable `.exe`, the setup's
-   `.blockmap`, `latest.yml`).
+7. Once both release jobs are done, open the draft on GitHub: read the
+   notes, fix wording if needed, confirm the assets are attached (setup and
+   portable `.exe`, the setup's `.blockmap`, `latest.yml`; the macOS `.dmg`,
+   `.zip` and their `.blockmap`s, `latest-mac.yml`).
 8. Click **Publish release**.
 9. Optionally, confirm one machine picks up the update through the
    auto-updater.
@@ -102,7 +104,9 @@ and tag `main` for the corrected release.
   deploys the edge functions to the hosted Supabase project (secrets
   `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`);
   the `release` job: creates the draft, builds the installer into it, then
-  runs `scripts/release-notes.mjs`.
+  runs `scripts/release-notes.mjs`; the `release-mac` job: builds and signs
+  the macOS app into the same draft (secrets `MAC_CSC_LINK`,
+  `MAC_CSC_KEY_PASSWORD`, a self-signed certificate).
 - `scripts/tag-release.mjs` — tags and pushes (`npm run release:tag`);
   enforces the merge-then-tag-on-main order.
 - `scripts/release-notes.mjs` — assembles and writes the draft release body
