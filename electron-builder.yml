@@ -1,5 +1,6 @@
-# Windows packaging (WP7). Build with `npm run dist` — on a Windows checkout
-# no extra tooling is needed; from Linux/WSL2 a Windows build requires Wine.
+# Windows packaging (WP7): `npm run dist` — on a Windows checkout no extra
+# tooling is needed; from Linux/WSL2 a Windows build requires Wine.
+# macOS packaging: `npm run dist:mac`, on a Mac only (CI's macos runner).
 appId: com.grupoure.printandmore
 productName: Print And More
 directories:
@@ -19,8 +20,27 @@ nsis:
   # Per-user install, no admin rights needed — right for the shop machines.
   oneClick: true
   perMachine: false
-# No effect on Windows (deep-link registration happens at runtime in WP9's
-# deepLinks.ts); kept for a possible future macOS build.
+mac:
+  icon: build/icon.icns
+  category: public.app-category.business
+  # The dmg is the first install; the zip is what the auto-updater downloads.
+  # Universal: one app for Apple silicon and Intel Macs.
+  target:
+    - target: dmg
+      arch: [universal]
+    - target: zip
+      arch: [universal]
+  # Signed with the shop's own self-signed certificate (CI secrets
+  # MAC_CSC_LINK / MAC_CSC_KEY_PASSWORD), not an Apple Developer ID: the first
+  # install needs "Open Anyway" once, and every later version carries the same
+  # signature, which is what the auto-updater checks before installing it.
+  # Hardened runtime and notarization exist only for Apple's notary service,
+  # and a timestamp is pointless on a certificate valid for 30 years.
+  hardenedRuntime: false
+  notarize: false
+  timestamp: none
+# Registers pam:// in the macOS app's Info.plist. No effect on Windows, where
+# deep-link registration happens at runtime in deepLinks.ts.
 protocols:
   - name: Print And More
     schemes: [pam]

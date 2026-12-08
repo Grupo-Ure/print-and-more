@@ -3,7 +3,7 @@
   "description": "Order intake and production control for the Print And More shop",
   "author": "Grupo Ure",
   "private": true,
-  "version": "1.18.0",
+  "version": "1.19.0",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -12,6 +12,7 @@
     "build": "tsc -b && vite build",
     "start": "electron .",
     "dist": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
     "release:tag": "node scripts/tag-release.mjs",
     "release:notes": "node scripts/release-notes.mjs",
     "lint": "eslint .",
