@@ -745,10 +745,6 @@ open; the database, which finishes an order, never sees it either.
   `Europe/Berlin`. The app formats the document
   ([src/lib/auditExport/](src/lib/auditExport/)). The plan is
   [.plans/BUSINESS_AUDIT_EXPORT.md](.plans/BUSINESS_AUDIT_EXPORT.md).
-- **Retired ERP export** — the `ERP_EXPORTED` history event is the one
-  trace left of an export feature the shop retired; its table and the
-  order flag were dropped. Rows that carry the event still render with
-  their label. Don't build on it.
 
 ### Products — typed per-type tables
 
