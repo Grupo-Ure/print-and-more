@@ -182,8 +182,6 @@ export const TEST_IDS = {
         copyCustomerEmail: 'order-header-copy-customer-email',
         copyCustomerPhone: 'order-header-copy-customer-phone',
         copyCustomerAddress: 'order-header-copy-customer-address',
-        /** Folds the contact line, order number and settings away; `aria-expanded`. */
-        detailsToggle: 'order-header-details-toggle',
       },
       settings: {
         root: 'order-settings',

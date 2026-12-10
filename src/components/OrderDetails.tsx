@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toDateOnly } from '../lib/formatDate'
 import { formatMinutes } from '../lib/formatMinutes'
@@ -30,9 +30,8 @@ import { useIsAdmin } from '../queries/userQueries'
 import './WorkArea.css'
 import { Button } from './ui/button'
 import { cn } from '@/lib/utils'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { ORDER_STATUS_META } from '../lib/statusLabels'
-import { Archive, Ban, CheckCircle2, ChevronDown, ChevronUp, Clock, Copy, History, Mail, Package, Settings, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Archive, Ban, CheckCircle2, Clock, Copy, History, Mail, Package, Settings, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { OrderHistory } from './OrderHistory'
 import { OrderEmails } from './OrderEmails'
 import { EmailBouncedFlag } from './Flags'
@@ -333,7 +332,10 @@ export function OrderDetails() {
       data-status={order.status}
       className="flex flex-col gap-2 p-3 flex-1 min-h-0"
     >
-      <div className="">
+      {/* The tab kept across order switches, like the product tab: flipping
+          through orders on History shows each one's history. It wraps the
+          header too, so the tab buttons can share the settings row. */}
+      <Tabs value={tab} onValueChange={value => setTab(value as OrderTab)} className="flex-1 min-h-0">
         <OrderHeader
           order={order}
           allProductsDone={areAllProductsDone(visibleProducts)}
@@ -355,32 +357,31 @@ export function OrderDetails() {
           archivePending={archiveOrder.isPending}
           cancelPending={cancelOrder.isPending}
           statusPending={setOrderStatus.isPending || markBilled.isPending}
-        >
-          <OrderSettings order={order} onSave={saveOrderHeader} />
-        </OrderHeader>
-      </div>
+        />
 
-      {/* Kept across order switches, like the product tab: flipping through
-          orders on History shows each one's history. */}
-      <Tabs value={tab} onValueChange={value => setTab(value as OrderTab)} className="flex-1 min-h-0">
-        <TabsList variant="line" aria-label="Order sections">
-          <TabsTrigger value="products" data-testid={TAB_IDS.products} className="px-3 text-base">
-            <Package />
-            Products
-          </TabsTrigger>
-          <TabsTrigger value="history" data-testid={TAB_IDS.history} className="px-3 text-base">
-            <History />
-            History
-          </TabsTrigger>
-          <TabsTrigger value="emails" data-testid={TAB_IDS.emails} className="px-3 text-base">
-            <Mail />
-            Emails
-          </TabsTrigger>
-        </TabsList>
+        {/* One row: the order's tabs, then its settings. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <TabsList variant="line" aria-label="Order sections">
+            <TabsTrigger value="products" data-testid={TAB_IDS.products} className="px-3 text-base">
+              <Package />
+              Products
+            </TabsTrigger>
+            <TabsTrigger value="history" data-testid={TAB_IDS.history} className="px-3 text-base">
+              <History />
+              History
+            </TabsTrigger>
+            <TabsTrigger value="emails" data-testid={TAB_IDS.emails} className="px-3 text-base">
+              <Mail />
+              Emails
+            </TabsTrigger>
+          </TabsList>
+          <Separator orientation="vertical" className="data-vertical:h-8 data-vertical:self-center" />
+          <OrderSettings order={order} onSave={saveOrderHeader} />
+        </div>
 
         <Separator />
 
-        <TabsContent value="products" className="flex gap-2 min-h-0">
+        <TabsContent value="products" className="flex min-h-0">
           <ProductList />
 
           <Separator orientation="vertical" />
@@ -388,7 +389,7 @@ export function OrderDetails() {
           {/* A flex column so the product detail can stretch to the bottom of the column.
               It scrolls, so it clips: it reaches a little above its content
               (-mt / pt) to leave the assignee picker's attention ring whole. */}
-          <div className="-mt-1.5 flex flex-1 min-w-0 flex-col overflow-y-auto pt-1.5">
+          <div className="pl-2 -mt-1.5 flex flex-1 min-w-0 flex-col overflow-y-auto pt-1.5">
             {productDraft ? (
               <ProductDraftPanel
                 // A fresh form per type, so nothing typed into one type's form
@@ -443,11 +444,9 @@ type OrderHeaderProps = {
   archivePending: boolean
   cancelPending: boolean
   statusPending: boolean
-  /** The order settings row, shown with the header's foldable details. */
-  children: ReactNode
 }
 
-function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCancelOrder, onStartProcessing, onMarkFinished, onMarkInvoiced, onReopenOrder, archivePending, cancelPending, statusPending, children }: OrderHeaderProps) {
+function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCancelOrder, onStartProcessing, onMarkFinished, onMarkInvoiced, onReopenOrder, archivePending, cancelPending, statusPending }: OrderHeaderProps) {
   const customerDisplayName = order.customers?.name?.trim() || '—'
   const customerEmail = order.customers?.email?.trim() || ''
   const customerEmailBouncedAt = order.customers?.email_bounced_at ?? null
@@ -457,11 +456,6 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
   const minutesQuery = useTimeLogMinutesByOrderId(order.id)
   const totalMinutes = Object.values(minutesQuery.data ?? {}).reduce((sum, m) => sum + m, 0)
   const { isAdmin } = useIsAdmin()
-  // The settings fold away to leave the height to the product: open on a desktop screen, folded on a compact
-  // one, until the toggle is used.
-  const isCompact = useIsMobile()
-  const [detailsOverride, setDetailsOverride] = useState<boolean | null>(null)
-  const detailsOpen = detailsOverride ?? !isCompact
 
   return (
     <header className="flex flex-col">
@@ -633,31 +627,6 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
           )}
         </div>
       </div>
-      {/* Stays mounted so the fold can animate: the grid row runs between
-          nothing and the content's own height. Inert while folded, so the
-          hidden fields take no focus. */}
-      <div
-        inert={!detailsOpen}
-        className={cn(
-          'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
-          detailsOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-        )}
-      >
-        {/* The padding keeps the fields' focus rings clear of the clipping edge. */}
-        <div className="-mx-1 min-h-0 overflow-hidden px-1 pb-1">
-          {children}
-        </div>
-      </div>
-      <button
-        type="button"
-        data-testid={HEADER_IDS.detailsToggle}
-        aria-expanded={detailsOpen}
-        onClick={() => setDetailsOverride(!detailsOpen)}
-        className="mt-1 flex h-5 w-full cursor-pointer items-center justify-center gap-1 border-b border-border text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        {detailsOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-        {detailsOpen ? 'Hide order details' : 'Show order details'}
-      </button>
     </header>
   );
 }
@@ -817,68 +786,54 @@ function OrderSettings({ order, onSave }: OrderSettingsProps) {
   return (
     <section
       data-testid={SETTINGS_IDS.root}
-      className="flex flex-wrap items-end gap-x-4 gap-y-2"
+      className="flex flex-wrap items-center gap-x-2 gap-y-2"
       aria-label="Order meta"
     >
-      <SettingField label="Deadline">
-        <DeadlinePicker
-          testId={SETTINGS_IDS.deadline}
-          calendarTestId={SETTINGS_IDS.deadlineCalendar}
-          value={headerDeadline}
-          onChange={value => {
-            setHeaderDeadline(value)
-            if (value !== toDateOnly(headerSnapshot.current.deadline)) {
-              onSave({ deadline: value })
-            }
-          }}
-        />
-      </SettingField>
-      <SettingField label="Delivery">
-        <DeliverySelect
-          testId={SETTINGS_IDS.delivery}
-          value={headerDelivery}
-          onChange={value => {
-            setHeaderDelivery(value)
-            if (value !== headerSnapshot.current.delivery) {
-              onSave({ delivery: value })
-            }
-          }}
-        />
-      </SettingField>
-      <SettingField label="Priority">
-        <PrioritySelect
-          testId={SETTINGS_IDS.priority}
-          value={headerPriority}
-          onChange={value => {
-            setHeaderPriority(value)
-            if (value !== headerSnapshot.current.priority) {
-              onSave({ priority: value })
-            }
-          }}
-        />
-      </SettingField>
-      <SettingField label="Payment">
-        <PaymentSelect
-          testId={SETTINGS_IDS.payment}
-          value={headerPayment}
-          onChange={value => {
-            setHeaderPayment(value)
-            if (value !== headerSnapshot.current.payment_method) {
-              onSave({ payment_method: value })
-            }
-          }}
-        />
-      </SettingField>
+      <DeadlinePicker
+        label="Deadline"
+        testId={SETTINGS_IDS.deadline}
+        calendarTestId={SETTINGS_IDS.deadlineCalendar}
+        value={headerDeadline}
+        onChange={value => {
+          setHeaderDeadline(value)
+          if (value !== toDateOnly(headerSnapshot.current.deadline)) {
+            onSave({ deadline: value })
+          }
+        }}
+      />
+      <DeliverySelect
+        label="Delivery"
+        testId={SETTINGS_IDS.delivery}
+        value={headerDelivery}
+        onChange={value => {
+          setHeaderDelivery(value)
+          if (value !== headerSnapshot.current.delivery) {
+            onSave({ delivery: value })
+          }
+        }}
+      />
+      <PrioritySelect
+        label="Priority"
+        testId={SETTINGS_IDS.priority}
+        value={headerPriority}
+        onChange={value => {
+          setHeaderPriority(value)
+          if (value !== headerSnapshot.current.priority) {
+            onSave({ priority: value })
+          }
+        }}
+      />
+      <PaymentSelect
+        label="Payment"
+        testId={SETTINGS_IDS.payment}
+        value={headerPayment}
+        onChange={value => {
+          setHeaderPayment(value)
+          if (value !== headerSnapshot.current.payment_method) {
+            onSave({ payment_method: value })
+          }
+        }}
+      />
     </section>
-  )
-}
-
-/** One field of the order settings row with its name above it. */
-function SettingField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      {children}
-    </div>
   )
 }
