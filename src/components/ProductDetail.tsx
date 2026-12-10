@@ -229,7 +229,9 @@ export function ProductDetail({
               orderId={order.id}
               productId={product.id}
               onShowAll={() => setTab('timeLogs')}
-              className="mt-auto"
+              // Desktop only: a compact screen keeps the height for the spec,
+              // and logs time on the Time logs tab.
+              className="mt-auto hidden desktop:flex"
             />
           )}
         </TabsContent>
