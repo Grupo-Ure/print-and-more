@@ -11,7 +11,7 @@ import { BasePOM } from './BasePOM'
 const IDS = TEST_IDS.orders.productDetail
 
 /**
- * The selected product: header (assignee, status, actions, release button),
+ * The selected product: header (status, assignee, release button, actions menu),
  * the banner naming what holds it back, and the tabs below it — basic info
  * (the product's own spec form, with the quick-log widget under it), time
  * logs, settings and the order's files. The root carries `data-product-id`,
@@ -29,6 +29,8 @@ export class ProductDetailPOM extends BasePOM {
   readonly assigneeHint: Locator
   /** Carries `data-status`. */
   readonly status: Locator
+  /** Opens the menu holding `pdfButton` and `deleteButton` or `cancelButton`. */
+  readonly actionsMenu: Locator
   readonly pdfButton: Locator
   readonly deleteButton: Locator
   readonly cancelButton: Locator
@@ -68,9 +70,11 @@ export class ProductDetailPOM extends BasePOM {
     this.assignee = this.root.getByTestId(IDS.assignee)
     this.assigneeHint = this.root.getByTestId(IDS.assigneeHint)
     this.status = this.root.getByTestId(IDS.status)
-    this.pdfButton = this.root.getByTestId(IDS.pdfButton)
-    this.deleteButton = this.root.getByTestId(IDS.deleteButton)
-    this.cancelButton = this.root.getByTestId(IDS.cancelButton)
+    this.actionsMenu = this.root.getByTestId(IDS.actionsMenu)
+    // Menu items are portalled, so not scoped to the root.
+    this.pdfButton = page.getByTestId(IDS.pdfButton)
+    this.deleteButton = page.getByTestId(IDS.deleteButton)
+    this.cancelButton = page.getByTestId(IDS.cancelButton)
 
     this.releaseButton = this.root.getByTestId(IDS.release.button)
     this.releaseMenuTrigger = this.root.getByTestId(IDS.release.menuTrigger)

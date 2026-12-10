@@ -42,8 +42,8 @@ export function OrderWorkspace() {
 }
 
 function WorkspaceShell() {
-  // Fixed sidebar width per breakpoint — never content-driven, just narrower
-  // on small laptops. Same breakpoint as the `desktop:` Tailwind variant.
+  // Sidebar width per breakpoint — never content-driven. Below the `desktop:`
+  // breakpoint it follows the window, from the small-laptop width upwards.
   const isCompact = useIsMobile()
   // Other users' changes, and the database's own, reach the open order live.
   useOrdersViewLiveRefresh()
@@ -51,7 +51,7 @@ function WorkspaceShell() {
   return (
     <SidebarProvider
       defaultOpen
-      style={{ '--sidebar-width': isCompact ? '15rem' : '26rem' } as CSSProperties}
+      style={{ '--sidebar-width': isCompact ? 'clamp(15rem, 21vw, 19rem)' : '26rem' } as CSSProperties}
       className="h-full min-h-0 font-sans text-sm"
     >
       <OrderSidebar />

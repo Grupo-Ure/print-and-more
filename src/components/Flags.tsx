@@ -25,7 +25,7 @@ export function MissingInfoFlag({ size, testId }: FlagProps) {
 export function DeadlineMissedFlag({ size, testId }: FlagProps) {
   return (
     <span data-testid={testId} title="Deadline missed" className="inline-flex shrink-0">
-      <CalendarX size={size} className="text-red-600" aria-label="Deadline missed" />
+      <CalendarX size={size} strokeWidth={1.5} className="text-red-600" aria-label="Deadline missed" />
     </span>
   )
 }

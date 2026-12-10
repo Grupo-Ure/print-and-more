@@ -248,11 +248,11 @@ without a session, otherwise a two-column shell:
 | Column | Component | Role |
 |--------|-----------|------|
 | Left   | [`OrderSidebar`](src/components/OrderSidebar.tsx) | Search + filters (status, department, deadline/intake ranges), order list with selection, per-order menu (duplicate / delete quote), "+ New Order" ([`NewOrderDialog`](src/components/NewOrderDialog.tsx)). Archived orders are listed only while the header's *Show archived* toggle is on, except billed ones, which appear whenever Billed is ticked; the default status filter ticks every status, so completed orders stay in the feed. There is no assignee filter here — finding one's own work is what the production view is for. |
-| Centre | [`OrderDetails`](src/components/OrderDetails.tsx) | Order header (number, customer, lifecycle button, archive/cancel actions), order settings row (deadline, delivery, priority, payment), then the order tabs: *Products* — [`ProductList`](src/components/ProductList.tsx) (one add-product button per department, one row per product with status track and right-click menu, plus the row of a product being added) next to the active product's [`ProductDetail`](src/components/ProductDetail.tsx) or the [`ProductDraftPanel`](src/components/products/ProductDraftPanel.tsx) of a product being added —, *History* ([`OrderHistory`](src/components/OrderHistory.tsx)) and *Emails* ([`OrderEmails`](src/components/OrderEmails.tsx): the order's mails waiting, sent — with what the provider reported of them — and failed; read-only). A customer whose address bounced is flagged beside the email in the header. |
+| Centre | [`OrderDetails`](src/components/OrderDetails.tsx) | Order header (number, customer, lifecycle button, archive/cancel actions), one row with the order tabs' buttons and the order settings (deadline, delivery, priority, payment), then the order tabs: *Products* — [`ProductList`](src/components/ProductList.tsx) (an add-product menu with a department per entry, one row per product with status dot and right-click menu, plus the row of a product being added) next to the active product's [`ProductDetail`](src/components/ProductDetail.tsx) or the [`ProductDraftPanel`](src/components/products/ProductDraftPanel.tsx) of a product being added —, *History* ([`OrderHistory`](src/components/OrderHistory.tsx)) and *Emails* ([`OrderEmails`](src/components/OrderEmails.tsx): the order's mails waiting, sent — with what the provider reported of them — and failed; read-only). A customer whose address bounced is flagged beside the email in the header. The header's row holds the customer name, the order number, the contact details and the order actions; the row below it starts with the order tabs' buttons and continues with the settings. A quote shows a banner above the row with *Start processing*, which slides away once the order is started. |
 
-`ProductDetail` shows the product header (assignee, status badge, PDF /
-delete-or-cancel actions, the
-[`ProductReleaseButton`](src/components/ProductReleaseButton.tsx)), the
+`ProductDetail` shows the product header — one row: status badge, assignee,
+the [`ProductReleaseButton`](src/components/ProductReleaseButton.tsx) and a
+menu holding the PDF and the delete-or-cancel action —, the
 [`ProductProductionBanner`](src/components/ProductProductionBanner.tsx) naming
 what holds the product (short of stock, waiting on an approval), and the product tabs: *Basic info* (the type's
 own form, inline — read-only until *Edit*, with `QuickTimeLog` at its bottom;
@@ -330,12 +330,21 @@ laptops) and *desktop*. It is defined once as `--breakpoint-desktop` in the
   below the same width — it reads `--breakpoint-desktop` at runtime, so the
   hook and the variant can never drift apart.
 
-Column widths are **fixed per breakpoint** (never content-driven): the order
-sidebar and the product list are fixed-width columns that are simply narrower in
-compact mode (`--sidebar-width` is set in `OrderWorkspace`). The shadcn
+The order sidebar's width is **never content-driven**: a fixed-width column
+that is narrower in compact mode (`--sidebar-width` is set in
+`OrderWorkspace`; in compact mode it follows the window width between two
+limits, so a small laptop gets the narrowest sidebar and a mid-sized screen a
+little more). The product list is the exception: it is as wide as its widest
+row needs. The shadcn
 sidebar is pinned to desktop mode (no mobile Sheet overlay) since this is a
 desktop-only app. In compact mode the sidebar's search and filters collapse
 behind icon toggles.
+
+The per-type product forms are a grid (`FormShell` in
+`src/components/products/forms/fields.tsx`): as many columns as fit the
+pane, with free text, the file picker and the actions spanning the row
+(`col-span-full`). It needs no breakpoint — the column count follows the
+pane's width.
 
 Styling lives in Tailwind utilities on the components, with one deliberate
 exception: **global element typography** (`h1`/`h2`/`h3`/`p` via `@apply` in
@@ -488,8 +497,9 @@ form, on the detail view's first tab). Creating through the type's own
 validated form is deliberate: it keeps the invariant that a stored product has
 a valid spec.
 
-**Adding a product starts a draft.** An add button names a department and
-offers its product types in a menu (a single-type department skips it);
+**Adding a product starts a draft.** The add-product menu lists the
+departments, each unfolding its product types in a submenu (a single-type
+department skips it);
 picking one starts a **draft product** — `productDraft` (department + type) in
 [`navigation.context.tsx`](src/context/navigation.context.tsx), mutually
 exclusive with `activeProductId`. The draft shows as a dashed row in

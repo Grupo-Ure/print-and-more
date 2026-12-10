@@ -11,11 +11,13 @@ type PaymentSelectProps = {
   value: PaymentMethod
   onChange: (value: PaymentMethod) => void
   disabled?: boolean
+  /** Shown inside the trigger before the value, where no label stands above the field. */
+  label?: string
   /** data-testid for the trigger — the field is shared by the order row and the product's Settings tab. */
   testId?: string
 }
 
-export function PaymentSelect({ value, onChange, disabled = false, testId }: PaymentSelectProps) {
+export function PaymentSelect({ value, onChange, disabled = false, label, testId }: PaymentSelectProps) {
   return (
     <SettingSelect
       value={value}
@@ -23,6 +25,7 @@ export function PaymentSelect({ value, onChange, disabled = false, testId }: Pay
       options={PAYMENT_OPTIONS}
       icon={Wallet}
       title="Payment method"
+      label={label}
       disabled={disabled}
       testId={testId}
     />

@@ -37,27 +37,12 @@ export const PRODUCT_STATUS_META: Record<ProductStatus, StatusMeta> = {
 }
 
 /**
- * Ordered product statuses shown in the product status track — the steps the
- * release action walks. AWAITING_APPROVAL is not a step on it: the release
+ * The ordered product statuses the release action walks. AWAITING_APPROVAL is not a step on it: the release
  * never targets it, and nothing advances a waiting product by hand.
  */
 export const WORKFLOW_STATUSES: ProductStatus[] = [
   'IN_SETUP',
   'PREPRESS',
-  'IN_PRODUCTION',
-  'DONE',
-]
-
-/**
- * The squares of the product list's status track: the workflow steps with
- * AWAITING_APPROVAL in its place between pre-press and production, so a
- * waiting product shows where it stands. A product never asked about simply
- * passes that square by.
- */
-export const PRODUCT_TRACK_STATUSES: ProductStatus[] = [
-  'IN_SETUP',
-  'PREPRESS',
-  'AWAITING_APPROVAL',
   'IN_PRODUCTION',
   'DONE',
 ]

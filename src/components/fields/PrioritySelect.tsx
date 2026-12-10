@@ -11,11 +11,13 @@ type PrioritySelectProps = {
   value: Priority
   onChange: (value: Priority) => void
   disabled?: boolean
+  /** Shown inside the trigger before the value, where no label stands above the field. */
+  label?: string
   /** data-testid for the trigger — the field is shared by the order row and the product's Settings tab. */
   testId?: string
 }
 
-export function PrioritySelect({ value, onChange, disabled = false, testId }: PrioritySelectProps) {
+export function PrioritySelect({ value, onChange, disabled = false, label, testId }: PrioritySelectProps) {
   return (
     <SettingSelect
       value={value}
@@ -23,6 +25,7 @@ export function PrioritySelect({ value, onChange, disabled = false, testId }: Pr
       options={PRIORITY_OPTIONS}
       icon={Flag}
       title="Priority"
+      label={label}
       disabled={disabled}
       testId={testId}
     />

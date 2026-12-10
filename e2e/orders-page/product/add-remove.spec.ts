@@ -58,6 +58,7 @@ test('PRD-ADD-001 adding a product through its department form selects it in the
   await ordersPage.openOrder(order.id)
 
   // Act — start the department's draft and save the product its form describes.
+  await productList.addProductMenu.click()
   await productList.addProduct(TEST_PRODUCT_DEPARTMENT).click()
   await productDraft.field('description').fill(OTHER_PRODUCT_FORM.description)
   await productDraft.field('quantity').fill(OTHER_PRODUCT_FORM.quantity)
@@ -79,6 +80,7 @@ test('PRD-ADD-011 adding a product records its creation in the order history, wi
   await ordersPage.openOrder(order.id)
 
   // Act — save a product through the department's form, then open the order's history once the draft is gone.
+  await productList.addProductMenu.click()
   await productList.addProduct(TEST_PRODUCT_DEPARTMENT).click()
   await productDraft.field('description').fill(OTHER_PRODUCT_FORM.description)
   await productDraft.field('quantity').fill(OTHER_PRODUCT_FORM.quantity)
@@ -103,6 +105,7 @@ test('PRD-ADD-002 the draft product is listed while it is being filled in', asyn
   await ordersPage.openOrder(order.id)
 
   // Act — start the department's draft.
+  await productList.addProductMenu.click()
   await productList.addProduct(TEST_PRODUCT_DEPARTMENT).click()
 
   // Assert — the list shows the unsaved product as a row of its department.
@@ -113,6 +116,7 @@ test('PRD-ADD-003 cancelling the draft product adds nothing to the order', async
   // Setup — the draft open on the department's only product type.
   const { productList, productDraft } = ordersPage.details
   await ordersPage.openOrder(order.id)
+  await productList.addProductMenu.click()
   await productList.addProduct(TEST_PRODUCT_DEPARTMENT).click()
 
   // Act — cancel without filling the form in (the click waits for the form).
@@ -129,6 +133,7 @@ test('PRD-ADD-004 a department of several product types offers them before the d
   await ordersPage.openOrder(order.id)
 
   // Act — open the department's type menu and pick one of its types.
+  await productList.addProductMenu.click()
   await productList.addProduct(POSTER_PRODUCT.department).click()
   await productList.addProductType(POSTER_PRODUCT.type).click()
 
@@ -146,6 +151,7 @@ test.describe('in progress, its only product done', () => {
     await productList.row(product.id).waitFor()
 
     // Act — start a draft product.
+    await productList.addProductMenu.click()
     await productList.addProduct(TEST_PRODUCT_DEPARTMENT).click()
 
     // Assert — the unsaved product is no product of the order: it neither withdraws
@@ -161,6 +167,7 @@ test('PRD-ADD-006 deleting a product in setup removes it from the order entirely
   await ordersPage.openProduct(product)
 
   // Act — delete it and confirm, then open the history's product filter.
+  await ordersPage.details.productDetail.actionsMenu.click()
   await ordersPage.details.productDetail.deleteButton.click()
   await ordersPage.confirmDialog.confirm.click()
   await ordersPage.details.historyTab.click()
@@ -179,6 +186,7 @@ test.describe('in progress, product in pre-press', () => {
     await ordersPage.openProduct(product)
 
     // Act — cancel it and confirm, then open the history.
+    await ordersPage.details.productDetail.actionsMenu.click()
     await ordersPage.details.productDetail.cancelButton.click()
     await ordersPage.confirmDialog.confirm.click()
     await ordersPage.details.historyTab.click()
@@ -193,6 +201,7 @@ test.describe('in progress, product in pre-press', () => {
     await ordersPage.openProduct(product)
 
     // Act — cancel it and confirm.
+    await ordersPage.details.productDetail.actionsMenu.click()
     await ordersPage.details.productDetail.cancelButton.click()
     await ordersPage.confirmDialog.confirm.click()
 
@@ -218,6 +227,7 @@ test.describe('in progress, one product done and one in pre-press', () => {
     await ordersPage.openProduct(products[1])
 
     // Act — cancel it and confirm.
+    await ordersPage.details.productDetail.actionsMenu.click()
     await ordersPage.details.productDetail.cancelButton.click()
     await ordersPage.confirmDialog.confirm.click()
 

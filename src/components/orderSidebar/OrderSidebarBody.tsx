@@ -108,7 +108,7 @@ function OrderSidebarItem({
   return (
     <div
       className={cn(
-        'group flex box-border px-3 py-2 border-l-6 border-neutral-100 h-32 cursor-pointer text-left bg-white hover:bg-neutral-100 border-t-3',
+        'group flex box-border px-3 py-2 border-l-6 border-neutral-100 cursor-pointer text-left bg-white hover:bg-neutral-100 border-t-3',
         isActive && 'bg-primary/8 border-l-primary',
       )}
       onClick={() => onSelect(order.id)}
@@ -149,17 +149,17 @@ function OrderSidebarItem({
             onDelete={() => onDelete(order.id)}
           />
         </div>
-        <ProductDepartmentIcons products={products} className="shrink-0" />
+        {order.status === 'FINISHED' || order.status === 'BILLED' ? (
+          <ClosedDate
+            label={order.status === 'FINISHED' ? 'Finished' : 'Billed'}
+            at={closedAt(order)}
+            testId={IDS.rowDeadline}
+          />
+        ) : (
+          <DueDate deadline={order.deadline} testId={IDS.rowDeadline} icon={false} />
+        )}
         <div className="flex items-center justify-between gap-1.5">
-          {order.status === 'FINISHED' || order.status === 'BILLED' ? (
-            <ClosedDate
-              label={order.status === 'FINISHED' ? 'Finished' : 'Billed'}
-              at={closedAt(order)}
-              testId={IDS.rowDeadline}
-            />
-          ) : (
-            <DueDate deadline={order.deadline} testId={IDS.rowDeadline} />
-          )}
+          <ProductDepartmentIcons products={products} className="min-w-0" />
           <span data-testid={IDS.rowStatus} data-status={order.status}>
             <StatusBadge meta={ORDER_STATUS_META[order.status]} />
           </span>
