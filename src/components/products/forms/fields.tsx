@@ -7,7 +7,7 @@
  */
 
 import { type AnyFieldApi } from '@tanstack/react-form'
-import { useContext, useState, type ReactNode } from 'react'
+import { useContext, useState, type ComponentProps, type ReactNode } from 'react'
 import { Send } from 'lucide-react'
 import { ProductViewContext, RequestApprovalContext, SubmitAttemptedContext, useSubmitAttempted } from './formContexts'
 import { Input } from '../../ui/input'
@@ -25,6 +25,7 @@ import {
 import type { FileRow } from '../../../services/fileService'
 import { FilePicker } from '../../FilePicker'
 import { useRevealFile } from '../../../hooks/useRevealFile'
+import { cn } from '@/lib/utils'
 import { TEST_IDS } from '@e2e/support/testIds'
 
 const IDS = TEST_IDS.orders.productDetail.basicInfo
@@ -38,16 +39,19 @@ export function FieldRow({
   htmlFor,
   error,
   hint,
+  className,
   children,
 }: {
   label: string
   htmlFor?: string
   error?: string
   hint?: string
+  /** `col-span-full` for a field that takes a whole row of the form grid. */
+  className?: string
   children: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -58,12 +62,21 @@ export function FieldRow({
 
 const asString = (v: unknown): string => (v == null ? '' : String(v))
 
+/** The form's text input: as tall as the select beside it in the grid. */
+function FieldInput({ className, ...props }: ComponentProps<typeof Input>) {
+  return <Input className={cn('h-8 text-sm', className)} {...props} />
+}
+
 /**
  * The `<form>` every per-type form is wrapped in. It owns the submit-attempt
  * flag, so a freshly-opened form stays quiet and pressing Save is what asks it
  * to point at what is missing.
+ *
+ * The fields lay out as a grid: as many columns as fit the pane, each at
+ * least a short select wide. A field that needs the whole row (free text,
+ * files, the actions) spans it with `col-span-full`.
  */
-export function FormShell({ children, onSubmit, className = 'flex flex-col gap-3' }: { children: ReactNode; onSubmit: () => void; className?: string }) {
+export function FormShell({ children, onSubmit, className = 'grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] items-start gap-x-4 gap-y-3' }: { children: ReactNode; onSubmit: () => void; className?: string }) {
   const [attempted, setAttempted] = useState(false)
   return (
     <SubmitAttemptedContext.Provider value={attempted}>
@@ -98,7 +111,7 @@ export function TextField({ field, label, error, hint, autoFocus }: { field: Any
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
-      <Input
+      <FieldInput
         id={field.name}
         name={field.name}
         {...fieldTestAttrs(field)}
@@ -115,7 +128,7 @@ export function TextField({ field, label, error, hint, autoFocus }: { field: Any
 export function TextareaField({ field, label, error, rows = 6, hint }: { field: AnyFieldApi; label: string; error?: string; rows?: number; hint?: string }) {
   const shown = useShownError(field, error)
   return (
-    <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
+    <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint} className="col-span-full">
       <Textarea
         id={field.name}
         name={field.name}
@@ -135,7 +148,7 @@ export function QuantityField({ field, label = 'Quantity', error, hint }: { fiel
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
-      <Input
+      <FieldInput
         id={field.name}
         name={field.name}
         {...fieldTestAttrs(field)}
@@ -155,7 +168,7 @@ export function DateField({ field, label, error }: { field: AnyFieldApi; label: 
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown}>
-      <Input
+      <FieldInput
         id={field.name}
         name={field.name}
         {...fieldTestAttrs(field)}
@@ -233,7 +246,7 @@ export function DimensionFields({
   return (
     <FieldRow label={`Dimensions (${unit})`} error={shown}>
       <div className="flex items-center gap-2">
-        <Input
+        <FieldInput
           aria-label="Width"
           placeholder="Width"
           value={asString(widthField.state.value)}
@@ -241,7 +254,7 @@ export function DimensionFields({
           onBlur={widthField.handleBlur}
         />
         <span className="text-muted-foreground">×</span>
-        <Input
+        <FieldInput
           aria-label="Height"
           placeholder="Height"
           value={asString(heightField.state.value)}
@@ -265,7 +278,7 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
   const attached = new Set(value)
   const revealFile = useRevealFile()
   return (
-    <FieldRow label="Files">
+    <FieldRow label="Files" className="col-span-full">
       <div data-testid={FILE_IDS.root} className="flex flex-col gap-2">
         {(value.length > 0 || viewing) && (
           <div className="flex flex-wrap items-center gap-2">
@@ -337,7 +350,7 @@ export function FormActions({ submitting, editing, onCancel }: { submitting: boo
   const viewing = useContext(ProductViewContext)
   if (viewing) return null
   return (
-    <div className="flex gap-2 pt-1">
+    <div className="col-span-full flex gap-2 pt-1">
       <Button type="submit" data-testid={IDS.submit} disabled={submitting}>
         {submitting ? 'Saving…' : editing ? 'Save' : 'Add product'}
       </Button>
