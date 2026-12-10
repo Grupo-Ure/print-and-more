@@ -8,7 +8,7 @@ import * as React from "react"
  *   - CSS:  base styles = compact, `desktop:` = at/above the breakpoint
  *   - TS:   useIsMobile() === true below the breakpoint
  */
-const FALLBACK_BREAKPOINT = "80rem"
+const FALLBACK_BREAKPOINT = "96rem"
 
 function desktopBreakpoint(): string {
   const value = getComputedStyle(document.documentElement)

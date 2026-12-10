@@ -16,7 +16,7 @@
  * src/components/ui/* code).
  */
 @theme {
-  --breakpoint-desktop: 80rem;
+  --breakpoint-desktop: 96rem;
 }
 
 .b-dev {
