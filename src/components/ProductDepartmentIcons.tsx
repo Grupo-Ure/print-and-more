@@ -22,7 +22,7 @@ export function ProductDepartmentIcons({ products, className }: ProductDepartmen
         const label = departmentLabel(department)
         return (
           <span key={department} className="relative inline-flex shrink-0" title={label}>
-            <Icon size={18} className="text-neutral-500" aria-label={label} />
+            <Icon size={15} className="text-neutral-500" aria-label={label} />
           </span>
         )
       })}
