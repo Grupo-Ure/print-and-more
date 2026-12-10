@@ -30,8 +30,9 @@ import { useIsAdmin } from '../queries/userQueries'
 import './WorkArea.css'
 import { Button } from './ui/button'
 import { cn } from '@/lib/utils'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { ORDER_STATUS_META } from '../lib/statusLabels'
-import { Archive, Ban, CheckCircle2, Clock, Copy, History, Mail, Package, Settings, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Archive, Ban, CheckCircle2, ChevronDown, ChevronUp, Clock, Copy, History, Mail, Package, Settings, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { OrderHistory } from './OrderHistory'
 import { OrderEmails } from './OrderEmails'
 import { EmailBouncedFlag } from './Flags'
@@ -332,33 +333,32 @@ export function OrderDetails() {
       data-status={order.status}
       className="flex flex-col gap-2 p-3 flex-1 min-h-0"
     >
-      <OrderHeader
-        order={order}
-        hasProducts={visibleProducts.length > 0}
-        allProductsDone={areAllProductsDone(visibleProducts)}
-        onEditCustomer={() =>
-          openCustomerDialog(order?.customers ?? null, {
-            onSaved: () => {
-              if (activeOrderId) {
-                void queryClient.invalidateQueries({ queryKey: orderKeys.byId(activeOrderId) })
-              }
-            },
-          })
-        }
-        onArchive={() => void handleArchive()}
-        onCancelOrder={() => void handleCancelOrder()}
-        onStartProcessing={() => void handleStartProcessing()}
-        onMarkFinished={() => void handleMarkFinished()}
-        onMarkInvoiced={() => void handleMarkInvoiced()}
-        onReopenOrder={() => void handleReopenOrder()}
-        archivePending={archiveOrder.isPending}
-        cancelPending={cancelOrder.isPending}
-        statusPending={setOrderStatus.isPending || markBilled.isPending}
-      />
-
-      <OrderSettings order={order} onSave={saveOrderHeader} />
-      {/* Groups the order header + settings visually apart from the product tabs below. */}
-      <Separator />
+      <div className="">
+        <OrderHeader
+          order={order}
+          allProductsDone={areAllProductsDone(visibleProducts)}
+          onEditCustomer={() =>
+            openCustomerDialog(order?.customers ?? null, {
+              onSaved: () => {
+                if (activeOrderId) {
+                  void queryClient.invalidateQueries({ queryKey: orderKeys.byId(activeOrderId) })
+                }
+              },
+            })
+          }
+          onArchive={() => void handleArchive()}
+          onCancelOrder={() => void handleCancelOrder()}
+          onStartProcessing={() => void handleStartProcessing()}
+          onMarkFinished={() => void handleMarkFinished()}
+          onMarkInvoiced={() => void handleMarkInvoiced()}
+          onReopenOrder={() => void handleReopenOrder()}
+          archivePending={archiveOrder.isPending}
+          cancelPending={cancelOrder.isPending}
+          statusPending={setOrderStatus.isPending || markBilled.isPending}
+        >
+          <OrderSettings order={order} onSave={saveOrderHeader} />
+        </OrderHeader>
+      </div>
 
       {/* Kept across order switches, like the product tab: flipping through
           orders on History shows each one's history. */}
@@ -429,7 +429,6 @@ export function OrderDetails() {
 type OrderHeaderProps = {
   order: OrderDetailRow
   /** True when the order has ≥1 non-cancelled product. */
-  hasProducts: boolean
   /** True when the order has ≥1 non-cancelled product and every one of them is DONE. */
   allProductsDone: boolean
   onEditCustomer: () => void
@@ -442,9 +441,11 @@ type OrderHeaderProps = {
   archivePending: boolean
   cancelPending: boolean
   statusPending: boolean
+  /** The order settings row, shown with the header's foldable details. */
+  children: ReactNode
 }
 
-function OrderHeader({ order, hasProducts, allProductsDone, onEditCustomer, onArchive, onCancelOrder, onStartProcessing, onMarkFinished, onMarkInvoiced, onReopenOrder, archivePending, cancelPending, statusPending }: OrderHeaderProps) {
+function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCancelOrder, onStartProcessing, onMarkFinished, onMarkInvoiced, onReopenOrder, archivePending, cancelPending, statusPending, children }: OrderHeaderProps) {
   const customerDisplayName = order.customers?.name?.trim() || '—'
   const customerEmail = order.customers?.email?.trim() || ''
   const customerEmailBouncedAt = order.customers?.email_bounced_at ?? null
@@ -454,93 +455,119 @@ function OrderHeader({ order, hasProducts, allProductsDone, onEditCustomer, onAr
   const minutesQuery = useTimeLogMinutesByOrderId(order.id)
   const totalMinutes = Object.values(minutesQuery.data ?? {}).reduce((sum, m) => sum + m, 0)
   const { isAdmin } = useIsAdmin()
+  // The settings fold away to leave the height to the product: open on a desktop screen, folded on a compact
+  // one, until the toggle is used.
+  const isCompact = useIsMobile()
+  const [detailsOverride, setDetailsOverride] = useState<boolean | null>(null)
+  const detailsOpen = detailsOverride ?? !isCompact
 
   return (
     <header className="flex flex-col">
-      <div className="flex flex-wrap gap-x-4 gap-y-1 items-center justify-between">
-        <div className="flex flex-col items-start text-sm text-muted-foreground">
-          <div className="flex items-center gap-">
-            <h1 data-testid={HEADER_IDS.customerName} title="Customer">
-              {customerDisplayName}
-            </h1>
-            <Button
-              onClick={onEditCustomer}
-              title="Edit customer"
-              aria-label="Edit customer"
-              data-testid={HEADER_IDS.editCustomer}
-              variant="ghost"
-              size="icon-sm"
-            >
-              <Settings />
-            </Button>
-          </div>
-          <div className="flex gap-2">
-            {customerEmail && (
-              <div className="flex items-center gap-1">
-                <p data-testid={HEADER_IDS.customerEmail} title="Email">
-                  <span className="font-medium">Email:</span> {customerEmail}
-                </p>
-                {customerEmailBouncedAt && (
-                  <EmailBouncedFlag size={14} testId={HEADER_IDS.emailBounced} bouncedAt={customerEmailBouncedAt} />
-                )}
-                <Button
-                  onClick={() => copyToClipboard(customerEmail, 'Email')}
-                  title="Copy email"
-                  aria-label="Copy email"
-                  data-testid={HEADER_IDS.copyCustomerEmail}
-                  variant="ghost"
-                  size="icon-sm"
-                >
-                  <Copy />
-                </Button>
-              </div>
-            )}
-            {customerPhone && (
-              <div className="flex items-center gap-1">
-                <p data-testid={HEADER_IDS.customerPhone} title="Phone">
-                  <span className="font-medium">Phone:</span> {customerPhone}
-                </p>
-                <Button
-                  onClick={() => copyToClipboard(customerPhone, 'Phone number')}
-                  title="Copy phone number"
-                  aria-label="Copy phone number"
-                  data-testid={HEADER_IDS.copyCustomerPhone}
-                  variant="ghost"
-                  size="icon-sm"
-                >
-                  <Copy />
-                </Button>
-              </div>
-            )}
-            {customerAddress && (
-              <div className="flex items-center gap-1">
-                <p data-testid={HEADER_IDS.customerAddress} title="Address">
-                  <span className="font-medium">Address:</span> {customerAddress}
-                </p>
-                <Button
-                  onClick={() => copyToClipboard(customerAddress, 'Address')}
-                  title="Copy address"
-                  aria-label="Copy address"
-                  data-testid={HEADER_IDS.copyCustomerAddress}
-                  variant="ghost"
-                  size="icon-sm"
-                >
-                  <Copy />
-                </Button>
-              </div>
-            )}
-          </div>
+      <QuoteBanner show={order.status === 'QUOTE'} pending={statusPending} onStartProcessing={onStartProcessing} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex items-center">
+          <h1 data-testid={HEADER_IDS.customerName} title="Customer">
+            {customerDisplayName}
+          </h1>
+          <Button
+            onClick={onEditCustomer}
+            title="Edit customer"
+            aria-label="Edit customer"
+            data-testid={HEADER_IDS.editCustomer}
+            variant="ghost"
+            size="icon-sm"
+          >
+            <Settings />
+          </Button>
         </div>
-        <div className="flex items-center gap-1">
-          {order.status === 'QUOTE' && hasProducts && (
-            <span
-              data-testid={HEADER_IDS.quoteNotice}
-              className="mr-2 flex items-center gap-2 text-lg font-medium text-amber-500"
-            >
-              <TriangleAlert size={16} className="shrink-0" />
-              Products cannot move to pre-press until you start processing the order.
-            </span>
+        {/* The order number first, so it keeps its place whichever contact details
+            the customer has. `contents`: each detail is an item of the row itself,
+            so a narrow pane wraps them one at a time and the actions share the last line. */}
+        <div className="contents text-sm text-muted-foreground">
+          <div className="flex items-center gap-3">
+            <span className="text-sm desktop:text-base">Order:</span>
+            <div className="flex items-center gap-1">
+              <h2 data-testid={HEADER_IDS.orderNumber} className="text-base desktop:text-lg" title="Order number">
+                {order.order_number}
+              </h2>
+              <Button
+                onClick={() => copyToClipboard(order.order_number, 'Order number')}
+                title="Copy order number"
+                aria-label="Copy order number"
+                data-testid={HEADER_IDS.copyOrderNumber}
+                variant="ghost"
+                size="icon-sm"
+              >
+                <Copy />
+              </Button>
+            </div>
+            {totalMinutes > 0 && (
+              <span
+                data-testid={HEADER_IDS.totalTime}
+                className="flex items-center gap-1 text-sm tabular-nums"
+                title="Total time logged across all products"
+              >
+                <Clock size={14} />
+                {formatMinutes(totalMinutes)}
+              </span>
+            )}
+          </div>
+          {customerEmail && (
+            <div className="flex items-center gap-1">
+              <p data-testid={HEADER_IDS.customerEmail} title="Email">
+                <span className="font-medium">Email:</span> {customerEmail}
+              </p>
+              {customerEmailBouncedAt && (
+                <EmailBouncedFlag size={14} testId={HEADER_IDS.emailBounced} bouncedAt={customerEmailBouncedAt} />
+              )}
+              <Button
+                onClick={() => copyToClipboard(customerEmail, 'Email')}
+                title="Copy email"
+                aria-label="Copy email"
+                data-testid={HEADER_IDS.copyCustomerEmail}
+                variant="ghost"
+                size="icon-sm"
+              >
+                <Copy />
+              </Button>
+            </div>
           )}
+          {customerPhone && (
+            <div className="flex items-center gap-1">
+              <p data-testid={HEADER_IDS.customerPhone} title="Phone">
+                <span className="font-medium">Phone:</span> {customerPhone}
+              </p>
+              <Button
+                onClick={() => copyToClipboard(customerPhone, 'Phone number')}
+                title="Copy phone number"
+                aria-label="Copy phone number"
+                data-testid={HEADER_IDS.copyCustomerPhone}
+                variant="ghost"
+                size="icon-sm"
+              >
+                <Copy />
+              </Button>
+            </div>
+          )}
+          {customerAddress && (
+            <div className="flex items-center gap-1">
+              <p data-testid={HEADER_IDS.customerAddress} title="Address">
+                <span className="font-medium">Address:</span> {customerAddress}
+              </p>
+              <Button
+                onClick={() => copyToClipboard(customerAddress, 'Address')}
+                title="Copy address"
+                aria-label="Copy address"
+                data-testid={HEADER_IDS.copyCustomerAddress}
+                variant="ghost"
+                size="icon-sm"
+              >
+                <Copy />
+              </Button>
+            </div>
+          )}
+        </div>
+        <div className="ml-auto flex items-center gap-1">
           {(order.status === 'FINISHED' || order.status === 'BILLED') && (
             <span
               data-testid={HEADER_IDS.doneNotice}
@@ -570,7 +597,6 @@ function OrderHeader({ order, hasProducts, allProductsDone, onEditCustomer, onAr
             paymentMethod={order.payment_method}
             allProductsDone={allProductsDone}
             pending={statusPending}
-            onStartProcessing={onStartProcessing}
             onMarkFinished={onMarkFinished}
             onMarkInvoiced={onMarkInvoiced}
           />
@@ -605,34 +631,31 @@ function OrderHeader({ order, hasProducts, allProductsDone, onEditCustomer, onAr
           )}
         </div>
       </div>
-      <div className="flex items-center gap-3 text-muted-foreground">
-        <span className="text-sm desktop:text-base">Order:</span>
-        <div className="flex items-center gap-1">
-          <h2 data-testid={HEADER_IDS.orderNumber} className="text-base desktop:text-lg" title="Order number">
-            {order.order_number}
-          </h2>
-          <Button
-            onClick={() => copyToClipboard(order.order_number, 'Order number')}
-            title="Copy order number"
-            aria-label="Copy order number"
-            data-testid={HEADER_IDS.copyOrderNumber}
-            variant="ghost"
-            size="icon-sm"
-          >
-            <Copy />
-          </Button>
-        </div>
-        {totalMinutes > 0 && (
-          <span
-            data-testid={HEADER_IDS.totalTime}
-            className="flex items-center gap-1 text-sm tabular-nums"
-            title="Total time logged across all products"
-          >
-            <Clock size={14} />
-            {formatMinutes(totalMinutes)}
-          </span>
+      {/* Stays mounted so the fold can animate: the grid row runs between
+          nothing and the content's own height. Inert while folded, so the
+          hidden fields take no focus. */}
+      <div
+        inert={!detailsOpen}
+        className={cn(
+          'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
+          detailsOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
         )}
+      >
+        {/* The padding keeps the fields' focus rings clear of the clipping edge. */}
+        <div className="-mx-1 min-h-0 overflow-hidden px-1 pb-1">
+          {children}
+        </div>
       </div>
+      <button
+        type="button"
+        data-testid={HEADER_IDS.detailsToggle}
+        aria-expanded={detailsOpen}
+        onClick={() => setDetailsOverride(!detailsOpen)}
+        className="mt-1 flex h-5 w-full cursor-pointer items-center justify-center gap-1 border-b border-border text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        {detailsOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+        {detailsOpen ? 'Hide order details' : 'Show order details'}
+      </button>
     </header>
   );
 }
@@ -642,15 +665,15 @@ type OrderLifecycleButtonProps = {
   paymentMethod: OrderDetailRow['payment_method']
   allProductsDone: boolean
   pending: boolean
-  onStartProcessing: () => void
   onMarkFinished: () => void
   onMarkInvoiced: () => void
 }
 
 /**
- * The single forward action of the order lifecycle: QUOTE → "Start processing",
- * IN_PROGRESS → "Mark finished", FINISHED → "Mark as invoiced". The latter two
- * require every non-cancelled product to be DONE; otherwise no button renders.
+ * The forward action of an order past quote: IN_PROGRESS → "Mark finished",
+ * FINISHED → "Mark as invoiced". Both require every non-cancelled product to
+ * be DONE; otherwise no button renders. A quote's "Start processing" is on
+ * `QuoteBanner`.
  * An invoice order normally finishes on its own the moment its last product is
  * done (the database's `fn_finish_order_if_done`), so "Mark finished" is the
  * manual fallback — after an admin reopened the order, say.
@@ -661,26 +684,24 @@ type LifecycleAction = {
   label: string
   target: OrderDetailRow['status']
   onClick: () => void
-  attention: boolean
 }
 
-function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending, onStartProcessing, onMarkFinished, onMarkInvoiced }: OrderLifecycleButtonProps) {
+function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending, onMarkFinished, onMarkInvoiced }: OrderLifecycleButtonProps) {
   let action: LifecycleAction | null = null
   switch (status) {
     case 'QUOTE':
-      action = { label: 'Start processing', target: 'IN_PROGRESS', onClick: onStartProcessing, attention: true }
       break
     case 'IN_PROGRESS':
       if (allProductsDone) {
         action =
           paymentMethod === 'CASH'
-            ? { label: 'Finish & close (cash)', target: 'BILLED', onClick: onMarkFinished, attention: false }
-            : { label: 'Mark finished', target: 'FINISHED', onClick: onMarkFinished, attention: false }
+            ? { label: 'Finish & close (cash)', target: 'BILLED', onClick: onMarkFinished }
+            : { label: 'Mark finished', target: 'FINISHED', onClick: onMarkFinished }
       }
       break
     case 'FINISHED':
       if (allProductsDone) {
-        action = { label: 'Mark as invoiced', target: 'BILLED', onClick: onMarkInvoiced, attention: false }
+        action = { label: 'Mark as invoiced', target: 'BILLED', onClick: onMarkInvoiced }
       }
       break
     case 'BILLED':
@@ -697,7 +718,6 @@ function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending,
       data-target={action.target}
       className={cn(
         'h-9 px-5 text-base desktop:h-10 desktop:px-6 desktop:text-lg rounded-full',
-        action.attention && 'animate-attention-ring',
         ORDER_STATUS_META[action.target].color,
         ORDER_STATUS_META[action.target].hoverColor,
       )}
@@ -706,6 +726,55 @@ function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending,
     >
       {action.label}
     </Button>
+  )
+}
+
+/**
+ * The quote's banner, above everything else in the header: why the products
+ * wait, and the step that starts them. It slides in and out with the status
+ * and takes no room otherwise. Its content stays mounted until the slide out
+ * has run, then goes, so the order has one lifecycle button at a time.
+ */
+function QuoteBanner({ show, pending, onStartProcessing }: { show: boolean; pending: boolean; onStartProcessing: () => void }) {
+  const [mounted, setMounted] = useState(show)
+  if (show && !mounted) setMounted(true)
+
+  useEffect(() => {
+    if (show) return
+    const timer = setTimeout(() => setMounted(false), 250)
+    return () => clearTimeout(timer)
+  }, [show])
+
+  return (
+    <div
+      inert={!show}
+      className={cn(
+        'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
+        show ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">
+        {mounted && (
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md bg-primary px-3 py-1.5 text-primary-foreground">
+            <span data-testid={HEADER_IDS.quoteNotice} className="flex items-center gap-2 text-sm font-medium desktop:text-base">
+              <TriangleAlert size={16} className="shrink-0" />
+              Products cannot move to pre-press until you start processing the order.
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              data-testid={HEADER_IDS.lifecycle}
+              data-target="IN_PROGRESS"
+              className="h-8 rounded-full border-transparent bg-background px-5 text-base text-foreground hover:bg-background/90 hover:text-foreground"
+              disabled={pending}
+              onClick={onStartProcessing}
+            >
+              Start processing
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 
