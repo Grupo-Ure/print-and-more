@@ -7,9 +7,9 @@ import { BasePOM } from './BasePOM'
 const IDS = TEST_IDS.orders.productList
 
 /**
- * The product column: one add-product button per department (each offering that
- * department's product types) and a row per product, plus the dashed row of the
- * product being added.
+ * The product column: the add-product menu (a department per entry, each
+ * offering that department's product types) and a row per product, plus the
+ * dashed row of the product being added.
  */
 export class ProductListPOM extends BasePOM {
   readonly root: Locator
@@ -22,14 +22,17 @@ export class ProductListPOM extends BasePOM {
   /** The unsaved product's row; `data-department`, `data-type`. */
   readonly draftRow: Locator
   readonly contextMenu: ProductContextMenuPOM
+  /** Opens the menu holding the `addProduct` entries. */
+  readonly addProductMenu: Locator
   private readonly addProductButtons: Locator
   private readonly addProductTypes: Locator
 
   constructor(page: Page) {
     super(page)
     this.root = page.getByTestId(IDS.root)
-    this.addProductButtons = this.root.getByTestId(IDS.addProduct)
-    // The type menu is portalled out of the list, so it is located on the page.
+    this.addProductMenu = this.root.getByTestId(IDS.addProductMenu)
+    // The menu and its type submenus are portalled out of the list, so they are located on the page.
+    this.addProductButtons = page.getByTestId(IDS.addProduct)
     this.addProductTypes = page.getByTestId(IDS.addProductType)
     this.list = this.root.getByTestId(IDS.list)
     this.empty = this.root.getByTestId(IDS.empty)
@@ -40,8 +43,8 @@ export class ProductListPOM extends BasePOM {
   }
 
   /**
-   * The department's add button: it opens that department's type menu, or starts
-   * the draft directly when the department offers a single type.
+   * The department's entry in the open add-product menu: it unfolds that
+   * department's types, or starts the draft directly when it offers a single type.
    */
   addProduct(department: Department): Locator {
     return this.withAttr(this.addProductButtons, 'data-department', department)
