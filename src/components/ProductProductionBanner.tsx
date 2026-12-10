@@ -74,7 +74,8 @@ export function ProductProductionBanner({ product }: Props) {
         className="flex items-center justify-center gap-4 border-t-6 border-amber-500 px-4 py-2 text-amber-600"
       >
         <MessageSquareWarning className="shrink-0" />
-        <div className="text-sm font-medium">
+        {/* The note follows the message on its line and wraps below only when the pane is too narrow. */}
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm font-medium">
           <p>
             {newestRequest.status === 'CHANGES_REQUESTED' && `Round ${newestRequest.round}: the customer asked for changes.`}
             {newestRequest.status === 'EXPIRED' && `Round ${newestRequest.round}: the customer did not answer before the link expired.`}
