@@ -264,13 +264,15 @@ export const TEST_IDS = {
 
     productList: {
       root: 'product-list',
+      /** Opens the add-product menu, which lists the departments. */
+      addProductMenu: 'product-list-add-product-menu',
       /**
-       * One per department; `data-department` = Department. Opens that
-       * department's type menu, or starts the draft straight away when it
-       * offers a single type.
+       * One per department in the open menu; `data-department` = Department.
+       * Unfolds that department's types, or starts the draft straight away
+       * when it offers a single type. Portalled, so not under the list root.
        */
       addProduct: 'product-list-add-product',
-      /** One per product type of the clicked department; `data-type`. Portalled, so not under the list root. */
+      /** One per product type of the opened department; `data-type`. Portalled, so not under the list root. */
       addProductType: 'product-list-add-product-type',
       /** The unsaved product's row; `data-department`, `data-type`. */
       draftRow: 'product-list-draft-row',
