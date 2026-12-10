@@ -307,6 +307,8 @@ export const TEST_IDS = {
       assigneeHint: 'product-detail-assignee-hint',
       /** `data-status` = ProductStatus. */
       status: 'product-detail-status',
+      /** Opens the header's menu, which holds the PDF and the delete-or-cancel action. */
+      actionsMenu: 'product-detail-actions-menu',
       pdfButton: 'product-detail-pdf',
       deleteButton: 'product-detail-delete',
       cancelButton: 'product-detail-cancel',

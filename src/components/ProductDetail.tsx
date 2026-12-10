@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ban, Clock, FileDown, Package, Paperclip, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { Ban, Clock, FileDown, MoreVertical, Package, Paperclip, SlidersHorizontal, Trash2 } from 'lucide-react'
 import {
   useEffectiveProduct,
   useProductById,
@@ -25,6 +25,7 @@ import { PRODUCT_STATUS_META } from '../lib/statusLabels'
 import { ProductReleaseButton } from './ProductReleaseButton'
 import { ProductProductionBanner } from './ProductProductionBanner'
 import { Button } from './ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu'
 import './WorkArea.css'
 import { Separator } from './ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
@@ -106,86 +107,84 @@ export function ProductDetail({
       data-department={product.department}
       // Fills the hosting column so the basic-info tab can pin its quick-log
       // widget to the bottom; taller content still scrolls in the host.
-      className="flex flex-1 flex-col gap-4"
+      className="flex flex-1 flex-col gap-2"
     >
-      <div aria-label="Product" className="flex flex-col gap-2 pt-2">
-        <div className="flex items-center gap-6">
-          <h1 data-testid={IDS.title} className="flex items-baseline gap-2">
-            {departmentLabel(product.department)}
-            <span>-</span>
-            {product.product_number}
-          </h1>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-muted-foreground">Assigned to</span>
-            <EmployeeCombobox
-              // A fresh picker per product, so switching to an assigned product
-              // does not play the settle meant for assigning this one.
-              key={product.id}
-              testId={IDS.assignee}
-              userOptionTestId={IDS.assigneeOption}
-              value={product.assignee_id}
-              onChange={handleAssigneeChange}
-              disabled={isDone || setProductAssignee.isPending}
-              attention={needsAssignee}
-            />
-            {needsAssignee && (
-              <span
-                data-testid={IDS.assigneeHint}
-                className="animate-in fade-in zoom-in-75 text-xs font-medium text-destructive"
-              >
-                Assign this product
-              </span>
-            )}
-          </div>
-        </div>
-        {/* min-h-10 = the release button's height, so the row keeps its height
-            for products that have no button (done, or the order is a quote). */}
-        <div className="flex min-h-10 items-center">
-          <span data-testid={IDS.status} data-status={product.status} className="contents">
-            <StatusBadge meta={PRODUCT_STATUS_META[product.status]} />
-          </span>
-          <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              data-testid={IDS.pdfButton}
-              onClick={() => void handleDownloadPdf()}
+      {/* One row: what the product is and who has it on the left, what can be
+          done with it on the right. It wraps only where the pane is too narrow. */}
+      <div aria-label="Product" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 data-testid={IDS.title} className="flex items-baseline gap-2">
+          {departmentLabel(product.department)}
+          <span>-</span>
+          {product.product_number}
+        </h1>
+        <span data-testid={IDS.status} data-status={product.status} className="contents">
+          <StatusBadge meta={PRODUCT_STATUS_META[product.status]} />
+        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-medium text-muted-foreground">Assigned to</span>
+          <EmployeeCombobox
+            // A fresh picker per product, so switching to an assigned product
+            // does not play the settle meant for assigning this one.
+            key={product.id}
+            testId={IDS.assignee}
+            userOptionTestId={IDS.assigneeOption}
+            value={product.assignee_id}
+            onChange={handleAssigneeChange}
+            disabled={isDone || setProductAssignee.isPending}
+            attention={needsAssignee}
+          />
+          {needsAssignee && (
+            <span
+              data-testid={IDS.assigneeHint}
+              className="animate-in fade-in zoom-in-75 text-xs font-medium text-destructive"
             >
-              <FileDown />
-              Download PDF
-            </Button>
-
-            {removal.canDelete ? (
-              <Button
-                type="button"
-                variant="ghost"
-                data-testid={IDS.deleteButton}
-                disabled={removal.pending}
-                onClick={() => void removal.requestDelete()}
-                size="sm"
-                className="text-destructive hover:text-destructive"
-              >
-                <Trash2 />
-                Delete product
-              </Button>
-            ):(
-              <Button
-                type="button"
-                variant="ghost"
-                data-testid={IDS.cancelButton}
-                disabled={!removal.canCancel || removal.pending}
-                onClick={() => void removal.requestCancel()}
-                size="sm"
-                className="text-destructive hover:text-destructive"
-              >
-                <Ban />
-                Cancel product
-              </Button>
-            )}
-          </div>
-
+              Assign this product
+            </span>
+          )}
+        </div>
+        <div className="ml-auto flex items-center gap-1">
           <ProductReleaseButton product={product} />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                title="More product actions"
+                aria-label="More product actions"
+                data-testid={IDS.actionsMenu}
+              >
+                <MoreVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto min-w-44">
+              <DropdownMenuItem data-testid={IDS.pdfButton} onSelect={() => void handleDownloadPdf()}>
+                <FileDown />
+                Download PDF
+              </DropdownMenuItem>
+              {removal.canDelete ? (
+                <DropdownMenuItem
+                  variant="destructive"
+                  data-testid={IDS.deleteButton}
+                  disabled={removal.pending}
+                  onSelect={() => void removal.requestDelete()}
+                >
+                  <Trash2 />
+                  Delete product
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem
+                  variant="destructive"
+                  data-testid={IDS.cancelButton}
+                  disabled={!removal.canCancel || removal.pending}
+                  onSelect={() => void removal.requestCancel()}
+                >
+                  <Ban />
+                  Cancel product
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
       

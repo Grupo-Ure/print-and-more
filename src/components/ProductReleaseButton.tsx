@@ -55,10 +55,10 @@ export function ProductReleaseButton({ product }: Props) {
   const target = release.target
 
   const mainClassName = cn(
-    'h-10 px-6 text-lg',
+    'h-9 px-4 text-base desktop:h-10 desktop:px-6 desktop:text-lg',
     PRODUCT_STATUS_META[target].color,
     PRODUCT_STATUS_META[target].hoverColor,
-    release.canForceRelease ? 'rounded-l-full rounded-r-none' : 'ml-auto rounded-full',
+    release.canForceRelease ? 'rounded-l-full rounded-r-none' : 'rounded-full',
   )
 
   const mainButton = (
@@ -78,7 +78,7 @@ export function ProductReleaseButton({ product }: Props) {
   if (!release.canForceRelease) return mainButton
 
   return (
-    <div className="ml-auto flex items-center">
+    <div className="flex items-center">
       {mainButton}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -86,7 +86,7 @@ export function ProductReleaseButton({ product }: Props) {
             type="button"
             variant="default"
             className={cn(
-              'h-10 rounded-r-full rounded-l-none border-l border-white/30 px-2',
+              'h-9 rounded-r-full rounded-l-none border-l border-white/30 px-2 desktop:h-10',
               PRODUCT_STATUS_META[target].color,
               PRODUCT_STATUS_META[target].hoverColor,
             )}

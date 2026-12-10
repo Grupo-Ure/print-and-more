@@ -385,8 +385,10 @@ export function OrderDetails() {
 
           <Separator orientation="vertical" />
 
-          {/* A flex column so the product detail can stretch to the bottom of the column. */}
-          <div className="flex flex-1 min-w-0 flex-col overflow-y-auto">
+          {/* A flex column so the product detail can stretch to the bottom of the column.
+              It scrolls, so it clips: it reaches a little above its content
+              (-mt / pt) to leave the assignee picker's attention ring whole. */}
+          <div className="-mt-1.5 flex flex-1 min-w-0 flex-col overflow-y-auto pt-1.5">
             {productDraft ? (
               <ProductDraftPanel
                 // A fresh form per type, so nothing typed into one type's form
