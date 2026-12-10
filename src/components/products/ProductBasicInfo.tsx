@@ -64,13 +64,6 @@ export function ProductBasicInfo({
 
   return (
     <section data-testid={IDS.root} data-type={product.type} className="flex flex-col gap-3">
-      {viewing && !locked && (
-        <div>
-          <Button type="button" size="sm" data-testid={IDS.edit} onClick={() => setEditing(true)}>
-            <Pencil /> Edit
-          </Button>
-        </div>
-      )}
       <ProductViewContext.Provider value={viewing}>
         {/* Offered only where a request can be sent: in pre-press, beside the read-only files. */}
         <RequestApprovalContext.Provider value={canRequestApproval ? onRequestApproval : null}>
@@ -92,6 +85,14 @@ export function ProductBasicInfo({
         </fieldset>
         </RequestApprovalContext.Provider>
       </ProductViewContext.Provider>
+      {/* Below the spec, where Save and Cancel take its place while editing. */}
+      {viewing && !locked && (
+        <div>
+          <Button type="button" size="sm" data-testid={IDS.edit} onClick={() => setEditing(true)}>
+            <Pencil /> Edit
+          </Button>
+        </div>
+      )}
     </section>
   )
 }
