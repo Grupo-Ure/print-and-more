@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { ChevronsUpDown, type LucideProps } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
 type SettingSelectProps<T extends string> = {
@@ -10,6 +11,8 @@ type SettingSelectProps<T extends string> = {
   icon: ComponentType<LucideProps>
   /** The setting's name, as tooltip and accessible label. */
   title: string
+  /** Shown inside the trigger before the value ("Delivery: Pickup"), where no label stands above the field. */
+  label?: string
   disabled?: boolean
   /** data-testid for the trigger — the fields are shared by the order row and the product's Settings tab. */
   testId?: string
@@ -27,6 +30,7 @@ export function SettingSelect<T extends string>({
   options,
   icon: Icon,
   title,
+  label,
   disabled = false,
   testId,
 }: SettingSelectProps<T>) {
@@ -45,10 +49,11 @@ export function SettingSelect<T extends string>({
         aria-label={title}
         data-testid={testId}
         data-value={value}
-        className="h-8 w-34 border-gray-200 bg-background shadow-xs [&>svg:last-child]:hidden"
+        className={cn('h-8 w-34 border-gray-200 bg-background shadow-xs [&>svg:last-child]:hidden', label && 'w-auto min-w-34')}
       >
         <span className="flex min-w-0 items-center gap-1.5">
           <Icon className="size-4 shrink-0 opacity-60" />
+          {label && <span className="text-muted-foreground">{label}:</span>}
           <SelectValue />
         </span>
         <ChevronsUpDown className="opacity-50" />

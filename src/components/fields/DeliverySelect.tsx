@@ -11,11 +11,13 @@ type DeliverySelectProps = {
   value: DeliveryChoice
   onChange: (value: DeliveryChoice) => void
   disabled?: boolean
+  /** Shown inside the trigger before the value, where no label stands above the field. */
+  label?: string
   /** data-testid for the trigger — the field is shared by the order row and the product's Settings tab. */
   testId?: string
 }
 
-export function DeliverySelect({ value, onChange, disabled = false, testId }: DeliverySelectProps) {
+export function DeliverySelect({ value, onChange, disabled = false, label, testId }: DeliverySelectProps) {
   return (
     <SettingSelect
       value={value}
@@ -23,6 +25,7 @@ export function DeliverySelect({ value, onChange, disabled = false, testId }: De
       options={DELIVERY_OPTIONS}
       icon={Truck}
       title="Delivery"
+      label={label}
       disabled={disabled}
       testId={testId}
     />

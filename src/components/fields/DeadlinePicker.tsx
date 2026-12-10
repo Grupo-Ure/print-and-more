@@ -11,13 +11,15 @@ type DeadlinePickerProps = {
   /** A deadline can be changed but not removed: the picker always hands out a date. */
   onChange: (value: string) => void
   disabled?: boolean
+  /** Shown inside the trigger before the date, where no label stands above the field. */
+  label?: string
   /** data-testid for the trigger — the field is shared by the order row and the product's Settings tab. */
   testId?: string
   /** data-testid for the calendar popover (portalled, so it cannot be found through the trigger). */
   calendarTestId?: string
 }
 
-export function DeadlinePicker({ value, onChange, disabled = false, testId, calendarTestId }: DeadlinePickerProps) {
+export function DeadlinePicker({ value, onChange, disabled = false, label, testId, calendarTestId }: DeadlinePickerProps) {
   const [open, setOpen] = useState(false)
   const selectedDate = value ? parse(value, 'yyyy-MM-dd', new Date()) : undefined
   const triggerLabel = selectedDate ? format(selectedDate, 'PPP') : 'No deadline'
@@ -38,6 +40,7 @@ export function DeadlinePicker({ value, onChange, disabled = false, testId, cale
         >
           <span className={cn('flex min-w-0 items-center gap-1.5', !selectedDate && 'text-muted-foreground')}>
             <CalendarIcon className="size-4 shrink-0 opacity-60" />
+            {label && <span className="text-muted-foreground">{label}:</span>}
             <span className="truncate">{triggerLabel}</span>
           </span>
           <ChevronsUpDown className="opacity-50" />
