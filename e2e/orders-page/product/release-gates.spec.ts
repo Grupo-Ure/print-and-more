@@ -139,6 +139,7 @@ test.describe('waiting product', () => {
     await ordersPage.openProduct(product)
 
     // Act — cancel the product and confirm.
+    await ordersPage.details.productDetail.actionsMenu.click()
     await ordersPage.details.productDetail.cancelButton.click()
     await ordersPage.confirmDialog.confirm.click()
 
