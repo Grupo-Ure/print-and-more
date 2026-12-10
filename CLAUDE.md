@@ -248,7 +248,7 @@ without a session, otherwise a two-column shell:
 | Column | Component | Role |
 |--------|-----------|------|
 | Left   | [`OrderSidebar`](src/components/OrderSidebar.tsx) | Search + filters (status, department, deadline/intake ranges), order list with selection, per-order menu (duplicate / delete quote), "+ New Order" ([`NewOrderDialog`](src/components/NewOrderDialog.tsx)). Archived orders are listed only while the header's *Show archived* toggle is on, except billed ones, which appear whenever Billed is ticked; the default status filter ticks every status, so completed orders stay in the feed. There is no assignee filter here — finding one's own work is what the production view is for. |
-| Centre | [`OrderDetails`](src/components/OrderDetails.tsx) | Order header (number, customer, lifecycle button, archive/cancel actions), order settings row (deadline, delivery, priority, payment), then the order tabs: *Products* — [`ProductList`](src/components/ProductList.tsx) (an add-product menu with a department per entry, one row per product with status dot and right-click menu, plus the row of a product being added) next to the active product's [`ProductDetail`](src/components/ProductDetail.tsx) or the [`ProductDraftPanel`](src/components/products/ProductDraftPanel.tsx) of a product being added —, *History* ([`OrderHistory`](src/components/OrderHistory.tsx)) and *Emails* ([`OrderEmails`](src/components/OrderEmails.tsx): the order's mails waiting, sent — with what the provider reported of them — and failed; read-only). A customer whose address bounced is flagged beside the email in the header. The header's first row holds the customer name, the order number, the contact details and the order actions; the settings row folds away behind a *Show / Hide order details* bar, open by default on desktop and folded in compact mode. A quote shows a banner above the row with *Start processing*, which slides away once the order is started. |
+| Centre | [`OrderDetails`](src/components/OrderDetails.tsx) | Order header (number, customer, lifecycle button, archive/cancel actions), one row with the order tabs' buttons and the order settings (deadline, delivery, priority, payment), then the order tabs: *Products* — [`ProductList`](src/components/ProductList.tsx) (an add-product menu with a department per entry, one row per product with status dot and right-click menu, plus the row of a product being added) next to the active product's [`ProductDetail`](src/components/ProductDetail.tsx) or the [`ProductDraftPanel`](src/components/products/ProductDraftPanel.tsx) of a product being added —, *History* ([`OrderHistory`](src/components/OrderHistory.tsx)) and *Emails* ([`OrderEmails`](src/components/OrderEmails.tsx): the order's mails waiting, sent — with what the provider reported of them — and failed; read-only). A customer whose address bounced is flagged beside the email in the header. The header's row holds the customer name, the order number, the contact details and the order actions; the row below it starts with the order tabs' buttons and continues with the settings. A quote shows a banner above the row with *Start processing*, which slides away once the order is started. |
 
 `ProductDetail` shows the product header — one row: status badge, assignee,
 the [`ProductReleaseButton`](src/components/ProductReleaseButton.tsx) and a
@@ -330,11 +330,12 @@ laptops) and *desktop*. It is defined once as `--breakpoint-desktop` in the
   below the same width — it reads `--breakpoint-desktop` at runtime, so the
   hook and the variant can never drift apart.
 
-Column widths are **never content-driven**: the order sidebar and the product
-list are fixed-width columns that are narrower in compact mode
-(`--sidebar-width` is set in `OrderWorkspace`; in compact mode it follows the
-window width between two limits, so a small laptop gets the narrowest sidebar
-and a mid-sized screen a little more). The shadcn
+The order sidebar's width is **never content-driven**: a fixed-width column
+that is narrower in compact mode (`--sidebar-width` is set in
+`OrderWorkspace`; in compact mode it follows the window width between two
+limits, so a small laptop gets the narrowest sidebar and a mid-sized screen a
+little more). The product list is the exception: it is as wide as its widest
+row needs. The shadcn
 sidebar is pinned to desktop mode (no mobile Sheet overlay) since this is a
 desktop-only app. In compact mode the sidebar's search and filters collapse
 behind icon toggles.
