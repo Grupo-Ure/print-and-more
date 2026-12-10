@@ -61,7 +61,8 @@ export function ProductList() {
   const hasRows = visibleProducts.length > 0 || productDraft != null
 
   return (
-    <nav data-testid={IDS.root} className="flex flex-col gap-1 w-36 desktop:w-44 shrink-0">
+    // As wide as its widest row needs, no wider: the column has no set width.
+    <nav data-testid={IDS.root} className="flex flex-col gap-1 shrink-0">
         <h1>Products</h1>
         <AddProductMenu />
         {!hasRows && !productsQuery.isLoading ? (
@@ -73,7 +74,7 @@ export function ProductList() {
             No products yet.
           </p>
         ) : (
-        <ul data-testid={IDS.list} className="flex flex-col flex-1 min-w-0 min-h-0 overflow-y-auto" aria-label="Products">
+        <ul data-testid={IDS.list} className="flex flex-col flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable]" aria-label="Products">
           {visibleProducts.map(product => (
             <ProductContextMenu key={product.id} product={product}>
             <li
@@ -82,7 +83,7 @@ export function ProductList() {
               data-status={product.status}
               aria-current={product.id === activeProductId ? 'true' : undefined}
               className={cn(
-                'flex items-center justify-between w-full cursor-pointer p-2',
+                'flex items-center gap-1.5 w-full cursor-pointer p-2 whitespace-nowrap',
                 product.id === activeProductId && 'bg-primary/10',
               )}
               onClick={() => setActiveProduct(product.id)}
@@ -91,28 +92,26 @@ export function ProductList() {
               onContextMenu={() => setActiveProduct(product.id)}
               title={product.product_number}
             >
-              <span className="flex items-center gap-1.5 min-w-0">
-                <span className="truncate">{shortProductNumber(product.product_number)}</span>
-                {order && isMissingInfo(product, order) && (
-                  <MissingInfoFlag size={14} testId={IDS.rowMissingInfo} />
-                )}
-                {order && isDeadlineMissed(product, order) && (
-                  <DeadlineMissedFlag size={14} testId={IDS.rowDeadlineMissed} />
-                )}
-                {/* Effective priority: a product without its own override inherits the order's. */}
-                {order && resolveEffectiveProduct(product, order).priority === 'HIGH' && (
-                  <HighPriorityFlag size={14} testId={IDS.rowHighPriority} />
-                )}
-              </span>
+              <ProductStatusDot status={product.status} />
+              <span>{shortProductNumber(product.product_number)}</span>
+              {order && isMissingInfo(product, order) && (
+                <MissingInfoFlag size={14} testId={IDS.rowMissingInfo} />
+              )}
+              {order && isDeadlineMissed(product, order) && (
+                <DeadlineMissedFlag size={14} testId={IDS.rowDeadlineMissed} />
+              )}
+              {/* Effective priority: a product without its own override inherits the order's. */}
+              {order && resolveEffectiveProduct(product, order).priority === 'HIGH' && (
+                <HighPriorityFlag size={14} testId={IDS.rowHighPriority} />
+              )}
               {(minutesByProduct?.[product.id] ?? 0) > 0 && (
                 <span
-                  className="text-xs text-muted-foreground tabular-nums shrink-0 px-1"
+                  className="ml-auto pl-1 text-xs text-muted-foreground tabular-nums"
                   title="Time logged on this product"
                 >
                   {formatMinutes(minutesByProduct![product.id])}
                 </span>
               )}
-              <ProductStatusDot status={product.status} />
             </li>
             </ProductContextMenu>
           ))}
@@ -122,9 +121,10 @@ export function ProductList() {
               data-department={productDraft.department}
               data-type={productDraft.type}
               aria-current="true"
-              // No status track, flags, time or context menu: there is nothing to
-              // release, cancel or print until the product exists.
-              className="flex items-center gap-1.5 w-full min-w-0 border border-dashed border-primary/50 bg-primary/10 p-2 italic text-muted-foreground"
+              // No status dot, flags, time or context menu: there is nothing to
+              // release, cancel or print until the product exists. `w-0 min-w-full`:
+              // it fills the column without widening it, and its label truncates.
+              className="flex items-center gap-1.5 w-0 min-w-full border border-dashed border-primary/50 bg-primary/10 p-2 italic text-muted-foreground"
               title={`New ${PRODUCT_TYPE_LABELS[productDraft.type] ?? productDraft.type}`}
             >
               <span className="truncate">
@@ -158,7 +158,7 @@ function AddProductMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" data-testid={IDS.addProductMenu} className="w-full justify-between">
+        <Button type="button" variant="ghost" size="sm" data-testid={IDS.addProductMenu} className="w-full justify-between">
           <span className="flex items-center gap-1">
             <Plus />
             Add product
