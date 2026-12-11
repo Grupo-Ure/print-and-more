@@ -11,7 +11,8 @@ const MAX_PATH_LENGTH = 2000
 const MAX_URL_LENGTH = 4000
 // A proof copied for the customer's approval page; anything larger is not a
 // proof but a production file, and would only stall the upload.
-const MAX_READ_BYTES = 100 * 1024 * 1024
+const MAX_READ_MEGABYTES = 100
+const MAX_READ_BYTES = MAX_READ_MEGABYTES * 1024 * 1024
 
 function isSanePath(value: unknown): value is string {
   if (typeof value !== 'string') return false
@@ -46,13 +47,17 @@ export function registerIpcHandlers(): void {
     const parent = path.dirname(target)
     if (parent !== target && (await exists(parent))) {
       const openError = await shell.openPath(parent)
-      if (openError) return { ok: false, error: openError }
+      if (openError) {
+        // The system's own text stays out of the app's screens.
+        console.error('shell.openPath failed', openError)
+        return { ok: false, error: 'The folder could not be opened.' }
+      }
       return { ok: true }
     }
 
     return {
       ok: false,
-      error: 'Path not reachable — the file and its folder do not exist, or the share is offline.',
+      error: 'The file or its folder cannot be found. Check that the network share is connected.',
     }
   })
 
@@ -90,14 +95,19 @@ export function registerIpcHandlers(): void {
       if (!stat.isFile()) return { ok: false, error: 'Not a file.' }
       size = stat.size
     } catch {
-      return { ok: false, error: 'File not reachable — it does not exist, or the share is offline.' }
+      return {
+        ok: false,
+        error: 'The file cannot be found. Check that it still exists and that the network share is connected.',
+      }
     }
-    if (size > MAX_READ_BYTES) return { ok: false, error: 'File is too large to send for approval.' }
+    if (size > MAX_READ_BYTES) {
+      return { ok: false, error: `The file is too large to send for approval (at most ${MAX_READ_MEGABYTES} MB).` }
+    }
 
     try {
       return { ok: true, data: new Uint8Array(await fs.readFile(target)) }
     } catch {
-      return { ok: false, error: 'File could not be read.' }
+      return { ok: false, error: 'The file could not be read.' }
     }
   })
 
