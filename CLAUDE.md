@@ -233,9 +233,10 @@ change), the top [`AppNavbar`](src/components/AppNavbar.tsx), and the active
 view. There is **no router**: the view and the active order/product selection
 live in [`navigation.context.tsx`](src/context/navigation.context.tsx)
 (`AppView`: `orders`, `production`, `stampStock`, `textileStock`, `history`,
-`auditExport`, `settings`, `profile`, `releaseNotes`). Orders and production
-are for everyone; the stock views, the history page, the business audit
-export and settings are admin-only, and the user-management section inside
+`auditExport`, `settings`, `profile`, `releaseNotes`); the navbar's logo
+opens the orders view. Orders and production are for everyone; the stock
+views, the history page, the business audit export and settings are
+admin-only, and the user-management section inside
 settings is super-admin only. The audit export has no navbar link: it is an
 entry of the account menu ([`NavbarUserMenu`](src/components/NavbarUserMenu.tsx)),
 rendered for admins only.
