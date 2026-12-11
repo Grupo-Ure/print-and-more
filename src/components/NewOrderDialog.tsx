@@ -18,6 +18,7 @@ import { useOrderWorkspace } from '../context/order.context'
 import { useOrderSelection } from '../hooks/useOrderSelection'
 import { defaultOrderDeadline } from '../lib/formatDate'
 import type { Customer } from '../types/database'
+import { describeFailure } from '../lib/failureMessage'
 
 export function NewOrderDialog() {
   const [open, setOpen] = useState(false)
@@ -86,7 +87,7 @@ export function NewOrderDialog() {
 
           {createOrder.error && (
             <p data-testid={IDS.error} className="text-destructive">
-              {createOrder.error instanceof Error ? createOrder.error.message : 'Error creating order'}
+              {describeFailure(createOrder.error, 'The order could not be created.')}
             </p>
           )}
 

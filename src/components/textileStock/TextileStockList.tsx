@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useToast } from '../Toast'
-import { errorToString } from '../../lib/errorToString'
 import {
   useAllTextileVariants,
   useBookTextileStock,
@@ -28,6 +27,7 @@ import { useTextileStockUi, type StockSortKey } from './useTextileStockUi'
 import { availableStock, brandFromVariant, modelNameFromVariant, variantStatus } from './textileStockShared'
 import type { VariantWithDetails } from '../../services/textileMasterDataService'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { describeFailure, failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.textileStock
 
@@ -89,7 +89,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
     try {
       await bookStock.mutateAsync({ variantId: itemId, quantity, type })
     } catch (error) {
-      showError('Booking failed')
+      showError(failureMessage(error, 'The booking could not be saved.'))
       throw error
     }
   })
@@ -196,7 +196,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
           onSave={sampleStock =>
             saveSampleStock.mutate(
               { variantId: variant.id, sampleStock },
-              { onError: () => showError('Samples could not be saved') },
+              { onError: error => showError(failureMessage(error, 'Samples could not be saved')) },
             )
           }
         />
@@ -225,7 +225,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
           onSave={minimumStock =>
             saveMinimumStock.mutate(
               { variantId: variant.id, minimumStock },
-              { onError: () => showError('Min. stock could not be saved') },
+              { onError: error => showError(failureMessage(error, 'Min. stock could not be saved')) },
             )
           }
         />
@@ -294,7 +294,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
       </StockToolbar>
 
       {variantsQuery.isError && (
-        <p className="mb-2 text-sm text-destructive">{errorToString(variantsQuery.error)}</p>
+        <p className="mb-2 text-sm text-destructive">{describeFailure(variantsQuery.error, 'The stock list could not be loaded.')}</p>
       )}
 
       <StockTable<VariantWithDetails, StockSortKey>
@@ -315,7 +315,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
         onOpenChange={setReorderOpen}
         rows={reorderRows}
         isLoading={reorderQuery.isLoading}
-        error={reorderQuery.isError ? errorToString(reorderQuery.error) : null}
+        error={reorderQuery.isError ? describeFailure(reorderQuery.error, 'The reorder list could not be loaded.') : null}
         columns={REORDER_COLUMNS}
         rowKey={row => row.id}
         clipboardText={clipboardText}

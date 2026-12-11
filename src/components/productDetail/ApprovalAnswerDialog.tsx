@@ -14,6 +14,7 @@ import { Label } from '../ui/label'
 import { Textarea } from '../ui/textarea'
 import { useToast } from '../Toast'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.files.answerDialog
 
@@ -64,7 +65,7 @@ export function ApprovalAnswerDialog({
       { requestId: request.id, orderId, productId, decision, note: note.trim() || null },
       {
         onSuccess: onClose,
-        onError: cause => showError(cause.message || 'The answer could not be recorded'),
+        onError: cause => showError(failureMessage(cause, 'The answer could not be recorded.')),
       },
     )
   }

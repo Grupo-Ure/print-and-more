@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { failureMessage } from '../lib/failureMessage'
 
 const MIN_LENGTH = 8
 
@@ -58,7 +59,7 @@ export function ChangePasswordDialog({ open, onOpenChange, required = false }: P
       showSuccess('Password updated')
       onOpenChange(false)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update the password.')
+      setError(failureMessage(err, 'The password could not be changed.'))
       setSaving(false)
     }
   }

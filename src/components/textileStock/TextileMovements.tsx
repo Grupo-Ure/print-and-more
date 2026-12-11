@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { errorToString } from '../../lib/errorToString'
 import { useTextileMovements } from '../../queries/textileStockQueries'
 import { stockMovementFields } from '../../services/stockService'
 import { MovementsView, type StockMovementEntry } from '../stock/MovementsView'
 import { useTextileStockUi } from './useTextileStockUi'
+import { describeFailure } from '../../lib/failureMessage'
 
 export function TextileMovements() {
   const {
@@ -40,7 +40,7 @@ export function TextileMovements() {
     <MovementsView
       movements={movements}
       isLoading={movementsQuery.isLoading}
-      error={movementsQuery.isError ? errorToString(movementsQuery.error) : null}
+      error={movementsQuery.isError ? describeFailure(movementsQuery.error, 'The movements could not be loaded.') : null}
       onRefresh={() => void movementsQuery.refetch()}
       itemColumnHeader="Variant"
       searchPlaceholder="Search brand, model, colour…"

@@ -41,6 +41,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.settings.userManagement
 
@@ -99,7 +100,7 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
         showSuccess(`Account for ${user.name} created`)
         onOpenChange(false)
       },
-      onError: err => showError(err.message),
+      onError: err => showError(failureMessage(err, 'The account could not be created.')),
     })
   }
 
@@ -222,7 +223,7 @@ export function UserManagementSettings() {
       { id: target.id, role },
       {
         onSuccess: () => showSuccess(`${target.name} is now ${ROLE_LABELS[role]}`),
-        onError: err => showError(err.message),
+        onError: err => showError(failureMessage(err, 'The role could not be changed.')),
       },
     )
   }
@@ -237,7 +238,7 @@ export function UserManagementSettings() {
               ? `${target.name} is hidden from the assignee pickers`
               : `${target.name} can be assigned again`,
           ),
-        onError: err => showError(err.message),
+        onError: err => showError(failureMessage(err, 'The developer setting could not be changed.')),
       },
     )
   }
@@ -252,7 +253,7 @@ export function UserManagementSettings() {
     if (!confirmed) return
     deleteUser.mutate(user.id, {
       onSuccess: () => showSuccess(`Account of ${user.name} deleted`),
-      onError: err => showError(err.message),
+      onError: err => showError(failureMessage(err, 'The account could not be deleted.')),
     })
   }
 

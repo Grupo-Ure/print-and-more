@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { describeFailure } from '../../lib/failureMessage'
 
 /** `sample_stock` (textile only) floors outbound bookings: samples can't be sold. */
 export type BookingItem = { id: string; stock: number | null; sample_stock?: number | null }
@@ -66,7 +67,7 @@ export function useStockBooking(
     } catch (error) {
       setErrors(previous => ({
         ...previous,
-        [item.id]: error instanceof Error ? error.message : String(error),
+        [item.id]: describeFailure(error, 'The booking could not be saved.'),
       }))
     } finally {
       setBusyId(null)

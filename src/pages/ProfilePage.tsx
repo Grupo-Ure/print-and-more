@@ -16,6 +16,7 @@ import type { UserRow } from '../services/userService'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { failureMessage } from '../lib/failureMessage'
 
 /** Label/value row of the account details card. */
 function ProfileRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -43,7 +44,7 @@ function EditableNameRow({ user }: { user: UserRow }) {
     }
     updateName.mutate(name, {
       onSuccess: () => setEditing(false),
-      onError: error => showError(`Failed to update name: ${error.message}`),
+      onError: error => showError(failureMessage(error, 'The name could not be saved.')),
     })
   }
 
@@ -119,7 +120,7 @@ function IdentityCard({ user }: { user: UserRow }) {
     event.target.value = ''
     if (!file) return
     updateAvatar.mutate(file, {
-      onError: error => showError(`Failed to update profile picture: ${error.message}`),
+      onError: error => showError(failureMessage(error, 'The profile picture could not be saved.')),
     })
   }
 
@@ -170,7 +171,7 @@ function IdentityCard({ user }: { user: UserRow }) {
             disabled={busy}
             onClick={() =>
               removeAvatar.mutate(undefined, {
-                onError: error => showError(`Failed to remove profile picture: ${error.message}`),
+                onError: error => showError(failureMessage(error, 'The profile picture could not be removed.')),
               })
             }
             className="cursor-pointer text-neutral-500 hover:underline disabled:pointer-events-none disabled:opacity-50"

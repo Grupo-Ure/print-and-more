@@ -4,7 +4,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { useToast } from '../Toast'
-import { errorToString } from '../../lib/errorToString'
 import {
   useCreateTextileEntities,
   type BrandTarget,
@@ -13,6 +12,7 @@ import {
 } from '../../queries/textileStockQueries'
 import { stockInputClass } from '../stock/stockShared'
 import { VariantFields, type VariantFieldsHandle } from './VariantFields'
+import { failureMessage } from '../../lib/failureMessage'
 
 /** Topmost entity being created; everything below it is optional. */
 export type CreatorLevel = 'BRAND' | 'PRODUCT' | 'VARIANT'
@@ -153,7 +153,7 @@ function CreatorBody({
       onOpenChange(false)
       onCreated?.(result)
     } catch (error) {
-      showError(errorToString(error))
+      showError(failureMessage(error, 'The textile could not be created.'))
     }
   }
 

@@ -17,6 +17,7 @@ import { PRODUCT_TYPE_LABELS } from '../lib/productTypeLabels'
 import { DateInput } from './DateInput'
 import { useToast } from './Toast'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.duplicateDialog
 
@@ -86,7 +87,7 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
       })
 
       if (!newOrderId.trim()) {
-        showError('Order could not be duplicated')
+        showError('The order could not be duplicated.')
         return
       }
 
@@ -96,8 +97,9 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
       showSuccess('Order duplicated')
       onSuccess(newOrderData)
     } catch (duplicationError) {
-      showError('Order could not be duplicated')
-      setError(duplicationError instanceof Error ? duplicationError.message : String(duplicationError))
+      const message = failureMessage(duplicationError, 'The order could not be duplicated.')
+      showError(message)
+      setError(message)
     } finally {
       setBusy(false)
     }

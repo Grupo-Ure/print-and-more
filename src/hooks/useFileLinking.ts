@@ -6,6 +6,7 @@ import type { FileRow, FileRole } from '../services/fileService'
 import { useToast } from '../components/Toast'
 import { fileKeys } from '../queries/fileQueries'
 import { productKeys } from '../queries/productQueries'
+import { failureMessage } from '../lib/failureMessage'
 
 const DEFAULT_ROLE: FileRole = 'PRODUCTION_FILE'
 
@@ -35,7 +36,7 @@ export function useFileLinking(orderId: string, productId: string | null = null)
         if (productId) await productService.assignFileToProduct(productId, data.id)
         added.push(data)
       } catch (err) {
-        showError(err instanceof Error ? err.message : 'Error saving')
+        showError(failureMessage(err, 'The file could not be added.'))
         break
       }
     }
