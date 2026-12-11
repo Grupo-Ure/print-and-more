@@ -12,9 +12,9 @@ import { useApprovalRequests } from '../queries/approvalQueries'
 import { useOrderById } from '../queries/orderQueries'
 import { useStockAvailability } from '../queries/stockQueries'
 import { useIsAdmin } from '../queries/userQueries'
-import { InsufficientStockError } from '../services/productionReleaseService'
 import type { LoadedProduct } from '../types/product'
 import type { ProductStatus } from '../types/database'
+import { failureMessage } from '../lib/failureMessage'
 
 /**
  * Label of the action that advances a product out of the given status. Setup
@@ -111,11 +111,7 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
       await releaseToProduction.mutateAsync({ productId: product.id, orderId: product.order_id })
     } catch (error) {
       // Lost the race against a concurrent release: the RPC rejected atomically.
-      if (error instanceof InsufficientStockError) {
-        showError('Not enough stock — the product was not released to production')
-      } else {
-        showError('Status could not be updated')
-      }
+      showError(failureMessage(error, 'Status could not be updated'))
     }
   }
 
@@ -143,8 +139,8 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
         orderId: product.order_id,
         status: 'DONE',
       })
-    } catch {
-      showError('Status could not be updated')
+    } catch (error) {
+      showError(failureMessage(error, 'Status could not be updated'))
     }
   }
 
@@ -157,8 +153,8 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
     try {
       await forceReleaseMutation.mutateAsync({ productId: product.id, orderId: product.order_id, reason })
       return true
-    } catch {
-      showError('Status could not be updated')
+    } catch (error) {
+      showError(failureMessage(error, 'Status could not be updated'))
       return false
     }
   }

@@ -1,3 +1,5 @@
+import { UserMessageError } from './failureMessage'
+
 /** Edge length (px) of the square avatar stored in the `avatars` bucket. */
 const AVATAR_SIZE = 256
 const JPEG_QUALITY = 0.9
@@ -9,7 +11,7 @@ const JPEG_QUALITY = 0.9
  */
 export async function resizeAvatarImage(file: File): Promise<Blob> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('Please choose an image file')
+    throw new UserMessageError('Please choose an image file.')
   }
 
   let bitmap: ImageBitmap
@@ -17,7 +19,7 @@ export async function resizeAvatarImage(file: File): Promise<Blob> {
     // 'from-image' applies the EXIF orientation, so phone photos land upright.
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
   } catch {
-    throw new Error('This image could not be read')
+    throw new UserMessageError('This image could not be read. Choose another one.')
   }
 
   try {

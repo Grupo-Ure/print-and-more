@@ -371,6 +371,26 @@ feature, not an extension of this one.
 Errors surface as toasts (`useToast()` from
 [`Toast.tsx`](src/components/Toast.tsx)).
 
+**A failure shows the app's own sentence, never its raw text.** Whatever a
+catch block or `onError` receives goes through
+[`failureMessage`](src/lib/failureMessage.ts) together with the generic
+sentence of the action that failed ("The customer could not be saved.");
+render code showing a failed query uses `describeFailure`, which does not
+report. The helper returns the sentence of a reason the user can act on when
+the failure states one — a stale view, no connection, an ended session, a
+missing right, a closed approval round, a customer without an email, an
+outbound booking past the stock, the sign-in service's codes — and the
+generic sentence otherwise, reporting the raw failure to Sentry. A reason is
+read from a stable word, never from English text: the database states it as
+the exception's `HINT` (`RECORD_CHANGED`, `NOT_ALLOWED`,
+`APPROVAL_REQUEST_CLOSED`, `CUSTOMER_EMAIL_MISSING`, `STOCK_EXCEEDED`,
+`INSUFFICIENT_STOCK`), `manage-users` as the `code` of its answer. A new
+refusal the user can act on gets a hint in its migration and a sentence in
+the helper; one that only a defect can cause gets neither. An error thrown
+by the app's own code with a sentence for the user is a `UserMessageError`
+and is shown as it is. The sentences are listed in the Notion page *Error
+messages*.
+
 ### Auth and roles
 
 [`Login`](src/components/Login.tsx) offers email/password
@@ -982,6 +1002,7 @@ The rules live in one place each:
 | [`src/components/ProductDetail.tsx`](src/components/ProductDetail.tsx) / [`src/components/products/`](src/components/products/) | The product's header and tabs; the per-type forms, the draft panel of a product being added and the Basic info tab |
 | [`src/hooks/useProductRelease.ts`](src/hooks/useProductRelease.ts) / [`useProductRemoval.ts`](src/hooks/useProductRemoval.ts) | Every product workflow rule, shared by button and context menu |
 | [`src/lib/productShared.ts`](src/lib/productShared.ts) | Inheritance + completeness (`resolveEffectiveProduct`, `isProductComplete`, `isDeadlineMissed`, `areAllProductsDone`) |
+| [`src/lib/failureMessage.ts`](src/lib/failureMessage.ts) | What the app says when something fails: the reasons it recognises, their sentences, `failureMessage` / `describeFailure` |
 | [`src/lib/statusLabels.ts`](src/lib/statusLabels.ts) / [`departmentLabels.ts`](src/lib/departmentLabels.ts) / [`productTypeLabels.ts`](src/lib/productTypeLabels.ts) | Display maps: status labels/colours, department labels + abbreviations, product-type labels |
 | [`src/types/product.ts`](src/types/product.ts) | Typed product model: `LoadedProduct`, `ProductWriteInput`, `ChildTable`, `CHILD_TABLE_BY_TYPE` |
 | [`src/lib/products/registry.ts`](src/lib/products/registry.ts) | Per-type Zod schema registry, `validateProduct` |

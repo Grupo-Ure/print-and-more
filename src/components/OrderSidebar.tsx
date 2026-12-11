@@ -36,6 +36,7 @@ import {
   isStatusFilterActive,
   useOrderSidebarFilter,
 } from './orderSidebar/useOrderSidebarFilter'
+import { failureMessage } from '../lib/failureMessage'
 
 export function OrderSidebar() {
   const { activeOrderId, setActiveOrder } = useOrderSelection()
@@ -106,8 +107,9 @@ export function OrderSidebar() {
         setDuplicateProducts(productData)
         setDuplicateDialogOpen(true)
       } catch (e) {
-        showError('Orders could not be loaded')
-        setDuplicateError(e instanceof Error ? e.message : String(e))
+        const message = failureMessage(e, 'The order could not be duplicated.')
+        showError(message)
+        setDuplicateError(message)
       } finally {
         setDuplicateBusy(false)
       }
@@ -138,8 +140,8 @@ export function OrderSidebar() {
         await deleteOrder.mutateAsync({ id: target.id })
         showSuccess('Order deleted')
         if (activeOrderId === target.id) setActiveOrder(null)
-      } catch {
-        showError('Order could not be deleted')
+      } catch (error) {
+        showError(failureMessage(error, 'Order could not be deleted'))
       }
     },
     [orders, confirm, deleteOrder, showSuccess, showError, activeOrderId, setActiveOrder]

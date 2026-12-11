@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.settings.departments
 
@@ -40,7 +41,7 @@ export function DepartmentSettings() {
     if ((user?.id ?? null) === defaultFor(department, status)) return
     setDefault.mutate(
       { department, status, userId: user?.id ?? null },
-      { onError: () => showError('Default assignee could not be saved') },
+      { onError: error => showError(failureMessage(error, 'Default assignee could not be saved')) },
     )
   }
 

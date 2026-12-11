@@ -14,6 +14,7 @@ import { PrioritySelect } from '../fields/PrioritySelect'
 import { Switch } from '../ui/switch'
 import { useToast } from '../Toast'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.settings
 
@@ -70,7 +71,7 @@ export function ProductSettingsSection({
   const handleUpdateProduct = (patch: ProductUpdate) => {
     updateProduct.mutate(
       { id: product.id, orderId: product.order_id, patch },
-      { onError: () => showError('Save failed') },
+      { onError: error => showError(failureMessage(error, 'Save failed')) },
     )
   }
 

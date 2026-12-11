@@ -57,6 +57,7 @@ import { FormActions, FormShell } from './fields'
 import type { ProductFormProps } from './shared'
 import { DesignsEditor } from './textileDesigns'
 import { GarmentsEditor } from './textileGarments'
+import { failureMessage } from '../../../lib/failureMessage'
 
 /** Nothing to report while the walk is still out. */
 const NO_UNRESOLVED_ROWS: Set<string> = new Set()
@@ -151,7 +152,8 @@ export function TextileBatchForm(props: ProductFormProps) {
       { input, fileIds: [], orderId: props.orderId },
       {
         onSuccess: ({ products, productId }) => props.onSaved(products, productId),
-        onError: () => showError(props.product ? 'Batch could not be saved' : 'Batch could not be added'),
+        onError: error =>
+          showError(failureMessage(error, props.product ? 'Batch could not be saved' : 'Batch could not be added')),
       },
     )
   }

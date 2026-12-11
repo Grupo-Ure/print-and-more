@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Separator } from './ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.files
 
@@ -136,7 +137,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
     try {
       await fileService.updateFile(id, patch)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error saving')
+      setError(failureMessage(err, 'The file could not be saved.'))
       return
     }
     void onFileChanged()
@@ -153,7 +154,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
         setError('This file was shown to the customer in an approval round and stays with the order as its record.')
         return
       }
-      setError(err instanceof Error ? err.message : 'Error deleting')
+      setError(failureMessage(err, 'The file could not be removed.'))
       return
     }
     // A deletion writes no history entry: the file's entries go with it.

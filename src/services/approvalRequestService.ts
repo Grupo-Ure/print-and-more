@@ -1,3 +1,5 @@
+import { failureReason, UserMessageError } from '../lib/failureMessage'
+import { reportError } from '../lib/sentry'
 import { supabase } from '../supabase'
 import type { Database, Tables } from '../types/supabase'
 import type { FileRow } from './fileService'
@@ -45,8 +47,12 @@ export type CreateApprovalRequestInput = {
   mailed: boolean
 }
 
-/** A proof could not be read from the share or stored for the customer's page. */
-export class ApprovalProofError extends Error {
+/**
+ * A proof could not be read from the share or stored for the customer's page.
+ * `cause` is a sentence of the app's own — the desktop bridge's, or the one
+ * for a failed upload — so the message is shown as it is.
+ */
+export class ApprovalProofError extends UserMessageError {
   readonly fileName: string
 
   constructor(fileName: string, cause: string) {
@@ -57,7 +63,7 @@ export class ApprovalProofError extends Error {
 }
 
 /** Asking for an approval needs the desktop app: only it can read the file off the share. */
-export class DesktopAppRequiredError extends Error {
+export class DesktopAppRequiredError extends UserMessageError {
   constructor() {
     super('Requesting an approval requires the desktop app.')
     this.name = 'DesktopAppRequiredError'
@@ -170,7 +176,11 @@ class ApprovalRequestService {
         const { error: uploadError } = await supabase.storage
           .from(APPROVAL_PROOFS_BUCKET)
           .upload(path, new Blob([read.data], { type: contentTypeFor(file.display_name) }))
-        if (uploadError) throw new ApprovalProofError(file.display_name, uploadError.message)
+        if (uploadError) {
+          if (failureReason(uploadError) != null) throw uploadError
+          reportError(uploadError, { proof: file.display_name })
+          throw new ApprovalProofError(file.display_name, 'The file could not be uploaded.')
+        }
         storedPaths.push(path)
       }
 

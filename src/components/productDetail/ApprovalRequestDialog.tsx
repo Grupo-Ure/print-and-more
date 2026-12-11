@@ -18,6 +18,7 @@ import { Switch } from '../ui/switch'
 import { Textarea } from '../ui/textarea'
 import { useToast } from '../Toast'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.files.requestDialog
 
@@ -87,8 +88,8 @@ export function ApprovalRequestDialog({
           showSuccess(mailed && canMail ? 'Approval requested — the customer is mailed' : 'Approval requested')
           onClose()
         },
-        // The cause names the file that could not be read or stored, or what the database refused.
-        onError: cause => setError(cause.message || 'The request could not be sent'),
+        // A proof that could not be read or stored names its file; a refusal with a reason says it.
+        onError: cause => setError(failureMessage(cause, 'The request could not be sent.')),
       },
     )
   }

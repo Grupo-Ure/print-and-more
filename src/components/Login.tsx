@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TEST_IDS } from '@e2e/support/testIds'
 import logo from '../assets/pam-logo-full.svg'
+import { failureMessage } from '../lib/failureMessage'
+
+const GOOGLE_SIGN_IN_FAILED = 'Sign-in with Google failed. Please try again.'
 
 // Brand mark — the fixed Google colours are required by their branding rules,
 // so this is a deliberate exception to the CSS-variable colour system.
@@ -52,9 +55,7 @@ export function Login() {
       // everything to refetch under the new session.
       void queryClient.invalidateQueries()
     } catch (err) {
-      const raw = err instanceof Error ? err.message : ''
-      const isUseless = !raw || raw === '{}' || raw === '[]'
-      setLoginError(isUseless ? 'Login failed. Please check your credentials and try again.' : raw)
+      setLoginError(failureMessage(err, 'Sign-in failed. Please try again.'))
       setSubmitting(false)
     }
   }
@@ -67,7 +68,7 @@ export function Login() {
 
     return bridge.deepLinks.onAuthCallback(result => {
       if (!result.ok) {
-        setLoginError(result.error)
+        setLoginError(failureMessage(new Error(result.error), GOOGLE_SIGN_IN_FAILED))
         setRedirecting(false)
         return
       }
@@ -76,8 +77,7 @@ export function Login() {
           await authService.completeOAuthSignIn(result.code)
           void queryClient.invalidateQueries()
         } catch (err) {
-          const raw = err instanceof Error ? err.message : ''
-          setLoginError(raw || 'Google sign-in failed. Please try again.')
+          setLoginError(failureMessage(err, GOOGLE_SIGN_IN_FAILED))
           setRedirecting(false)
         }
       })()
@@ -92,8 +92,7 @@ export function Login() {
       // cleared on failure.
       await authService.signInWithGoogle()
     } catch (err) {
-      const raw = err instanceof Error ? err.message : ''
-      setLoginError(raw || 'Google sign-in failed. Please try again.')
+      setLoginError(failureMessage(err, GOOGLE_SIGN_IN_FAILED))
       setRedirecting(false)
     }
   }

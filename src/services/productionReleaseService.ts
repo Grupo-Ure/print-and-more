@@ -1,4 +1,5 @@
 import type { PostgrestError } from '@supabase/supabase-js'
+import { UserMessageError } from '../lib/failureMessage'
 import { supabase } from '../supabase'
 import { stampService } from './stampService'
 import { textileService } from './textileService'
@@ -28,11 +29,11 @@ export type StockShortage = {
 }
 
 /** Thrown when the release RPC rejects a release for insufficient stock. */
-export class InsufficientStockError extends Error {
+export class InsufficientStockError extends UserMessageError {
   shortages: { target: string; id: string; required: number; available: number }[]
 
   constructor(shortages: { target: string; id: string; required: number; available: number }[]) {
-    super('Not enough stock to release this product to production')
+    super('Not enough stock — the product was not released to production')
     this.name = 'InsufficientStockError'
     this.shortages = shortages
   }
@@ -180,9 +181,12 @@ class ProductionReleaseService {
   }
 }
 
-/** The release RPC's refusal for a shortage carries the short targets as its detail. */
+/**
+ * The release RPC's refusal for a shortage states `INSUFFICIENT_STOCK` as its
+ * hint and carries the short targets as its detail.
+ */
 function toReleaseError(error: PostgrestError): Error {
-  if (!error.message.includes('INSUFFICIENT_STOCK')) return error
+  if (error.hint !== 'INSUFFICIENT_STOCK') return error
   let shortages: InsufficientStockError['shortages'] = []
   try {
     shortages = JSON.parse(error.details ?? '[]')

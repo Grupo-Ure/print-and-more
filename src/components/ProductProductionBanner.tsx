@@ -6,6 +6,7 @@ import type { LoadedProduct } from '../types/product'
 import { useToast } from './Toast'
 import { Button } from './ui/button'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.banner
 
@@ -117,8 +118,8 @@ export function ProductProductionBanner({ product }: Props) {
   const handleGoBackToPrePress = async () => {
     try {
       await setProductStatus.mutateAsync({ id: product.id, orderId: product.order_id, status: 'PREPRESS' })
-    } catch {
-      showError('Status could not be updated')
+    } catch (error) {
+      showError(failureMessage(error, 'Status could not be updated'))
     }
   }
 

@@ -14,6 +14,7 @@ import { TextileCreatorDialog } from './TextileCreatorDialog'
 import { variantStatus } from './textileStockShared'
 import { useTextileStockUi } from './useTextileStockUi'
 import type { BrandRow, TextileModelRow, VariantRow } from '../../services/textileMasterDataService'
+import { failureMessage } from '../../lib/failureMessage'
 
 /** Maps the shared stock status onto a small indicator dot for tree leaf rows. */
 function statusDotClass(variant: VariantRow): string {
@@ -165,7 +166,7 @@ function BrandTreeNode({ brand }: { brand: BrandRow }) {
       { brandId: brand.id, patch: { name: trimmedName } },
       {
         onSuccess: () => setEditing(false),
-        onError: () => showError('Brand could not be renamed'),
+        onError: error => showError(failureMessage(error, 'Brand could not be renamed')),
       },
     )
   }

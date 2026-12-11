@@ -22,6 +22,19 @@ const CORS_HEADERS = {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+/**
+ * The reason an account could not be created, when it is one the admin can
+ * act on. The app shows its own sentence for a `code` and never the `error`
+ * text, which is for the logs.
+ */
+function createFailureCode(error: { code?: string; message?: string }): 'EMAIL_TAKEN' | 'WEAK_PASSWORD' | null {
+  if (error.code === 'email_exists' || error.code === 'user_already_exists') return 'EMAIL_TAKEN'
+  if (error.code === 'weak_password') return 'WEAK_PASSWORD'
+  // An auth server that states no code still words a taken address this way.
+  if (error.message?.toLowerCase().includes('already')) return 'EMAIL_TAKEN'
+  return null
+}
+
 function json(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -71,7 +84,7 @@ Deno.serve(async req => {
     }
     const callerRole = callerRow?.role as UserRole | undefined
     if (!callerRole || callerRole === 'EMPLOYEE') {
-      return json(403, { error: 'Insufficient permissions' })
+      return json(403, { error: 'Insufficient permissions', code: 'NOT_ALLOWED' })
     }
 
     const body = await req.json().catch(() => null)
@@ -106,8 +119,8 @@ Deno.serve(async req => {
         app_metadata: { role },
       })
       if (createError) {
-        const status = createError.message?.toLowerCase().includes('already') ? 409 : 400
-        return json(status, { error: createError.message })
+        const code = createFailureCode(createError)
+        return json(code === 'EMAIL_TAKEN' ? 409 : 400, { error: createError.message, ...(code ? { code } : {}) })
       }
 
       const { data: newRow } = await admin
@@ -159,6 +172,7 @@ Deno.serve(async req => {
       if ((entryCount ?? 0) > 0) {
         return json(409, {
           error: 'This account is named on history entries and cannot be deleted; the entries are a record that is kept.',
+          code: 'ACCOUNT_IN_HISTORY',
         })
       }
 

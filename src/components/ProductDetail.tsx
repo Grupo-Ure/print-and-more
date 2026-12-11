@@ -30,6 +30,7 @@ import './WorkArea.css'
 import { Separator } from './ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail
 
@@ -75,7 +76,7 @@ export function ProductDetail({
     if ((assignee?.id ?? null) === (product.assignee_id ?? null)) return
     setProductAssignee.mutate(
       { id: product.id, orderId: product.order_id, assigneeId: assignee?.id ?? null },
-      { onError: () => showError('Assignee could not be changed') },
+      { onError: error => showError(failureMessage(error, 'Assignee could not be changed')) },
     )
   }
 

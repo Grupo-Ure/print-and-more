@@ -16,6 +16,7 @@ import { TEST_IDS } from '@e2e/support/testIds'
 import { useUpsertCustomer } from '../queries/customerQueries'
 import { formatDateTimeDe } from '../lib/formatDate'
 import type { Customer } from '../types/database'
+import { describeFailure } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.customerDialog
 
@@ -141,7 +142,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
     >
       {serverError && (
         <p data-testid={IDS.error} className="text-xs text-destructive">
-          {serverError.message || 'Error saving customer'}
+          {describeFailure(serverError, 'The customer could not be saved.')}
         </p>
       )}
 

@@ -237,7 +237,7 @@ class OrderService {
     selected_product_ids: string[]
   }): Promise<string> {
     const { data, error } = await supabase.rpc('duplicate_order', params as unknown as DuplicateOrderArgs)
-    if (error) throw new Error(error.message)
+    if (error) throw error
     return data as string
   }
 

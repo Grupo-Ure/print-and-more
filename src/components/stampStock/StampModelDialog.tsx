@@ -12,6 +12,7 @@ import {
 import { stockInputClass } from '../stock/stockShared'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { STAMP_TYPE_FILTER_OPTIONS, typeLabel, type StampModelRow, type StampType } from './stampStockShared'
+import { failureMessage } from '../../lib/failureMessage'
 
 /** Types that are physical stamp bodies with a print area. */
 const STAMP_BODY_TYPES: readonly StampType[] = ['TRODAT_PRINTY', 'WOODEN_STAMP', 'STAND_STAMP', 'DATE_STAMP']
@@ -177,7 +178,8 @@ function StampModelForm({
 
     const mutationHandlers = {
       onSuccess: () => onOpenChange(false),
-      onError: () => showError(isEdit ? 'Model could not be updated' : 'Model could not be created'),
+      onError: (error: unknown) =>
+        showError(failureMessage(error, isEdit ? 'Model could not be updated' : 'Model could not be created')),
     }
     if (isEdit) {
       updateModel.mutate({ modelId: model.id, patch: fields }, mutationHandlers)

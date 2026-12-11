@@ -5,7 +5,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils'
 import { useToast } from '../Toast'
 import { useConfirm } from '../ConfirmDialog'
-import { errorToString } from '../../lib/errorToString'
 import { REFILL_INK_COLORS, STAMP_COLOR_LABELS } from '../../types/stamp'
 import {
   useBookStampStock,
@@ -38,6 +37,7 @@ import {
   type OrderListRow,
   type StampModelRow,
 } from './stampStockShared'
+import { describeFailure, failureMessage } from '../../lib/failureMessage'
 
 const REORDER_COLUMNS: StockColumn<OrderListRow>[] = [
   { key: 'name', header: 'Name', render: row => row.name, cellClassName: 'font-semibold' },
@@ -96,7 +96,7 @@ export function StampStockView() {
     try {
       await bookStock.mutateAsync({ modelId: itemId, quantity, type })
     } catch (error) {
-      showError('Booking failed')
+      showError(failureMessage(error, 'The booking could not be saved.'))
       throw error
     }
   })
@@ -123,7 +123,7 @@ export function StampStockView() {
     }
     updateModel.mutate(
       { modelId: model.id, patch: { is_active: !model.is_active } },
-      { onError: () => showError('Model could not be updated') },
+      { onError: error => showError(failureMessage(error, 'Model could not be updated')) },
     )
   }
 
@@ -216,7 +216,7 @@ export function StampStockView() {
           onSave={minimumStock =>
             saveMinimumStock.mutate(
               { modelId: model.id, minimumStock },
-              { onError: () => showError('Stock could not be updated') },
+              { onError: error => showError(failureMessage(error, 'Stock could not be updated')) },
             )
           }
         />
@@ -347,7 +347,7 @@ export function StampStockView() {
       </StockToolbar>
 
       {modelsQuery.isError && (
-        <p className="mb-2 text-sm text-destructive">{errorToString(modelsQuery.error)}</p>
+        <p className="mb-2 text-sm text-destructive">{describeFailure(modelsQuery.error, 'The stock list could not be loaded.')}</p>
       )}
 
       <StockTable<StampModelRow, OverviewSortKey>
@@ -370,7 +370,7 @@ export function StampStockView() {
         onOpenChange={setReorderOpen}
         rows={reorderRows}
         isLoading={reorderQuery.isLoading}
-        error={reorderQuery.isError ? errorToString(reorderQuery.error) : null}
+        error={reorderQuery.isError ? describeFailure(reorderQuery.error, 'The reorder list could not be loaded.') : null}
         columns={REORDER_COLUMNS}
         rowKey={row => row.id}
         clipboardText={clipboardText}

@@ -28,6 +28,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.settings.emails
 const DIALOG_IDS = IDS.wordingDialog
@@ -53,7 +54,7 @@ export function EmailSettings() {
   const [editingWording, setEditingWording] = useState<EmailSetting | null>(null)
 
   const save = (template: string, patch: EmailSettingPatch): Promise<unknown> =>
-    updateSetting.mutateAsync({ template, patch }).catch(() => showError('Email setting could not be saved'))
+    updateSetting.mutateAsync({ template, patch }).catch(error => showError(failureMessage(error, 'Email setting could not be saved')))
 
   const isSaving = (template: string): boolean =>
     updateSetting.isPending && updateSetting.variables?.template === template

@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { QuoteBlock } from '../LogText'
 import { ApprovalAnswerDialog } from './ApprovalAnswerDialog'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.files.requests
 
@@ -60,7 +61,7 @@ export function ApprovalRequestsTable({
     if (!confirmed) return
     withdraw.mutate(
       { requestId: request.id, orderId, productId },
-      { onError: cause => showError(cause.message || 'The request could not be withdrawn') },
+      { onError: cause => showError(failureMessage(cause, 'The request could not be withdrawn.')) },
     )
   }
 

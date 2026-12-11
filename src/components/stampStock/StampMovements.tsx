@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { errorToString } from '../../lib/errorToString'
 import { useStampMovements } from '../../queries/stampStockQueries'
 import { stockMovementFields } from '../../services/stockService'
 import { MovementsView, type StockMovementEntry } from '../stock/MovementsView'
 import { useStampStockUi } from './useStampStockUi'
+import { describeFailure } from '../../lib/failureMessage'
 
 export function StampMovements() {
   const {
@@ -31,7 +31,7 @@ export function StampMovements() {
     <MovementsView
       movements={movements}
       isLoading={movementsQuery.isLoading}
-      error={movementsQuery.isError ? errorToString(movementsQuery.error) : null}
+      error={movementsQuery.isError ? describeFailure(movementsQuery.error, 'The movements could not be loaded.') : null}
       onRefresh={() => void movementsQuery.refetch()}
       itemColumnHeader="Model"
       searchPlaceholder="Search model…"

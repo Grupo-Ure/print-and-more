@@ -10,6 +10,7 @@ import { TextileBreadcrumb, type BreadcrumbSegment } from './TextileBreadcrumb'
 import { useTextileVariantDelete } from './useTextileVariantDelete'
 import { availableStock, variantStatus } from './textileStockShared'
 import type { VariantRow } from '../../services/textileMasterDataService'
+import { failureMessage } from '../../lib/failureMessage'
 
 type TextileVariantDetailProps = {
   variant: VariantRow
@@ -87,7 +88,7 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
       },
       {
         onSuccess: () => setEditing(false),
-        onError: () => showError('Variant could not be saved'),
+        onError: error => showError(failureMessage(error, 'Variant could not be saved')),
       },
     )
   }

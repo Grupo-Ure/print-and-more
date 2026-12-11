@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DateRangeFilter } from '../components/fields/DateRangeFilter'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.auditExportPage
 
@@ -102,8 +103,8 @@ function AuditExportForm() {
         type: chosen.type,
       })
       setStatement(exported.statement)
-    } catch {
-      showError('The export could not be produced')
+    } catch (error) {
+      showError(failureMessage(error, 'The export could not be produced'))
     }
   }
 
