@@ -30,6 +30,7 @@ import {
   TEXTILE_PLACEMENT_OPTIONS,
   textileOptionLabel,
 } from '../textileOptions'
+import { specOptionLabel } from '../products/specOptions'
 import { resolveEffectiveProduct } from '../productShared'
 import type { DeliveryChoice, OrderDetailRow, Priority } from '../../types/database'
 import type { LoadedProduct, TextileDesignRow, TextileGarmentLineRow } from '../../types/product'
@@ -178,7 +179,8 @@ function checkNewPage(doc: jsPDF, cursorY: number, required = 20): number {
 
 /**
  * The spec rows of a single-child product: its quantity, then every set column
- * of its typed child row, with the model references already resolved to names.
+ * of its typed child row, with the model references already resolved to names
+ * and a value picked from a list printed as the word its form shows.
  * Columns the type leaves empty are left out — a sheet states what was ordered,
  * not which fields the table has.
  */
@@ -191,7 +193,7 @@ function specRows(product: LoadedProduct, modelNamesById: Map<string, string>): 
     if (key === 'product_id' || isEmpty(value)) continue
     const resolved = MODEL_REFERENCE_KEYS.includes(key as (typeof MODEL_REFERENCE_KEYS)[number])
       ? modelNamesById.get(String(value)) ?? String(value)
-      : valueAsString(value)
+      : specOptionLabel(product.type, key, value) ?? valueAsString(value)
     rows.push([specLabel(key), resolved])
   }
   return rows

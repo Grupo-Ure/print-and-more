@@ -11,17 +11,12 @@ import {
   inkPadToChild,
   trodatPadToChild,
 } from '../../../lib/products/schemas/stamp'
-import { STAMP_COLORS, REFILL_INK_COLORS, STAMP_COLOR_LABELS } from '../../../types/stamp'
+import { INK_TYPE_OPTIONS, PAD_SIZE_OPTIONS, REFILL_COLOR_OPTIONS, STAMP_COLOR_OPTIONS } from '../../../lib/products/specOptions'
 import { stampService } from '../../../services/stampService'
 import { useProductSubmit, valuesFromProduct, type FormValues, type ProductFormProps } from './shared'
-import { DimensionFields, FilePickerField, FormActions, FormShell, QuantityField, SelectField, TextareaField, TextField, type Option } from './fields'
+import { DimensionFields, FilePickerField, FormActions, FormShell, QuantityField, SelectField, TextareaField, TextField } from './fields'
 
 type FieldErrors = Record<string, string>
-
-const CLASSIC_COLOR_OPTIONS: Option[] = STAMP_COLORS.map(colorCode => ({ value: colorCode, label: STAMP_COLOR_LABELS[colorCode] }))
-const REFILL_COLOR_OPTIONS: Option[] = REFILL_INK_COLORS.map(colorCode => ({ value: colorCode, label: STAMP_COLOR_LABELS[colorCode] }))
-const INK_TYPE_OPTIONS: Option[] = [{ value: 'NORMAL', label: 'Normal' }, { value: 'HAUTVERTRAEGLICH', label: 'Skin-friendly' }, { value: 'TEXTIL', label: 'Textile' }]
-const PAD_SIZE_OPTIONS: Option[] = [{ value: 'SMALL', label: 'Small' }, { value: 'MEDIUM', label: 'Medium' }, { value: 'LARGE', label: 'Large' }]
 
 /** Async model picker for TRODAT_PRINTY / WOODEN_STAMP (binds `model_id`). */
 function ModelSelect({ field, type, error }: { field: AnyFieldApi; type: string; error?: string }) {
@@ -65,7 +60,7 @@ function ModelStampForm(props: ProductFormProps & { type: 'TRODAT_PRINTY' | 'WOO
           return (
             <>
               <form.Field name="model_id">{field => <ModelSelect field={field} type={props.type} error={errors.model_id} />}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={CLASSIC_COLOR_OPTIONS} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={STAMP_COLOR_OPTIONS} error={errors.color} />}</form.Field>
               {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label="Colour (other)" error={errors.color_other} />}</form.Field>}
               <form.Field name="description">{field => <TextareaField field={field} label="Description" rows={3} error={errors.description} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
@@ -100,7 +95,7 @@ function ClassicStampForm(props: ProductFormProps & { type: 'STAND_STAMP' | 'DAT
           return (
             <>
               <form.Field name="width">{widthField => <form.Field name="height">{heightField => <DimensionFields widthField={widthField} heightField={heightField} formatError={errors.format ?? errors.width ?? errors.height} />}</form.Field>}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={CLASSIC_COLOR_OPTIONS} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={STAMP_COLOR_OPTIONS} error={errors.color} />}</form.Field>
               {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label="Colour (other)" error={errors.color_other} />}</form.Field>}
               <form.Field name="description">{field => <TextareaField field={field} label="Description" rows={3} error={errors.description} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>

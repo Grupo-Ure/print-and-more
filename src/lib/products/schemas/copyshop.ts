@@ -353,19 +353,19 @@ export const bindingSchema = loose([
     if (wireFormat === 'A5' || wireFormat === 'A4') {
       if (!['HOCHFORMAT', 'QUERFORMAT'].includes(orientation ?? '')) ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'Required' })
     }
-    if (wireFormat === 'A3' && orientation !== 'QUERFORMAT') ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'A3 nur Querformat' })
+    if (wireFormat === 'A3' && orientation !== 'QUERFORMAT') ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'A3 is landscape only' })
     if (wireFormat === 'FREI') {
       const height = parseMmDimension(d.height)
       if (height != null && height > 300) ctx.addIssue({ code: 'custom', path: ['height'], message: 'Height max. 300 mm (binding edge)' })
     }
   } else if (bindingType === 'SOFTCOVER' || bindingType === 'HARDCOVER') {
-    if (parseRequiredString(d.format) !== 'A4') ctx.addIssue({ code: 'custom', path: ['format'], message: 'A4 Hochformat 210×297 mm' })
+    if (parseRequiredString(d.format) !== 'A4') ctx.addIssue({ code: 'custom', path: ['format'], message: 'A4 portrait, 210×297 mm' })
     else if (parseRequiredString(d.orientation) !== 'HOCHFORMAT') ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'Required' })
     else {
       const width = parseMmDimension(d.width)
       const height = parseMmDimension(d.height)
       if (width == null || height == null || Math.abs(width - 210) > 0.5 || Math.abs(height - 297) > 0.5) {
-        ctx.addIssue({ code: 'custom', path: ['format'], message: 'A4 Hochformat 210×297 mm' })
+        ctx.addIssue({ code: 'custom', path: ['format'], message: 'A4 portrait, 210×297 mm' })
       }
     }
   }
