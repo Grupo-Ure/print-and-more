@@ -12,6 +12,7 @@ import {
 } from '../../queries/textileStockQueries'
 import { TextileCreatorDialog } from './TextileCreatorDialog'
 import type { TextileModelRow } from '../../services/textileMasterDataService'
+import { failureMessage } from '../../lib/failureMessage'
 
 type TextileModelsPanelProps = {
   brandId: string
@@ -42,8 +43,8 @@ export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelP
       return
     }
     deleteModel.mutate(model.id, {
-      onError: () =>
-        showError('Model could not be deleted (variants may have stock history) — deactivate it instead'),
+      onError: error =>
+        showError(failureMessage(error, 'Model could not be deleted (variants may have stock history) — deactivate it instead')),
     })
   }
 

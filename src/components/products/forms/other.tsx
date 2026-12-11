@@ -9,6 +9,7 @@ import { validateProduct } from '../../../lib/products/registry'
 import { useToast } from '../../Toast'
 import { valuesFromProduct, type FormValues, type ProductFormProps } from './shared'
 import { FilePickerField, FormActions, FormShell, QuantityField, TextareaField } from './fields'
+import { failureMessage } from '../../../lib/failureMessage'
 
 function buildChild(values: FormValues): ProductChildInsert {
   return { description: strOut(values.description) } as ProductChildInsert
@@ -35,7 +36,7 @@ export function OtherForm({ orderId, department, product, orderFiles, initialFil
       }
       saveProduct.mutate(
         { input, fileIds, orderId },
-        { onSuccess: ({ products, productId }) => onSaved(products, productId), onError: () => showError(product ? 'Product could not be saved' : 'Product could not be added') },
+        { onSuccess: ({ products, productId }) => onSaved(products, productId), onError: error => showError(failureMessage(error, product ? 'Product could not be saved' : 'Product could not be added')) },
       )
     },
   })

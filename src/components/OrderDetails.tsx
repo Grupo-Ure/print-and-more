@@ -42,6 +42,7 @@ import { DeliverySelect } from './fields/DeliverySelect'
 import { PaymentSelect } from './fields/PaymentSelect'
 import { PrioritySelect } from './fields/PrioritySelect'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../lib/failureMessage'
 
 const HEADER_IDS = TEST_IDS.orders.details.header
 const SETTINGS_IDS = TEST_IDS.orders.details.settings
@@ -144,8 +145,8 @@ export function OrderDetails() {
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'IN_PROGRESS' })
-    } catch {
-      showError('Status could not be changed')
+    } catch (error) {
+      showError(failureMessage(error, 'Status could not be changed'))
     }
   }
 
@@ -162,8 +163,8 @@ export function OrderDetails() {
       if (!confirmed) return
       try {
         await markBilled.mutateAsync({ id: order.id })
-      } catch {
-        showError('Order could not be closed')
+      } catch (error) {
+        showError(failureMessage(error, 'Order could not be closed'))
       }
       return
     }
@@ -174,8 +175,8 @@ export function OrderDetails() {
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'FINISHED' })
-    } catch {
-      showError('Status could not be changed')
+    } catch (error) {
+      showError(failureMessage(error, 'Status could not be changed'))
     }
   }
 
@@ -189,8 +190,8 @@ export function OrderDetails() {
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'IN_PROGRESS' })
-    } catch {
-      showError('Status could not be changed')
+    } catch (error) {
+      showError(failureMessage(error, 'Status could not be changed'))
     }
   }
 
@@ -204,8 +205,8 @@ export function OrderDetails() {
     if (!confirmed) return
     try {
       await markBilled.mutateAsync({ id: order.id })
-    } catch {
-      showError('Order could not be marked as invoiced')
+    } catch (error) {
+      showError(failureMessage(error, 'Order could not be marked as invoiced'))
     }
   }
 
@@ -219,8 +220,8 @@ export function OrderDetails() {
     try {
       await archiveOrder.mutateAsync({ id: order!.id })
       clearActive()
-    } catch {
-      showError('Order could not be archived')
+    } catch (error) {
+      showError(failureMessage(error, 'Order could not be archived'))
     }
   }
 
@@ -235,8 +236,8 @@ export function OrderDetails() {
     try {
       await cancelOrder.mutateAsync({ id: order!.id })
       clearActive()
-    } catch {
-      showError('Order could not be cancelled')
+    } catch (error) {
+      showError(failureMessage(error, 'Order could not be cancelled'))
     }
   }
 
@@ -246,8 +247,8 @@ export function OrderDetails() {
       // The database records each changed field (SETTINGS_CHANGED).
       try {
         await updateOrder.mutateAsync({ id: activeOrderId, patch })
-      } catch {
-        showError('Order could not be saved')
+      } catch (error) {
+        showError(failureMessage(error, 'Order could not be saved'))
       }
     },
     [activeOrderId, updateOrder, showError]

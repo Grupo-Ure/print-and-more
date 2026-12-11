@@ -18,6 +18,7 @@ import { UserAvatar } from './UserAvatar'
 import { useConfirm } from './ConfirmDialog'
 import { useToast } from './Toast'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.timeLogs
 const QUICK_IDS = TEST_IDS.orders.productDetail.quickTimeLog
@@ -58,7 +59,7 @@ export function ProductTimeLogs({
     if (!confirmed) return
     deleteLog.mutate(
       { orderId, log },
-      { onError: () => showError('Time log could not be deleted') },
+      { onError: error => showError(failureMessage(error, 'Time log could not be deleted')) },
     )
   }
 
@@ -238,7 +239,7 @@ function TimeLogEntryForm({
           setMinutesInput('')
           if (announceSuccess) showSuccess(`${formatMinutes(parsedMinutes)} logged for ${target.name}`)
         },
-        onError: () => showError('Time could not be logged'),
+        onError: error => showError(failureMessage(error, 'Time could not be logged')),
       },
     )
   }

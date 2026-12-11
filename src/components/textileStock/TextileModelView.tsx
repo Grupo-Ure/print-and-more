@@ -11,6 +11,7 @@ import { TextileCreatorDialog } from './TextileCreatorDialog'
 import { useTextileStockUi } from './useTextileStockUi'
 import { useTextileVariantDelete } from './useTextileVariantDelete'
 import type { TextileModelRow } from '../../services/textileMasterDataService'
+import { failureMessage } from '../../lib/failureMessage'
 
 type EditableFieldProps = {
   label: string
@@ -96,7 +97,7 @@ export function TextileModelView({ model, breadcrumb, onBack }: TextileModelView
   const saveField = (patch: Partial<TextileModelRow>): void => {
     updateModel.mutate(
       { modelId: model.id, patch },
-      { onError: () => showError('Model could not be saved') },
+      { onError: error => showError(failureMessage(error, 'Model could not be saved')) },
     )
   }
 

@@ -7,6 +7,7 @@ import { useToast } from '../Toast'
 import { WholeNumberField } from '../fields/WholeNumberField'
 import { SettingRow } from './SettingRow'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.settings.approval
 
@@ -28,7 +29,7 @@ export function ApprovalSettings() {
   const updateSettings = useUpdateCustomerApprovalSettings()
 
   const save = (patch: CustomerApprovalSettingsPatch): Promise<unknown> =>
-    updateSettings.mutateAsync(patch).catch(() => showError('Approval setting could not be saved'))
+    updateSettings.mutateAsync(patch).catch(error => showError(failureMessage(error, 'Approval setting could not be saved')))
 
   const isSaving = (setting: keyof CustomerApprovalSettingsPatch): boolean =>
     updateSettings.isPending && updateSettings.variables?.[setting] !== undefined

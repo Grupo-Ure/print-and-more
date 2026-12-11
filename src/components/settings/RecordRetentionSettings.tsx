@@ -13,6 +13,7 @@ import { WholeNumberField } from '../fields/WholeNumberField'
 import { SettingRow } from './SettingRow'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.settings.records
 const RUN_IDS = IDS.runs
@@ -47,7 +48,7 @@ export function RecordRetentionSettings() {
     if (!confirmed) return
     return updateSettings
       .mutateAsync({ retention_years: next })
-      .catch(() => showError('Record retention could not be saved'))
+      .catch(error => showError(failureMessage(error, 'Record retention could not be saved')))
   }
 
   return (

@@ -2,6 +2,7 @@ import { useConfirm } from '../ConfirmDialog'
 import { useToast } from '../Toast'
 import { textileMasterDataService, type VariantRow } from '../../services/textileMasterDataService'
 import { useDeleteTextileVariant } from '../../queries/textileStockQueries'
+import { failureMessage } from '../../lib/failureMessage'
 
 /**
  * Confirmed variant deletion, shared by the variant table and the detail view.
@@ -35,8 +36,8 @@ export function useTextileVariantDelete() {
     try {
       await deleteVariant.mutateAsync(variant.id)
       return true
-    } catch {
-      showError('Variant could not be deleted (it may have stock history) — deactivate it instead')
+    } catch (error) {
+      showError(failureMessage(error, 'Variant could not be deleted (it may have stock history) — deactivate it instead'))
       return false
     }
   }

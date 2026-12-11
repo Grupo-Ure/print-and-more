@@ -16,6 +16,7 @@ import { validateProduct } from '../../../lib/products/registry'
 import { qtyOut } from '../../../lib/products/schemas/_shared'
 import { useSaveProduct } from '../../../queries/productQueries'
 import { useToast } from '../../Toast'
+import { failureMessage } from '../../../lib/failureMessage'
 
 /** Props every per-type form component receives from its host. */
 export type ProductFormProps = {
@@ -86,7 +87,7 @@ export function useProductSubmit(p: ProductFormProps, type: string, toChild: (v:
         fileIds,
         orderId: p.orderId,
       },
-      { onSuccess: ({ products, productId }) => p.onSaved(products, productId), onError: () => showError(p.product ? 'Product could not be saved' : 'Product could not be added') },
+      { onSuccess: ({ products, productId }) => p.onSaved(products, productId), onError: error => showError(failureMessage(error, p.product ? 'Product could not be saved' : 'Product could not be added')) },
     )
   }
   return { fileIds, setFileIds, submit, submitting: saveProduct.isPending }

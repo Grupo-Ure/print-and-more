@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.settings.backups
 const JOB_IDS = IDS.jobs
@@ -49,7 +50,7 @@ export function BackupSettings() {
   const updateSettings = useUpdateBackupSettings()
 
   const save = (patch: BackupSettingsPatch): Promise<unknown> =>
-    updateSettings.mutateAsync(patch).catch(() => showError('Backup setting could not be saved'))
+    updateSettings.mutateAsync(patch).catch(error => showError(failureMessage(error, 'Backup setting could not be saved')))
 
   const isSaving = (setting: keyof BackupSettingsPatch): boolean =>
     updateSettings.isPending && updateSettings.variables?.[setting] !== undefined

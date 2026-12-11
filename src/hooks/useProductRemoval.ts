@@ -4,6 +4,7 @@ import { shortProductNumber } from '../lib/productShared'
 import { useNewestApprovalRequest, useWithdrawApprovalRequest } from '../queries/approvalQueries'
 import { useCancelProduct, useDeleteProduct } from '../queries/productQueries'
 import type { LoadedProduct } from '../types/product'
+import { failureMessage } from '../lib/failureMessage'
 
 export type ProductRemoval = {
   /** A product still in setup is deleted outright. */
@@ -67,15 +68,15 @@ export function useProductRemoval(product: LoadedProduct | null): ProductRemoval
           orderId: product.order_id,
           productId: product.id,
         })
-      } catch {
-        showError('The approval request could not be withdrawn — the product was not cancelled')
+      } catch (error) {
+        showError(failureMessage(error, 'The approval request could not be withdrawn — the product was not cancelled'))
         return
       }
     }
     try {
       await cancelProduct.mutateAsync({ id: product.id, orderId: product.order_id })
-    } catch {
-      showError('Product could not be cancelled')
+    } catch (error) {
+      showError(failureMessage(error, 'Product could not be cancelled'))
     }
   }
 
@@ -90,8 +91,8 @@ export function useProductRemoval(product: LoadedProduct | null): ProductRemoval
     if (!confirmed) return
     try {
       await deleteProduct.mutateAsync({ id: product.id, orderId: product.order_id })
-    } catch {
-      showError('Product could not be deleted')
+    } catch (error) {
+      showError(failureMessage(error, 'Product could not be deleted'))
     }
   }
 
