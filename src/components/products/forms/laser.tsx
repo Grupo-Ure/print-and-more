@@ -9,13 +9,10 @@ import {
   giftItemToChild,
   otherLaserToChild,
 } from '../../../lib/products/schemas/laser'
-import { LASER_SIGN_MATERIALS, LASER_SIGN_MATERIAL_LABELS, LASER_ORIGINS, LASER_ORIGIN_LABELS } from '../../../types/laser'
+import { LASER_ORIGIN_OPTIONS, LASER_SIGN_MATERIAL_OPTIONS } from '../../../lib/products/specOptions'
 import type { ProductChildInsert } from '../../../types/product'
 import { useProductSubmit, valuesFromProduct, type FormValues, type ProductFormProps } from './shared'
-import { BooleanField, DimensionFields, FilePickerField, FormActions, FormShell, QuantityField, SelectField, TextField, type Option } from './fields'
-
-const MATERIAL_OPTIONS: Option[] = LASER_SIGN_MATERIALS.map(m => ({ value: m, label: LASER_SIGN_MATERIAL_LABELS[m] }))
-const ORIGIN_OPTIONS: Option[] = LASER_ORIGINS.map(o => ({ value: o, label: LASER_ORIGIN_LABELS[o] }))
+import { BooleanField, DimensionFields, FilePickerField, FormActions, FormShell, QuantityField, SelectField, TextField } from './fields'
 
 // ---------------------------------------------------------------------------
 // SIGN / TROPHY_PLATE / NAME_TAG — shared sign body.
@@ -35,7 +32,7 @@ function SignLikeForm(p: ProductFormProps & { type: string; toChild: (v: FormVal
           const errors = validateProduct(p.type, values)
           return (
             <>
-              <form.Field name="material">{f => <SelectField field={f} label="Material" options={MATERIAL_OPTIONS} error={errors.material} />}</form.Field>
+              <form.Field name="material">{f => <SelectField field={f} label="Material" options={LASER_SIGN_MATERIAL_OPTIONS} error={errors.material} />}</form.Field>
               {values.material === 'SONSTIGE' && (
                 <form.Field name="material_other">{f => <TextField field={f} label="Material (other)" error={errors.material_other} />}</form.Field>
               )}
@@ -78,7 +75,7 @@ export function GiftItemForm(p: ProductFormProps) {
           return (
             <>
               <form.Field name="material_free_text">{f => <TextField field={f} label="Material" error={errors.material_free_text} />}</form.Field>
-              <form.Field name="origin">{f => <SelectField field={f} label="Origin" options={ORIGIN_OPTIONS} error={errors.origin} />}</form.Field>
+              <form.Field name="origin">{f => <SelectField field={f} label="Origin" options={LASER_ORIGIN_OPTIONS} error={errors.origin} />}</form.Field>
               <form.Field name="motif">{f => <TextField field={f} label="Motif" error={errors.motif} />}</form.Field>
               <form.Field name="quantity">{f => <QuantityField field={f} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={p.orderId} value={fileIds} onChange={setFileIds} orderFiles={p.orderFiles} />
@@ -110,7 +107,7 @@ export function OtherLaserForm(p: ProductFormProps) {
             <>
               <form.Field name="material_free_text">{f => <TextField field={f} label="Material (optional)" error={errors.material_free_text} />}</form.Field>
               <form.Field name="self_adhesive">{f => <BooleanField field={f} label="Self-adhesive" error={errors.self_adhesive} />}</form.Field>
-              <form.Field name="origin">{f => <SelectField field={f} label="Origin" options={ORIGIN_OPTIONS} error={errors.origin} />}</form.Field>
+              <form.Field name="origin">{f => <SelectField field={f} label="Origin" options={LASER_ORIGIN_OPTIONS} error={errors.origin} />}</form.Field>
               <form.Field name="motif">{f => <TextField field={f} label="Motif" error={errors.motif} />}</form.Field>
               <form.Field name="quantity">{f => <QuantityField field={f} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={p.orderId} value={fileIds} onChange={setFileIds} orderFiles={p.orderFiles} />
