@@ -66,6 +66,7 @@ function RoleGatedLinks() {
 }
 
 export function AppNavbar() {
+  const { navigate } = useNavigation()
   const [session, setSession] = useState<Session | null>(null)
 
   useEffect(() => {
@@ -87,7 +88,9 @@ export function AppNavbar() {
       className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-neutral-200 bg-neutral-50 px-3 py-1.5 font-sans"
     >
       <div className="flex items-center justify-start">
-        <img src={logo} alt="Print And More" draggable={false} className="h-8 w-auto select-none" />
+        <button type="button" onClick={() => navigate('orders')} className="cursor-pointer">
+          <img src={logo} alt="Print And More" draggable={false} className="h-8 w-auto select-none" />
+        </button>
       </div>
       <div className="flex items-center justify-center gap-1">
         {EVERYONE_ITEMS.map(item => (
