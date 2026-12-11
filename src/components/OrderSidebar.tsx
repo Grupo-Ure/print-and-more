@@ -30,7 +30,12 @@ import {
   StatusFilterButton,
 } from './orderSidebar/OrderSidebarFilters'
 import { OrderSidebarBody } from './orderSidebar/OrderSidebarBody'
-import { useOrderSidebarFilter } from './orderSidebar/useOrderSidebarFilter'
+import {
+  isDeadlineFilterActive,
+  isDepartmentFilterActive,
+  isStatusFilterActive,
+  useOrderSidebarFilter,
+} from './orderSidebar/useOrderSidebarFilter'
 
 export function OrderSidebar() {
   const { activeOrderId, setActiveOrder } = useOrderSelection()
@@ -76,6 +81,11 @@ export function OrderSidebar() {
   )
 
   const isEmpty = !ordersQuery.isLoading && orders.length === 0
+  const isNarrowed =
+    filter.searchDebounced.trim() !== '' ||
+    isStatusFilterActive(filter) ||
+    isDepartmentFilterActive(filter) ||
+    isDeadlineFilterActive(filter)
 
   const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false)
   const [duplicateBusy, setDuplicateBusy] = useState(false)
@@ -198,6 +208,7 @@ export function OrderSidebar() {
           isLoading={ordersQuery.isLoading}
           isFetching={ordersQuery.isFetching}
           isEmpty={isEmpty}
+          isNarrowed={isNarrowed}
           onDuplicate={orderId => {
             void openDuplicateDialog(orderId)
           }}

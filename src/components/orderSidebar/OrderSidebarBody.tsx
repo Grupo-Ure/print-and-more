@@ -29,6 +29,8 @@ type Props = {
   isLoading: boolean;
   isFetching: boolean;
   isEmpty: boolean;
+  /** A search or a filter narrows the list, so an empty list need not mean there are no orders. */
+  isNarrowed: boolean;
   onDuplicate: (orderId: string) => void;
   duplicateBusy: boolean;
   onDelete: (orderId: string) => void;
@@ -41,6 +43,7 @@ export function OrderSidebarBody({
   isLoading,
   isFetching,
   isEmpty,
+  isNarrowed,
   onDuplicate,
   duplicateBusy,
   onDelete,
@@ -61,7 +64,7 @@ export function OrderSidebarBody({
           data-testid={IDS.empty}
           className="flex h-full items-center justify-center p-6 text-center text-sm text-neutral-500"
         >
-          There are no orders yet.
+          {isNarrowed ? 'No orders match the search or filters.' : 'There are no orders yet.'}
         </div>
       )}
       {!isLoading &&
