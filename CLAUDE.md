@@ -63,11 +63,10 @@ identifiers, names, or strings.
 - **Code is English** — table/column names, enum types, function/RPC names,
   TypeScript identifiers, file names. When you touch code with leftover German,
   translate it; don't preserve it "to match the source."
-- **Rename maps** (use these; don't invent parallel names):
+- **Rename map** (use it; don't invent parallel names):
   [.plans/DB_RENAME_MAP.md](.plans/DB_RENAME_MAP.md) (schema identifiers, enum
-  types, enum/check values, functions) and [.plans/I18N_MAP.md](.plans/I18N_MAP.md)
-  (UI display strings → i18next). Both are *finished plans*: they settle what
-  a German name became, and are frozen at that point — where a later stream
+  types, enum/check values, functions). It is a *finished plan*: it settles what
+  a German name became, and is frozen at that point — where a later stream
   renamed something again, its own plan is the newer word (the job elimination
   is the one that has, see [.plans/JOB_ELIMINATION.md](.plans/JOB_ELIMINATION.md)).
 - **Known remaining German** (deferred, tracked — not "the convention"):
@@ -76,7 +75,7 @@ identifiers, names, or strings.
      `src/config/materialien.ts`). Columns are plain `text`; UI labels already
      show English. Deferred to a shop-confirmed value-rename pass.
   2. **UI display strings** still hardcoded in components — the i18next pass
-     ([I18N_MAP.md](.plans/I18N_MAP.md)) is not yet done.
+     is not yet done.
 - The product name **"Auftragssystem"** is a proper noun (repo/product name) and
   is left as-is.
 
