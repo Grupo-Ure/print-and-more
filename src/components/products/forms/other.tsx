@@ -48,7 +48,7 @@ export function OtherForm({ orderId, department, product, orderFiles, initialFil
           return (
             <>
               <form.Field name="description">
-                {field => <TextareaField field={field} label="Description / Content" error={errors.description} hint="Changes after production release will reset the status" />}
+                {field => <TextareaField field={field} label="Description / Content" error={errors.description} />}
               </form.Field>
 
               <form.Field name="quantity">
