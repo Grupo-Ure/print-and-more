@@ -81,7 +81,7 @@ export function ProductSettingsSection({
     // even though it no longer wraps its switch.
     <div data-testid={IDS.root} className="grid w-fit grid-cols-[auto_auto_1fr] items-center gap-x-10 gap-y-3">
       <label htmlFor={IDS.separateDeadline} className="text-sm select-none">
-        Separate delivery date
+        Separate deadline
       </label>
       <Switch
         id={IDS.separateDeadline}
