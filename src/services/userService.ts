@@ -1,3 +1,4 @@
+import { RefusalError } from '../lib/failureMessage'
 import { supabase } from '../supabase'
 import { authService } from './authService'
 import type { AppUserRow, UserRole } from '../types/database'
@@ -31,9 +32,14 @@ function avatarPathFromUrl(url: string | null): string | null {
   return decodeURIComponent(url.slice(index + AVATAR_PUBLIC_PREFIX.length))
 }
 
+/** The reasons `manage-users` states as the `code` of a refusal. */
+const MANAGE_USERS_REASONS = ['EMAIL_TAKEN', 'WEAK_PASSWORD', 'ACCOUNT_IN_HISTORY', 'NOT_ALLOWED'] as const
+
 /**
  * Invokes the manage-users Edge Function. On non-2xx, supabase-js puts the
- * Response on error.context — surface the function's `{ error }` message.
+ * Response on error.context: a refusal with a `code` the app knows becomes a
+ * `RefusalError`; anything else is thrown with the function's `{ error }`
+ * text, which is for the logs and never shown.
  */
 async function invokeManageUsers(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const { data, error } = await supabase.functions.invoke('manage-users', { body })
@@ -43,8 +49,11 @@ async function invokeManageUsers(body: Record<string, unknown>): Promise<Record<
     if (context && typeof context.clone === 'function') {
       try {
         const parsed = await context.clone().json()
+        const reason = MANAGE_USERS_REASONS.find(known => known === parsed?.code)
+        if (reason) throw new RefusalError(reason, error)
         if (parsed && typeof parsed.error === 'string') message = parsed.error
-      } catch {
+      } catch (parseError) {
+        if (parseError instanceof RefusalError) throw parseError
         // keep the generic message
       }
     }
