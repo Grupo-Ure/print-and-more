@@ -61,6 +61,7 @@ export type NewProductEntry = Pick<TablesInsert<'products'>, 'order_id' | 'depar
 export type DuplicateOrderArgs = Database['public']['Functions']['duplicate_order']['Args']
 
 export type UserRole = Enums<'user_role'>
+export type AppLanguage = Enums<'app_language'>
 
 export type AppUserRow = Tables<'users'>
 
