@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json, TablesInsert } from '../../src/types/supabase'
-import type { DefaultAssigneeStatus } from '../../src/types/database'
+import type { AppLanguage, DefaultAssigneeStatus } from '../../src/types/database'
 import type { ChildTable } from '../../src/types/product'
 import { createHash, randomBytes } from 'node:crypto'
 import { addDays } from 'date-fns'
@@ -282,10 +282,15 @@ export class TestDatabase {
    * Creates the login unless a previous (crashed) run left it behind. The role
    * goes in via app_metadata: the on_auth_user_role_updated trigger copies it
    * into public.users, so no update from here — which the role-guard trigger
-   * would refuse — is needed.
+   * would refuse — is needed. The language is written either way: an account
+   * starts in German.
    */
   async ensureUser(user: TestUser): Promise<void> {
-    if (await this.findUserId(user.email)) return
+    if (!(await this.findUserId(user.email))) await this.createUser(user)
+    await this.setLanguage(user, user.language)
+  }
+
+  private async createUser(user: TestUser): Promise<void> {
     const { error } = await this.client.auth.admin.createUser({
       email: user.email,
       password: user.password,
@@ -317,6 +322,12 @@ export class TestDatabase {
     const { error } = await this.client.from('users').update({ is_developer: isDeveloper }).eq('id', userId)
     if (error) throw error
     return userId
+  }
+
+  /** Sets the language the app shows itself in for the login. */
+  async setLanguage(user: TestUser, language: AppLanguage): Promise<void> {
+    const { error } = await this.client.from('users').update({ language }).eq('email', user.email)
+    if (error) throw error
   }
 
   /** Whether the login's row in `users` is still there. */
