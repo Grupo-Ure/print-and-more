@@ -41,6 +41,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { useWording } from '../../i18n/useWording'
+import { formatDateNumeric } from '../../lib/formatDate'
 import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.settings.userManagement
@@ -191,6 +193,7 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
  * Function enforce the rules.
  */
 export function UserManagementSettings() {
+  const { language } = useWording()
   const { showError, showSuccess } = useToast()
   const confirm = useConfirm()
 
@@ -335,7 +338,7 @@ export function UserManagementSettings() {
                     onCheckedChange={checked => handleDeveloperFlagChange(user, checked === true)}
                   />
                 </TableCell>
-                <TableCell>{new Date(user.created_at).toLocaleDateString('en-GB')}</TableCell>
+                <TableCell>{formatDateNumeric(user.created_at, language)}</TableCell>
                 <TableCell className="pr-4 text-right">
                   {canDelete(user) && (
                     <Button

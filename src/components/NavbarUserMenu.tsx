@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, FileArchive, LogOut, Settings, Sparkles } from 'lucide-react'
 import { authService } from '../services/authService'
 import { useCurrentUser, useIsAdmin } from '../queries/userQueries'
+import { useWording } from '../i18n/useWording'
+import { formatDateNumeric } from '../lib/formatDate'
 import { ROLE_LABELS } from '../lib/roleLabels'
 import { useNavigation } from '../context/navigation.context'
 import { UserAvatar } from './UserAvatar'
@@ -26,6 +28,7 @@ function firstNameOf(name: string): string {
  */
 export function NavbarUserMenu() {
   const { navigate } = useNavigation()
+  const { language } = useWording()
   const queryClient = useQueryClient()
   const { data: user } = useCurrentUser()
   const { isAdmin } = useIsAdmin()
@@ -74,7 +77,7 @@ export function NavbarUserMenu() {
             {ROLE_LABELS[user.role]}
           </Badge>
           <span className="text-xs text-muted-foreground">
-            Since {new Date(user.created_at).toLocaleDateString('en-GB')}
+            Since {formatDateNumeric(user.created_at, language)}
           </span>
         </div>
 

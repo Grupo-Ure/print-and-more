@@ -14,6 +14,7 @@ import {
   useUpdateOwnName,
 } from '../queries/userQueries'
 import { useWording } from '../i18n/useWording'
+import { formatDateNumeric } from '../lib/formatDate'
 import { ROLE_LABELS } from '../lib/roleLabels'
 import type { UserRow } from '../services/userService'
 import { Badge } from '@/components/ui/badge'
@@ -218,6 +219,7 @@ function IdentityCard({ user }: { user: UserRow }) {
  * Full-width like the stock pages: identity card beside the account details.
  */
 export function ProfilePage() {
+  const { language } = useWording()
   const { session, loading: sessionLoading } = useSupabaseSession()
   const { data: user, isLoading: userLoading } = useCurrentUser()
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
@@ -249,7 +251,7 @@ export function ProfilePage() {
             <ProfileRow label="Role" value={ROLE_LABELS[user.role]} />
             <ProfileRow
               label="Member since"
-              value={new Date(user.created_at).toLocaleDateString('en-GB')}
+              value={formatDateNumeric(user.created_at, language)}
             />
           </div>
 
