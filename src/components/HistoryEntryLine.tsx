@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useWording } from '../i18n/useWording'
 import type { HistoryRow } from '../services/historyService'
 import { historySegments, segmentText } from '../lib/historySentences'
 import { formatDateTimeHuman } from '../lib/formatDate'
@@ -36,8 +37,9 @@ export function HistoryEntryLine({
   record,
   testId,
 }: HistoryEntryLineProps) {
-  const segments = historySegments(entry, productLabel, productId, staffById)
-  const time = formatDateTimeHuman(entry.created_at)
+  const wording = useWording()
+  const segments = historySegments(entry, productLabel, productId, staffById, wording)
+  const time = formatDateTimeHuman(entry.created_at, wording)
   const plain = `${time} — ${segments.map(segmentText).join('')}${entry.reason ? ` — ${entry.reason}` : ''}`
 
   return (

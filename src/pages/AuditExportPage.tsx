@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
+import type { Wording } from '../i18n'
+import { useWording } from '../i18n/useWording'
 import { useIsAdmin } from '../queries/userQueries'
 import { useAuditExport } from '../queries/auditExportQueries'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
@@ -35,7 +37,7 @@ type FormatOption = {
   label: string
   extension: string
   type: string
-  build: (document: AuditExportDocument) => BlobPart
+  build: (document: AuditExportDocument, wording: Wording) => BlobPart
 }
 
 /** The file formats the page offers. */
@@ -54,7 +56,7 @@ const FORMATS = [
     label: 'PDF',
     extension: 'pdf',
     type: 'application/pdf',
-    build: document => renderAuditExport(document).output('arraybuffer'),
+    build: (document, wording) => renderAuditExport(document, wording).output('arraybuffer'),
   },
 ] as const satisfies readonly FormatOption[]
 
@@ -79,6 +81,7 @@ export function AuditExportPage() {
 
 function AuditExportForm() {
   const { showError } = useToast()
+  const wording = useWording()
   const exportDocument = useAuditExport()
   const [period, setPeriod] = useState<AuditExportPeriod>(previousCalendarYear)
   const [groups, setGroups] = useState<AuditExportGroup[]>(ALL_AUDIT_EXPORT_GROUPS)
@@ -99,7 +102,7 @@ function AuditExportForm() {
       const exported = await exportDocument.mutateAsync({ period, groups })
       saveFile({
         fileName: auditExportFileName(period, chosen.extension),
-        content: chosen.build(exported),
+        content: chosen.build(exported, wording),
         type: chosen.type,
       })
       setStatement(exported.statement)

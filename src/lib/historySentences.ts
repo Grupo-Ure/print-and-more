@@ -1,3 +1,5 @@
+import type { Wording } from '../i18n'
+import type { AppLanguage } from '../types/database'
 import type { HistoryRow } from '../services/historyService'
 import { STAMP_COLOR_LABELS } from '../types/stamp'
 import { PRODUCT_STATUS_META, ORDER_STATUS_META, type StatusMeta } from './statusLabels'
@@ -42,11 +44,11 @@ const SETTING_FIELD_LABELS: Record<string, string> = {
 }
 
 /** SETTINGS_CHANGED meta value → display text (dates formatted, enums labelled). */
-function settingValueText(field: string, value: unknown): string | null {
+function settingValueText(field: string, value: unknown, language: AppLanguage): string | null {
   if (value == null || value === '') return null
   const raw = String(value)
   if (field === 'deadline') {
-    const text = formatDateShort(raw)
+    const text = formatDateShort(raw, language)
     return text === '—' ? raw : text
   }
   const labels: Record<string, string> = {
@@ -149,6 +151,7 @@ export function historySegments(
   productLabel: string | null,
   productId: string | null,
   staffById: Map<string, string>,
+  wording: Wording,
 ): Segment[] {
   const actor: Segment = {
     kind: 'person',
@@ -270,14 +273,14 @@ export function historySegments(
     case 'SETTINGS_CHANGED': {
       const field = typeof meta?.field === 'string' ? meta.field : null
       const fieldLabel = (field && SETTING_FIELD_LABELS[field]) ?? 'settings'
-      const next = field ? settingValueText(field, meta?.next) : null
+      const next = field ? settingValueText(field, meta?.next, wording.language) : null
       if (productLabel) {
         // Product override: next null = the override was cleared back to the order's value.
         if (!next) return [actor, ` reset the ${fieldLabel} of `, product, " to the order's"]
         return [actor, ` set the ${fieldLabel} of `, product, ` to ${next}`]
       }
       if (!next) return [actor, ` cleared the order's ${fieldLabel}`]
-      const previous = field ? settingValueText(field, meta?.previous) : null
+      const previous = field ? settingValueText(field, meta?.previous, wording.language) : null
       return [actor, ` changed the order's ${fieldLabel}${previous ? ` from ${previous}` : ''} to ${next}`]
     }
     case 'PRODUCT_CREATED':

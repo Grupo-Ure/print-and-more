@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import type { Wording } from '../../i18n'
 import type { HistoryRow } from '../../services/historyService'
 import { formatDateTimeDe } from '../formatDate'
 import { historyFileName, historyMeta, historySegments, segmentText, stockItemLabel } from '../historySentences'
@@ -97,10 +98,10 @@ function recordText(entry: AuditExportEntry, row: HistoryRow, lookups: Lookups):
 }
 
 /** One line of the entries table: when, which transaction, what it concerns, who, and the History page's sentence. */
-function entryLine(entry: AuditExportEntry, lookups: Lookups): string[] {
+function entryLine(entry: AuditExportEntry, lookups: Lookups, wording: Wording): string[] {
   const row = historyRowOf(entry, lookups)
   const productNumber = entry.product_id ? (lookups.productNumbers.get(entry.product_id) ?? null) : null
-  const sentence = historySegments(row, productNumber, null, lookups.userNames).map(segmentText).join('')
+  const sentence = historySegments(row, productNumber, null, lookups.userNames, wording).map(segmentText).join('')
   return [
     formatDateTimeDe(entry.created_at),
     entry.transaction_name,
@@ -115,9 +116,9 @@ function entryLine(entry: AuditExportEntry, lookups: Lookups): string[] {
  * who produced it and when, the groups exported and left out, how many rows
  * of each kind the export holds — then every exported transaction, oldest
  * first, worded as the History page words it. The records' full content is
- * in the JSON and CSV files. Pure: everything it prints is in the document.
+ * in the JSON and CSV files. Pure: everything it prints is in the document and the wording.
  */
-export function renderAuditExport(document: AuditExportDocument): jsPDF {
+export function renderAuditExport(document: AuditExportDocument, wording: Wording): jsPDF {
   const { statement } = document
   const lookups = lookupsOf(document)
   const doc: PdfDoc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
@@ -155,7 +156,7 @@ export function renderAuditExport(document: AuditExportDocument): jsPDF {
     startY: (doc.lastAutoTable?.finalY ?? MARGIN + 44) + 8,
     margin: { left: MARGIN, right: MARGIN, bottom: MARGIN + 4 },
     head: [['Date', 'Transaction', 'Record', 'Person', 'Entry']],
-    body: document.entries.map(entry => entryLine(entry, lookups)),
+    body: document.entries.map(entry => entryLine(entry, lookups, wording)),
     styles: { fontSize: 8, cellPadding: 1.2, overflow: 'linebreak' },
     headStyles: { fillColor: [60, 60, 60] },
     columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 52 }, 2: { cellWidth: 40 }, 3: { cellWidth: 32 } },
