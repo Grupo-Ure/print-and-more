@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import { CalendarClock } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import type { Wording } from '../i18n'
+import { useWording } from '../i18n/useWording'
 import { formatDateDe, formatDateHuman, formatDateTimeDe, relativeDay } from '../lib/formatDate'
 
 /**
@@ -19,6 +21,7 @@ export function DueDate({
   testId?: string
   icon?: boolean
 }) {
+  const wording = useWording()
   const relative = relativeDay(deadline)
 
   return (
@@ -38,7 +41,7 @@ export function DueDate({
                 relative === 'tomorrow' && 'text-orange-500',
               )}
             >
-              {relative ?? formatDateHuman(deadline)}
+              {relative ?? formatDateHuman(deadline, wording)}
             </span>
           </>
         ) : (
@@ -64,6 +67,7 @@ export function ClosedDate({
   at: string | null
   testId?: string
 }) {
+  const wording = useWording()
   const now = useNowWhileRecent(at)
 
   return (
@@ -73,7 +77,7 @@ export function ClosedDate({
       title={at ? `${label}: ${formatDateTimeDe(at)}` : label}
     >
       <span className="truncate">
-        {closedText(label, at, now)}
+        {closedText(label, at, wording, now)}
       </span>
     </span>
   )
@@ -81,7 +85,7 @@ export function ClosedDate({
 
 const HOUR_MS = 60 * 60 * 1000
 
-function closedText(label: string, at: string | null, now: Date): string {
+function closedText(label: string, at: string | null, wording: Wording, now: Date): string {
   if (!at) return label
   const date = new Date(at)
   if (Number.isNaN(date.getTime())) return label
@@ -93,7 +97,7 @@ function closedText(label: string, at: string | null, now: Date): string {
   if (relative === 'today' || relative === 'yesterday') {
     return `${label} ${relative} at ${format(date, 'HH:mm')}`
   }
-  return `${label} on ${formatDateHuman(localDate, now)}`
+  return `${label} on ${formatDateHuman(localDate, wording, now)}`
 }
 
 /**

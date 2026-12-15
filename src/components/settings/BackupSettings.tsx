@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { Archive, FolderSearch, SlidersHorizontal } from 'lucide-react'
+import { useWording } from '../../i18n/useWording'
 import { formatDateTimeHuman } from '../../lib/formatDate'
 import { useBackupJobs, useBackupMachine } from '../../queries/backupJobQueries'
 import { useBackupSettings, useUpdateBackupSettings } from '../../queries/backupSettingsQueries'
@@ -399,6 +400,7 @@ function BackupJobRow({
   /** The newest job, made longer ago than the missing-backup alert threshold: the next one is overdue. */
   isMissingNext: boolean
 }) {
+  const wording = useWording()
   const isPurged = job.purged_at !== null
   const isRemoved = job.removed_at !== null
   const days = daysSinceMade(job, now)
@@ -406,7 +408,7 @@ function BackupJobRow({
     <TableRow data-testid={JOB_IDS.row} data-job-id={job.id} data-state={job.state}>
       <TableCell className="pl-4 font-medium">{job.period}</TableCell>
       <TableCell>
-        {formatDateTimeHuman(job.created_at)}
+        {formatDateTimeHuman(job.created_at, wording)}
         {isMissingNext && (
           <span data-testid={JOB_IDS.rowMissingFlag} data-days={days} className="block text-xs font-medium text-red-600">
             No backup for {days} days
@@ -425,13 +427,13 @@ function BackupJobRow({
       <TableCell>
         <span data-testid={JOB_IDS.rowTakenBy}>{job.claimed_by_machine ?? ''}</span>
         {job.state === 'TAKEN' && job.lease_until && (
-          <span className="block text-xs text-neutral-500">until {formatDateTimeHuman(job.lease_until)}</span>
+          <span className="block text-xs text-neutral-500">until {formatDateTimeHuman(job.lease_until, wording)}</span>
         )}
       </TableCell>
       <TableCell>
         <span data-testid={JOB_IDS.rowDeliveredBy}>{job.delivered_by_machine ?? ''}</span>
         {job.delivered_at && (
-          <span className="block text-xs text-neutral-500">{formatDateTimeHuman(job.delivered_at)}</span>
+          <span className="block text-xs text-neutral-500">{formatDateTimeHuman(job.delivered_at, wording)}</span>
         )}
       </TableCell>
       <TableCell data-testid={JOB_IDS.rowAttempts} data-value={job.attempts}>
@@ -441,14 +443,14 @@ function BackupJobRow({
         {job.last_error ?? ''}
       </TableCell>
       <TableCell data-testid={JOB_IDS.rowHoldingCopy} data-purged={isPurged}>
-        {isPurged ? `Deleted ${formatDateTimeHuman(job.purged_at!)}` : 'Kept'}
+        {isPurged ? `Deleted ${formatDateTimeHuman(job.purged_at!, wording)}` : 'Kept'}
       </TableCell>
       <TableCell
         data-testid={JOB_IDS.rowShopCopy}
         data-removed={job.state === 'DELIVERED' ? isRemoved : undefined}
         className="pr-4"
       >
-        {job.state === 'DELIVERED' && (isRemoved ? `Deleted ${formatDateTimeHuman(job.removed_at!)}` : 'Kept')}
+        {job.state === 'DELIVERED' && (isRemoved ? `Deleted ${formatDateTimeHuman(job.removed_at!, wording)}` : 'Kept')}
         {isRemoved && <span className="block text-xs text-neutral-500">by {job.removed_by_machine}</span>}
       </TableCell>
     </TableRow>

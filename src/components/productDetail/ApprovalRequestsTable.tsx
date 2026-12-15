@@ -3,6 +3,7 @@ import { Check, FileText, Undo2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ApprovalDecision, ApprovalRequest } from '../../services/approvalRequestService'
 import { useWithdrawApprovalRequest } from '../../queries/approvalQueries'
+import { useWording } from '../../i18n/useWording'
 import { formatDateTimeHuman } from '../../lib/formatDate'
 import { APPROVAL_REQUEST_STATUS_META } from '../../lib/statusLabels'
 import { useConfirm } from '../ConfirmDialog'
@@ -39,6 +40,7 @@ export function ApprovalRequestsTable({
   /** Rendered at the right of the heading (the *Request approval* button). */
   action?: ReactNode
 }) {
+  const wording = useWording()
   const confirm = useConfirm()
   const withdraw = useWithdrawApprovalRequest()
   const { showError } = useToast()
@@ -110,7 +112,7 @@ export function ApprovalRequestsTable({
                     }}
                   >
                     <TableCell className="px-3 py-2 text-base whitespace-nowrap">
-                      {formatDateTimeHuman(request.created_at)}
+                      {formatDateTimeHuman(request.created_at, wording)}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-base">
                       <PersonName name={request.requested_by_name} avatarUrl={request.requested_by_avatar_url} />
@@ -215,6 +217,7 @@ function PersonName({
  * it was shown, but the customer's page serves it no more.
  */
 function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalRequest; onClose: () => void }) {
+  const wording = useWording()
   const isPending = request.status === 'PENDING'
   // Only an answer carries a note; a round that expired or was withdrawn has none to show.
   const hasAnswer = request.status === 'APPROVED' || request.status === 'CHANGES_REQUESTED'
@@ -277,7 +280,7 @@ function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalR
                   data-purged={file.purged_at ? true : undefined}
                   title={
                     file.purged_at
-                      ? `${file.display_name} — copy no longer held: removed ${formatDateTimeHuman(file.purged_at)}, after the retention period`
+                      ? `${file.display_name} — copy no longer held: removed ${formatDateTimeHuman(file.purged_at, wording)}, after the retention period`
                       : file.display_name
                   }
                   className={cn(
@@ -319,7 +322,8 @@ function DetailSection({ label, children }: { label: string; children: ReactNode
 
 /** A moment in the details, set apart from the words around it. */
 function DetailDate({ iso }: { iso: string }) {
-  return <span className="font-medium tabular-nums">{formatDateTimeHuman(iso)}</span>
+  const wording = useWording()
+  return <span className="font-medium tabular-nums">{formatDateTimeHuman(iso, wording)}</span>
 }
 
 function DetailLabel({ children }: { children: ReactNode }) {

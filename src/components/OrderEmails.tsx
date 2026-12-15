@@ -4,6 +4,8 @@ import type { FailedEmailRow, QueuedEmailRow, SentEmailRow } from '../services/e
 import { useFailedEmails, useQueuedEmails, useSentEmails } from '../queries/emailQueries'
 import { useProductsByOrderId } from '../queries/productQueries'
 import { emailTemplateLabel } from '../lib/emailTemplateLabels'
+import type { Wording } from '../i18n'
+import { useWording } from '../i18n/useWording'
 import { formatDateTimeHuman } from '../lib/formatDate'
 import { shortProductNumber } from '../lib/productShared'
 import { isInDateRange } from '../lib/dateRange'
@@ -242,18 +244,19 @@ function EmailLine({ time, template, product, onOpenProduct, subject, recipient,
   )
 }
 
-function queuedTime(email: QueuedEmailRow): string {
+function queuedTime(email: QueuedEmailRow, wording: Wording): string {
   const isDue = new Date(email.due_at).getTime() <= Date.now()
-  return isDue ? 'Due now' : `Due ${formatDateTimeHuman(email.due_at)}`
+  return isDue ? 'Due now' : `Due ${formatDateTimeHuman(email.due_at, wording)}`
 }
 
 function QueuedEmailItem({ email, ...productProps }: EmailProductProps & { email: QueuedEmailRow }) {
+  const wording = useWording()
   // A claim that did not end in a send leaves the count above zero: the provider refused it, and it comes back.
   const retry = email.attempts > 0 ? `retrying after ${email.attempts} failed attempts` : null
   return (
     <li data-testid={IDS.queuedItem} data-msg-id={email.msg_id} data-template={email.template} className="flex py-1.5 text-sm">
       <EmailLine
-        time={queuedTime(email)}
+        time={queuedTime(email, wording)}
         template={email.template}
         {...productProps}
         detail={retry}
@@ -281,6 +284,7 @@ function deliveryState(email: SentEmailRow): string | null {
 }
 
 function SentEmailItem({ email, onView, ...productProps }: SentEmailItemProps) {
+  const wording = useWording()
   return (
     <li
       data-testid={IDS.sentItem}
@@ -289,7 +293,7 @@ function SentEmailItem({ email, onView, ...productProps }: SentEmailItemProps) {
       className="flex items-center gap-2 py-1 text-sm"
     >
       <EmailLine
-        time={formatDateTimeHuman(email.sent_at)}
+        time={formatDateTimeHuman(email.sent_at, wording)}
         template={email.template}
         {...productProps}
         subject={email.subject}
@@ -324,10 +328,11 @@ function failureReason(email: FailedEmailRow): string {
 }
 
 function FailedEmailItem({ email, ...productProps }: EmailProductProps & { email: FailedEmailRow }) {
+  const wording = useWording()
   return (
     <li data-testid={IDS.failedItem} data-failed-email-id={email.id} className="flex py-1.5 text-sm">
       <EmailLine
-        time={formatDateTimeHuman(email.failed_at)}
+        time={formatDateTimeHuman(email.failed_at, wording)}
         template={email.template}
         {...productProps}
         recipient={email.recipient}
@@ -368,6 +373,7 @@ function forPreview(html: string): string {
  * {@link PREVIEW_STYLE} for the two things the preview changes.
  */
 function SentEmailDialog({ email, onClose }: SentEmailDialogProps) {
+  const wording = useWording()
   return (
     <Dialog open={email !== null} onOpenChange={open => !open && onClose()}>
       <DialogContent data-testid={IDS.sentDialog} className="sm:max-w-2xl">
@@ -376,7 +382,7 @@ function SentEmailDialog({ email, onClose }: SentEmailDialogProps) {
             <DialogHeader>
               <DialogTitle>{email.subject}</DialogTitle>
               <DialogDescription>
-                To {email.recipient}, {formatDateTimeHuman(email.sent_at)}
+                To {email.recipient}, {formatDateTimeHuman(email.sent_at, wording)}
               </DialogDescription>
             </DialogHeader>
             <iframe

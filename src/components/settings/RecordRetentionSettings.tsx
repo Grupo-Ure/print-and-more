@@ -1,3 +1,4 @@
+import { useWording } from '../../i18n/useWording'
 import { formatDateTimeHuman } from '../../lib/formatDate'
 import {
   useErasingRuns,
@@ -82,6 +83,7 @@ export function RecordRetentionSettings() {
 
 /** What the next run would erase, and when the erasure last ran. */
 function ErasureStatus() {
+  const wording = useWording()
   const { data: due } = useRecordsDue()
   const { data: lastRun, isLoading: lastRunLoading } = useLastErasureRun()
 
@@ -104,7 +106,7 @@ function ErasureStatus() {
       </SettingRow>
       <SettingRow title="Last run" description="The erasure runs every night and records each run, whatever it erased.">
         <span data-testid={IDS.lastRun} data-ran-at={lastRun?.ran_at ?? ''} className="shrink-0 text-neutral-700">
-          {lastRun ? formatDateTimeHuman(lastRun.ran_at) : lastRunLoading ? '' : 'Not yet'}
+          {lastRun ? formatDateTimeHuman(lastRun.ran_at, wording) : lastRunLoading ? '' : 'Not yet'}
         </span>
       </SettingRow>
     </section>
@@ -163,6 +165,7 @@ function ErasingRunList() {
 }
 
 function ErasingRunRow({ run }: { run: RecordErasureRun }) {
+  const wording = useWording()
   return (
     <TableRow
       data-testid={RUN_IDS.row}
@@ -176,7 +179,7 @@ function ErasingRunRow({ run }: { run: RecordErasureRun }) {
       data-emails={run.emails}
       data-history-entries={run.history_entries}
     >
-      <TableCell className="pl-4 whitespace-nowrap">{formatDateTimeHuman(run.ran_at)}</TableCell>
+      <TableCell className="pl-4 whitespace-nowrap">{formatDateTimeHuman(run.ran_at, wording)}</TableCell>
       <TableCell className="whitespace-nowrap">
         {run.retention_years} years
         <span className="block text-xs text-neutral-500">up to {run.cutoff_year}</span>
