@@ -791,6 +791,13 @@ export const TEST_IDS = {
     },
   },
 
+  profilePage: {
+    /** The language select; `data-value` = AppLanguage. */
+    language: 'profile-page-language',
+    /** One per language, in the opened select; `data-language` = AppLanguage. */
+    languageOption: 'profile-page-language-option',
+  },
+
   releaseNotesPage: {
     root: 'release-notes-page',
     /** One per feature line, in the sidebar; `data-line` = the line (e.g. "1.10"). */

@@ -3,19 +3,23 @@ import { Camera, Check, Loader2, Pencil, X } from 'lucide-react'
 import { Login } from '../components/Login'
 import { ChangePasswordDialog } from '../components/ChangePasswordDialog'
 import { UserAvatar } from '../components/UserAvatar'
+import { LanguageSelect } from '../components/fields/LanguageSelect'
 import { useToast } from '../components/Toast'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
 import {
   useCurrentUser,
   useRemoveOwnAvatar,
   useUpdateOwnAvatar,
+  useUpdateOwnLanguage,
   useUpdateOwnName,
 } from '../queries/userQueries'
+import { useWording } from '../i18n/useWording'
 import { ROLE_LABELS } from '../lib/roleLabels'
 import type { UserRow } from '../services/userService'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { TEST_IDS } from '@e2e/support/testIds'
 import { failureMessage } from '../lib/failureMessage'
 
 /** Label/value row of the account details card. */
@@ -103,6 +107,30 @@ function EditableNameRow({ user }: { user: UserRow }) {
   )
 }
 
+/** The language the app shows itself in; picking another switches the whole app once it is saved. */
+function LanguageRow({ user }: { user: UserRow }) {
+  const { showError } = useToast()
+  const { t } = useWording()
+  const updateLanguage = useUpdateOwnLanguage()
+
+  return (
+    <div className="grid grid-cols-[11rem_minmax(0,1fr)] items-center gap-4 px-4 py-2.5">
+      <span className="text-neutral-500">{t('account.profile.language')}</span>
+      <LanguageSelect
+        value={user.language}
+        disabled={updateLanguage.isPending}
+        onChange={language =>
+          updateLanguage.mutate(language, {
+            onError: error => showError(failureMessage(error, t('account.profile.languageNotSaved'))),
+          })
+        }
+        testId={TEST_IDS.profilePage.language}
+        optionTestId={TEST_IDS.profilePage.languageOption}
+      />
+    </div>
+  )
+}
+
 /**
  * Identity card: large avatar with a hover overlay to pick a new image,
  * name, email, role badge, and the change/remove picture actions.
@@ -185,7 +213,7 @@ function IdentityCard({ user }: { user: UserRow }) {
 }
 
 /**
- * The signed-in user's account page. Name and profile picture are editable
+ * The signed-in user's account page. Name, language and profile picture are editable
  * (self-service); email and role are read-only — they are managed by admins.
  * Full-width like the stock pages: identity card beside the account details.
  */
@@ -216,6 +244,7 @@ export function ProfilePage() {
           {/* Same scale as the order page's body text (global `p` element scale). */}
           <div className="divide-y divide-neutral-100 py-1 text-base desktop:text-lg">
             <EditableNameRow user={user} />
+            <LanguageRow user={user} />
             <ProfileRow label="Email" value={user.email} />
             <ProfileRow label="Role" value={ROLE_LABELS[user.role]} />
             <ProfileRow
