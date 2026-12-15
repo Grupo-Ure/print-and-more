@@ -1,11 +1,11 @@
 import { RefusalError } from '../lib/failureMessage'
 import { supabase } from '../supabase'
 import { authService } from './authService'
-import type { AppUserRow, UserRole } from '../types/database'
+import type { AppLanguage, AppUserRow, UserRole } from '../types/database'
 
 export type UserRow = Pick<
   AppUserRow,
-  'id' | 'name' | 'email' | 'role' | 'avatar_url' | 'is_developer' | 'created_at'
+  'id' | 'name' | 'email' | 'role' | 'avatar_url' | 'is_developer' | 'language' | 'created_at'
 >
 
 export type CreateUserInput = {
@@ -15,7 +15,7 @@ export type CreateUserInput = {
   role: Extract<UserRole, 'EMPLOYEE' | 'ADMIN'>
 }
 
-const USER_COLUMNS = 'id, name, email, role, avatar_url, is_developer, created_at'
+const USER_COLUMNS = 'id, name, email, role, avatar_url, is_developer, language, created_at'
 
 const AVATAR_BUCKET = 'avatars'
 /** Path prefix public object URLs of the avatars bucket share. */
@@ -87,6 +87,12 @@ class UserService {
     return this.updateOwnRow(id, { name })
   }
 
+  /** Sets the language the app shows itself in for the signed-in user. */
+  async updateOwnLanguage(language: AppLanguage): Promise<UserRow> {
+    const id = await this.requireOwnId()
+    return this.updateOwnRow(id, { language })
+  }
+
   /**
    * Uploads a (pre-resized) avatar image under a fresh random name in the
    * user's bucket folder, points the row at its public URL and then deletes
@@ -133,7 +139,7 @@ class UserService {
 
   private async updateOwnRow(
     id: string,
-    patch: Partial<Pick<AppUserRow, 'name' | 'avatar_url'>>,
+    patch: Partial<Pick<AppUserRow, 'name' | 'avatar_url' | 'language'>>,
   ): Promise<UserRow> {
     const { data, error } = await supabase
       .from('users')

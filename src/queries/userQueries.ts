@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { userService } from '../services/userService'
 import type { CreateUserInput, UserRow } from '../services/userService'
 import { resizeAvatarImage } from '../lib/avatarImage'
-import type { UserRole } from '../types/database'
+import type { AppLanguage, UserRole } from '../types/database'
 
 export const userKeys = {
   all: ['users'] as const,
@@ -64,6 +64,18 @@ export function useUpdateOwnName() {
   return useMutation<UserRow, Error, string>({
     mutationFn: name => userService.updateOwnName(name),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: userKeys.all })
+    },
+  })
+}
+
+/** The saved row goes straight into the cache, so the app switches language with the answer. */
+export function useUpdateOwnLanguage() {
+  const queryClient = useQueryClient()
+  return useMutation<UserRow, Error, AppLanguage>({
+    mutationFn: language => userService.updateOwnLanguage(language),
+    onSuccess: user => {
+      queryClient.setQueryData(userKeys.current, user)
       void queryClient.invalidateQueries({ queryKey: userKeys.all })
     },
   })
