@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Clock, List, Plus, Trash2 } from 'lucide-react'
+import { fillSlots } from '../i18n/slots'
 import { useWording } from '../i18n/useWording'
 import { formatDateDe } from '../lib/formatDate'
 import { formatMinutes } from '../lib/formatMinutes'
@@ -53,15 +54,19 @@ export function ProductTimeLogs({
 
   const handleDelete = async (log: TimeLogRow) => {
     const confirmed = await confirm({
-      title: 'Delete this time log?',
-      description: `${formatMinutes(t, log.minutes)} logged for ${log.user?.name ?? 'unknown'} on ${formatDateDe(log.created_at)}.`,
-      confirmLabel: 'Delete log',
+      title: t('timeLogs.delete.title'),
+      description: t('timeLogs.delete.text', {
+        duration: formatMinutes(t, log.minutes),
+        user: log.user?.name ?? t('timeLogs.delete.unknownUser'),
+        date: formatDateDe(log.created_at),
+      }),
+      confirmLabel: t('timeLogs.delete.confirm'),
       destructive: true,
     })
     if (!confirmed) return
     deleteLog.mutate(
       { orderId, log },
-      { onError: error => showError(failureMessage(error, 'Time log could not be deleted')) },
+      { onError: error => showError(failureMessage(error, t('timeLogs.delete.failed'))) },
     )
   }
 
@@ -69,20 +74,28 @@ export function ProductTimeLogs({
     // Rendered as the product's Time logs tab; the detail's column scrolls.
     <div data-testid={IDS.root} className="flex flex-col gap-2">
       <div className="text-base">
-        Total:{' '}
-        <span data-testid={IDS.total} data-minutes={total} className="font-semibold text-foreground tabular-nums">
-          {formatMinutes(t, total)}
-        </span>
+        {fillSlots(slots => t('timeLogs.total', slots), {
+          duration: (
+            <span
+              key="duration"
+              data-testid={IDS.total}
+              data-minutes={total}
+              className="font-semibold text-foreground tabular-nums"
+            >
+              {formatMinutes(t, total)}
+            </span>
+          ),
+        })}
       </div>
 
       {/* min-h keeps the entry form from jumping while the list loads. */}
       <div className="min-h-24">
         {logsQuery.isLoading ? (
-          <p className="text-sm! text-muted-foreground">Loading…</p>
+          <p className="text-sm! text-muted-foreground">{t('shared.loading')}</p>
         ) : logs.length === 0 ? (
-          <p data-testid={IDS.empty} className="text-sm! text-muted-foreground">No time logged yet.</p>
+          <p data-testid={IDS.empty} className="text-sm! text-muted-foreground">{t('timeLogs.empty')}</p>
         ) : (
-          <ul data-testid={IDS.list} className="divide-y divide-border" aria-label="Time logs">
+          <ul data-testid={IDS.list} className="divide-y divide-border" aria-label={t('glossary.term.timeLogs')}>
           {logs.map(log => (
             <li
               key={log.id}
@@ -101,7 +114,7 @@ export function ProductTimeLogs({
                 className="flex min-w-0 items-center gap-2"
                 title={
                   log.created_by && log.created_by.id !== log.user?.id
-                    ? `Logged by ${log.created_by.name}`
+                    ? t('timeLogs.loggedBy', { user: log.created_by.name })
                     : undefined
                 }
               >
@@ -110,7 +123,7 @@ export function ProductTimeLogs({
                 )}
                 <span className="truncate">{log.user?.name ?? '—'}</span>
                 {log.created_by && log.created_by.id !== log.user?.id && (
-                  <span className="shrink-0 text-sm text-muted-foreground">(by {log.created_by.name})</span>
+                  <span className="shrink-0 text-sm text-muted-foreground">{t('timeLogs.byUser', { user: log.created_by.name })}</span>
                 )}
               </span>
               {isAdmin && !disabled && (
@@ -118,8 +131,8 @@ export function ProductTimeLogs({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Delete log"
-                  aria-label="Delete log"
+                  title={t('timeLogs.delete.confirm')}
+                  aria-label={t('timeLogs.delete.confirm')}
                   data-testid={IDS.itemDelete}
                   className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-destructive hover:text-destructive"
                   disabled={deleteLog.isPending}
@@ -170,7 +183,7 @@ export function QuickTimeLog({
   return (
     <section
       data-testid={QUICK_IDS.root}
-      aria-label="Log time"
+      aria-label={t('timeLogs.log')}
       className={cn(
         'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border bg-muted/40 px-3 py-2',
         className,
@@ -178,12 +191,20 @@ export function QuickTimeLog({
     >
       <div className="flex items-center gap-2 text-sm">
         <Clock className="size-4 text-muted-foreground" />
-        <span className="font-medium">Log time</span>
+        <span className="font-medium">{t('timeLogs.log')}</span>
         <span className="text-muted-foreground">
-          Logged so far:{' '}
-          <span data-testid={QUICK_IDS.total} data-minutes={total} className="font-semibold text-foreground tabular-nums">
-            {formatMinutes(t, total)}
-          </span>
+          {fillSlots(slots => t('timeLogs.loggedSoFar', slots), {
+            duration: (
+              <span
+                key="duration"
+                data-testid={QUICK_IDS.total}
+                data-minutes={total}
+                className="font-semibold text-foreground tabular-nums"
+              >
+                {formatMinutes(t, total)}
+              </span>
+            ),
+          })}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -196,7 +217,7 @@ export function QuickTimeLog({
           onClick={onShowAll}
         >
           <List />
-          All logs
+          {t('timeLogs.all')}
         </Button>
       </div>
     </section>
@@ -241,9 +262,11 @@ function TimeLogEntryForm({
       {
         onSuccess: () => {
           setMinutesInput('')
-          if (announceSuccess) showSuccess(`${formatMinutes(t, parsedMinutes)} logged for ${target.name}`)
+          if (announceSuccess) {
+            showSuccess(t('timeLogs.done', { duration: formatMinutes(t, parsedMinutes), user: target.name }))
+          }
         },
-        onError: error => showError(failureMessage(error, 'Time could not be logged')),
+        onError: error => showError(failureMessage(error, t('timeLogs.failed'))),
       },
     )
   }
@@ -253,14 +276,14 @@ function TimeLogEntryForm({
       <Input
         type="number"
         min={1}
-        placeholder="min"
+        placeholder={t('timeLogs.minutesPlaceholder')}
         className="w-20 h-8 text-sm"
         value={minutesInput}
         onChange={e => setMinutesInput(e.target.value)}
         onKeyDown={e => {
           if (e.key === 'Enter') handleCreate()
         }}
-        aria-label="Minutes to log"
+        aria-label={t('timeLogs.minutes')}
         data-testid={ids.minutes}
       />
       {isAdmin && (
@@ -280,7 +303,7 @@ function TimeLogEntryForm({
         onClick={handleCreate}
       >
         <Plus />
-        Log time
+        {t('timeLogs.log')}
       </Button>
     </div>
   )

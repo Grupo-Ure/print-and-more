@@ -21,6 +21,7 @@ export const glossary = {
     deadlineMissed: 'Termin überschritten',
     department: 'Bereich',
     approvalRequest: 'Freigabeanfrage',
+    timeLogs: 'Zeiterfassung',
     required: 'Pflichtfeld',
     releaseToProduction: 'Für Produktion freigeben',
     goBackToPrepress: 'Zurück in PrePress',

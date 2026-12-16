@@ -19,6 +19,7 @@ export const glossary = {
     deadlineMissed: 'Deadline missed',
     department: 'Department',
     approvalRequest: 'Approval request',
+    timeLogs: 'Time logs',
     required: 'Required',
     releaseToProduction: 'Release to Production',
     goBackToPrepress: 'Go back to Pre-Press',
