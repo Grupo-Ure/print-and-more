@@ -6,11 +6,15 @@ export const shared = {
     cancel: 'Abbrechen',
     close: 'Schließen',
     confirm: 'Bestätigen',
+    save: 'Speichern',
     saving: 'Wird gespeichert…',
   },
   field: {
     name: 'Name',
     email: 'E-Mail',
+    phone: 'Telefon',
+    note: 'Notiz',
+    address: 'Adresse',
   },
   loading: 'Wird geladen…',
   date: {

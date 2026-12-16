@@ -33,4 +33,16 @@ export const orders = {
     done: 'Order deleted',
     failed: 'Order could not be deleted',
   },
+  customer: {
+    new: 'New Customer',
+    edit: 'Edit Customer',
+    nameRequired: 'Name is required',
+    contactRequired: 'Enter an email or a phone number',
+    emailBounced: 'Mail to this address bounced on {date}. Saving a corrected address clears this.',
+    street: 'Street',
+    houseNumber: 'No.',
+    postalCode: 'Postal Code',
+    city: 'City',
+    failed: 'The customer could not be saved.',
+  },
 } as const

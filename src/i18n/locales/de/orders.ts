@@ -35,4 +35,17 @@ export const orders = {
     done: 'Auftrag gelöscht',
     failed: 'Auftrag konnte nicht gelöscht werden',
   },
+  customer: {
+    new: 'Neuer Kunde',
+    edit: 'Kunde bearbeiten',
+    nameRequired: 'Name ist Pflicht',
+    contactRequired: 'Bitte E-Mail oder Telefonnummer angeben',
+    emailBounced:
+      'Eine E-Mail an diese Adresse konnte am {date} nicht zugestellt werden. Der Hinweis verschwindet, sobald eine korrigierte Adresse gespeichert wird.',
+    street: 'Straße',
+    houseNumber: 'Nr.',
+    postalCode: 'PLZ',
+    city: 'Ort',
+    failed: 'Der Kunde konnte nicht gespeichert werden.',
+  },
 } satisfies Translated<typeof english>

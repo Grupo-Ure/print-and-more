@@ -4,11 +4,15 @@ export const shared = {
     cancel: 'Cancel',
     close: 'Close',
     confirm: 'Confirm',
+    save: 'Save',
     saving: 'Saving…',
   },
   field: {
     name: 'Name',
     email: 'Email',
+    phone: 'Phone',
+    note: 'Note',
+    address: 'Address',
   },
   loading: 'Loading…',
   date: {
