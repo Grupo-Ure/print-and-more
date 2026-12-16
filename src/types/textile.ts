@@ -10,8 +10,3 @@
 
 /** The textile types a department picker offers. One type only: the batch. */
 export const TEXTILE_ALL_TYPES = ['TEXTILE_GARMENT'] as const
-
-/** Display labels for every type in {@link TEXTILE_ALL_TYPES}. */
-export const TEXTILE_ALL_LABELS: Record<string, string> = {
-  TEXTILE_GARMENT: 'Garment batch',
-}

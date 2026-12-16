@@ -1,3 +1,4 @@
+import { useWording } from '../../i18n/useWording'
 import { departmentLabel } from '../../lib/departmentLabels'
 import { departmentIcon, DEPARTMENT_ORDER } from '../../lib/departmentIcons'
 import {
@@ -26,6 +27,7 @@ const IDS = TEST_IDS.settings.departments
  * without a default it keeps whoever holds it.
  */
 export function DepartmentSettings() {
+  const { t } = useWording()
   const { showError } = useToast()
   const { data: defaults, isLoading } = useDepartmentDefaultAssignees()
   const setDefault = useSetDepartmentDefaultAssignee()
@@ -81,7 +83,7 @@ export function DepartmentSettings() {
                     <TableCell className="pl-4">
                       <span className="flex items-center gap-2">
                         <Icon className={`size-4 ${colorClassName}`} aria-hidden />
-                        {departmentLabel(department)}
+                        {departmentLabel(t, department)}
                       </span>
                     </TableCell>
                     <TableCell>

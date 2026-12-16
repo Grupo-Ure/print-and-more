@@ -116,7 +116,7 @@ export function ProductDetail({
           done with it on the right. It wraps only where the pane is too narrow. */}
       <div aria-label="Product" className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 data-testid={IDS.title} className="flex items-baseline gap-2">
-          {departmentLabel(product.department)}
+          {departmentLabel(t, product.department)}
           <span>-</span>
           {product.product_number}
         </h1>

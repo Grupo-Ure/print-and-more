@@ -7,4 +7,9 @@ export const shared = {
     tomorrow: 'Morgen',
     yesterday: 'Gestern',
   },
+  productPicker: {
+    all: 'Alle Produkte',
+    search: 'Produkt suchen…',
+    notFound: 'Keine Produkte gefunden',
+  },
 } satisfies Translated<typeof english>

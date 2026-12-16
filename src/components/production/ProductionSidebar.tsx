@@ -206,7 +206,7 @@ function ProductionSidebarItem({ product, assignee, isActive, isNew, onSelect }:
   const { t } = useWording()
   const effective = resolveEffectiveProduct(product, product.orders)
   const { icon: DepartmentIcon, colorClassName } = departmentIcon(product.department)
-  const label = departmentLabel(product.department)
+  const label = departmentLabel(t, product.department)
   const customerName = product.orders.customers?.name ?? '-'
 
   return (

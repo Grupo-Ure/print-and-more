@@ -33,15 +33,3 @@ export const LFP_TYPES: LfpType[] = [
   'VEHICLE_LETTERING',
   'OTHER_LFP',
 ]
-
-/** Display labels for {@link LfpType}, rendered in tabs and dropdowns. */
-export const LFP_TYPE_LABELS: Record<LfpType, string> = {
-  STICKER: 'Sticker',
-  SIGN_UV: 'Sign (UV)',
-  SIGN_FOIL: 'Sign (Foil)',
-  FOIL_PLOTTER: 'Vinyl Plot',
-  BANNER: 'Banner',
-  ROLLUP: 'Roll-up',
-  VEHICLE_LETTERING: 'Vehicle Wrap',
-  OTHER_LFP: 'Other (LFP)',
-}

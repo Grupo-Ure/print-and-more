@@ -26,7 +26,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import { PRODUCT_TYPES_BY_DEPARTMENT, PRODUCT_TYPE_LABELS } from '../lib/productTypeLabels'
+import { PRODUCT_TYPES_BY_DEPARTMENT, productTypeLabel } from '../lib/productTypeLabels'
 import { PRODUCT_STATUS_META, productStatusLabel } from '../lib/statusLabels'
 import { TEST_IDS } from '@e2e/support/testIds'
 
@@ -48,6 +48,7 @@ function ProductStatusDot({ status }: { status: ProductStatus }) {
 
 /** The order's products, one row each, with the add-product menu above them. */
 export function ProductList() {
+  const { t } = useWording()
   const { activeOrderId, activeProductId, productDraft, setActiveProduct } = useOrderSelection()
   const productsQuery = useProductsByOrderId(activeOrderId)
   const orderQuery = useOrderById(activeOrderId)
@@ -128,10 +129,10 @@ export function ProductList() {
               // release, cancel or print until the product exists. `w-0 min-w-full`:
               // it fills the column without widening it, and its label truncates.
               className="flex items-center gap-1.5 w-0 min-w-full border border-dashed border-primary/50 bg-primary/10 p-2 italic text-muted-foreground"
-              title={`New ${PRODUCT_TYPE_LABELS[productDraft.type] ?? productDraft.type}`}
+              title={`New ${productTypeLabel(t, productDraft.type)}`}
             >
               <span className="truncate">
-                New {PRODUCT_TYPE_LABELS[productDraft.type] ?? productDraft.type}
+                New {productTypeLabel(t, productDraft.type)}
               </span>
             </li>
           )}
@@ -190,6 +191,7 @@ function AddProductEntry({
   department: Department
   onPick: (type: string) => void
 }) {
+  const { t } = useWording()
   const types = PRODUCT_TYPES_BY_DEPARTMENT[department]
 
   if (types.length === 1) {
@@ -197,9 +199,9 @@ function AddProductEntry({
       <DropdownMenuItem
         data-testid={IDS.addProduct}
         data-department={department}
-        onSelect={() => onPick(types[0].value)}
+        onSelect={() => onPick(types[0])}
       >
-        {departmentLabel(department)}
+        {departmentLabel(t, department)}
       </DropdownMenuItem>
     )
   }
@@ -207,17 +209,17 @@ function AddProductEntry({
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger data-testid={IDS.addProduct} data-department={department}>
-        {departmentLabel(department)}
+        {departmentLabel(t, department)}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-auto min-w-48">
-        {types.map(option => (
+        {types.map(type => (
           <DropdownMenuItem
-            key={option.value}
+            key={type}
             data-testid={IDS.addProductType}
-            data-type={option.value}
-            onSelect={() => onPick(option.value)}
+            data-type={type}
+            onSelect={() => onPick(type)}
           >
-            {option.label}
+            {productTypeLabel(t, type)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuSubContent>

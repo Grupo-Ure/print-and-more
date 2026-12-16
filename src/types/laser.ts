@@ -24,15 +24,6 @@ export const LASER_TYPES = [
 /** Discriminator for the kind of laser work, stored in `products.type`. */
 export type LaserType = (typeof LASER_TYPES)[number]
 
-/** Display labels for {@link LaserType}, rendered in dropdowns and tabs. */
-export const LASER_TYPE_LABELS: Record<LaserType, string> = {
-  SIGN: 'Sign',
-  TROPHY_PLATE: 'Trophy Plate',
-  NAME_TAG: 'Name Tag',
-  GIFT_ITEM: 'Gift Item',
-  OTHER_LASER: 'Other (Laser)',
-}
-
 /** Material options for the sign types (SIGN / TROPHY_PLATE / NAME_TAG). */
 export const LASER_SIGN_MATERIALS = [
   'ABS_SW',

@@ -18,8 +18,9 @@
 import type { ProductDraft } from '../../context/navigation.context'
 import type { FileRow } from '../../services/fileService'
 import { useOrderSelection } from '../../hooks/useOrderSelection'
+import { useWording } from '../../i18n/useWording'
 import { departmentLabel } from '../../lib/departmentLabels'
-import { PRODUCT_TYPE_LABELS } from '../../lib/productTypeLabels'
+import { productTypeLabel } from '../../lib/productTypeLabels'
 import { FORM_BY_TYPE } from './productTypes'
 import { TEST_IDS } from '@e2e/support/testIds'
 
@@ -37,11 +38,12 @@ export function ProductDraftPanel({
   /** Append index for the new product's `sort_order`. */
   sortOrder: number
 }) {
+  const { t } = useWording()
   const { setActiveProduct, clearProductDraft } = useOrderSelection()
   const ActiveForm = FORM_BY_TYPE[draft.type]
 
-  const department = departmentLabel(draft.department)
-  const typeLabel = PRODUCT_TYPE_LABELS[draft.type] ?? draft.type
+  const department = departmentLabel(t, draft.department)
+  const typeLabel = productTypeLabel(t, draft.type)
   // The OTHER department's single type is called "Other" as well, and
   // "Other - New Other" only stutters.
   const heading = typeLabel === department ? 'New product' : `New ${typeLabel}`

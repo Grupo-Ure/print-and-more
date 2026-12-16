@@ -24,14 +24,3 @@ export const COPY_SHOP_TYPES = [
 
 /** Discriminator for the kind of CopyShop work, stored in `products.type`. */
 export type CopyShopType = (typeof COPY_SHOP_TYPES)[number]
-
-/** Display labels for {@link CopyShopType}, rendered in dropdowns and tabs. */
-export const COPY_SHOP_TYPE_LABELS: Record<CopyShopType, string> = {
-  POSTER: 'Poster',
-  CARD_FLYER: 'Card & Flyer',
-  FOLDED_FLYER: 'Folded Flyer',
-  BROCHURE: 'Brochure',
-  BUSINESS_CARD: 'Business Card',
-  BINDING: 'Binding',
-  PRINTOUT: 'Print-out',
-}

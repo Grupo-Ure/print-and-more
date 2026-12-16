@@ -5,4 +5,9 @@ export const shared = {
     tomorrow: 'Tomorrow',
     yesterday: 'Yesterday',
   },
+  productPicker: {
+    all: 'All products',
+    search: 'Search product…',
+    notFound: 'No products found',
+  },
 } as const
