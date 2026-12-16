@@ -21,6 +21,11 @@ export const shared = {
     yesterday: '{status} yesterday at {time}',
     on: '{status} on {date}',
   },
+  flag: {
+    highPriority: 'High priority',
+    emailBounced: 'Email bounced',
+    emailBouncedOn: 'Email bounced on {date} — mail to this address does not arrive',
+  },
   productPicker: {
     all: 'All products',
     search: 'Search product…',

@@ -23,6 +23,11 @@ export const shared = {
     yesterday: '{status} gestern um {time} Uhr',
     on: '{status} am {date}',
   },
+  flag: {
+    highPriority: 'Hohe Priorität',
+    emailBounced: 'E-Mail unzustellbar',
+    emailBouncedOn: 'E-Mail am {date} unzustellbar — Nachrichten an diese Adresse kommen nicht an',
+  },
   productPicker: {
     all: 'Alle Produkte',
     search: 'Produkt suchen…',

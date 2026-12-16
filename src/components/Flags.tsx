@@ -1,5 +1,6 @@
 import { ArrowUp, CalendarX, CircleAlert, MailX } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useWording } from '../i18n/useWording'
 import { formatDateTimeDe } from '../lib/formatDate'
 
 /**
@@ -14,18 +15,22 @@ type FlagProps = {
 
 /** Something the product needs is missing (`isMissingInfo`). */
 export function MissingInfoFlag({ size, testId }: FlagProps) {
+  const { t } = useWording()
+  const label = t('glossary.term.missingInformation')
   return (
-    <span data-testid={testId} title="Missing information" className="inline-flex shrink-0">
-      <CircleAlert size={size} className="text-red-600" aria-label="Missing information" />
+    <span data-testid={testId} title={label} className="inline-flex shrink-0">
+      <CircleAlert size={size} className="text-red-600" aria-label={label} />
     </span>
   )
 }
 
 /** The deadline has passed while work is still open (`isDeadlineMissed`). */
 export function DeadlineMissedFlag({ size, testId }: FlagProps) {
+  const { t } = useWording()
+  const label = t('glossary.term.deadlineMissed')
   return (
-    <span data-testid={testId} title="Deadline missed" className="inline-flex shrink-0">
-      <CalendarX size={size} strokeWidth={1.5} className="text-red-600" aria-label="Deadline missed" />
+    <span data-testid={testId} title={label} className="inline-flex shrink-0">
+      <CalendarX size={size} strokeWidth={1.5} className="text-red-600" aria-label={label} />
     </span>
   )
 }
@@ -35,10 +40,11 @@ export function DeadlineMissedFlag({ size, testId }: FlagProps) {
  * address is the problem, and changing it on the customer clears the flag.
  */
 export function EmailBouncedFlag({ size, testId, bouncedAt }: FlagProps & { bouncedAt: string }) {
-  const title = `Email bounced on ${formatDateTimeDe(bouncedAt)} — mail to this address does not arrive`
+  const { t } = useWording()
+  const title = t('shared.flag.emailBouncedOn', { date: formatDateTimeDe(bouncedAt) })
   return (
     <span data-testid={testId} title={title} className="inline-flex shrink-0">
-      <MailX size={size} className="text-red-600" aria-label="Email bounced" />
+      <MailX size={size} className="text-red-600" aria-label={t('shared.flag.emailBounced')} />
     </span>
   )
 }
@@ -48,12 +54,14 @@ export function HighPriorityFlag({ size, testId, animate = false }: FlagProps & 
   /** Bounce the arrow — for lists where high priority must catch the eye. */
   animate?: boolean
 }) {
+  const { t } = useWording()
+  const label = t('shared.flag.highPriority')
   return (
-    <span data-testid={testId} title="High priority" className="inline-flex shrink-0">
+    <span data-testid={testId} title={label} className="inline-flex shrink-0">
       <ArrowUp
         size={size}
         className={cn('text-red-600', animate && 'animate-bounce')}
-        aria-label="High priority"
+        aria-label={label}
       />
     </span>
   )
