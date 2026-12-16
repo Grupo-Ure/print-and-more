@@ -19,6 +19,7 @@ import type { FileRow } from '../../services/fileService'
 import type { StockShortage } from '../../services/productionReleaseService'
 import type { LoadedProduct } from '../../types/product'
 import type { OrderDetailRow } from '../../types/database'
+import { useWording } from '../../i18n/useWording'
 import { Button } from '../ui/button'
 import { ProductViewContext, RequestApprovalContext } from './forms/formContexts'
 import { FORM_BY_TYPE } from './productTypes'
@@ -44,6 +45,7 @@ export function ProductBasicInfo({
   /** Switches to the Files tab, where the approval is asked for. */
   onRequestApproval: () => void
 }) {
+  const { t } = useWording()
   const [editing, setEditing] = useState(false)
   const ActiveForm = FORM_BY_TYPE[product.type]
 
@@ -57,7 +59,7 @@ export function ProductBasicInfo({
   if (!ActiveForm) {
     return (
       <p data-testid={IDS.root} className="text-sm text-destructive">
-        Unknown product type “{product.type}” — this build has no form for it.
+        {t('products.unknownType', { type: product.type })}
       </p>
     )
   }
@@ -89,7 +91,7 @@ export function ProductBasicInfo({
       {viewing && !locked && (
         <div>
           <Button type="button" size="sm" data-testid={IDS.edit} onClick={() => setEditing(true)}>
-            <Pencil /> Edit
+            <Pencil /> {t('shared.action.edit')}
           </Button>
         </div>
       )}

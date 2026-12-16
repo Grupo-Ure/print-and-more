@@ -46,12 +46,12 @@ export function ProductDraftPanel({
   const typeLabel = productTypeLabel(t, draft.type)
   // The OTHER department's single type is called "Other" as well, and
   // "Other - New Other" only stutters.
-  const heading = typeLabel === department ? 'New product' : `New ${typeLabel}`
+  const heading = typeLabel === department ? t('products.new.heading') : t('products.new.ofType', { type: typeLabel })
 
   if (!ActiveForm) {
     return (
       <p data-testid={IDS.root} className="text-sm text-destructive">
-        Unknown product type “{draft.type}” — this build has no form for it.
+        {t('products.unknownType', { type: draft.type })}
       </p>
     )
   }
@@ -72,7 +72,7 @@ export function ProductDraftPanel({
           <span className="text-muted-foreground">{heading}</span>
         </h1>
         <p className="text-sm text-muted-foreground">
-          Fill the product in and press Add product. It gets its number once saved.
+          {t('products.new.text')}
         </p>
       </div>
 
