@@ -74,4 +74,15 @@ export const shared = {
   log: {
     openProduct: 'Dieses Produkt öffnen',
   },
+  accessDenied: {
+    title: 'Zugriff verweigert',
+    backToOrders: 'Zurück zu den Aufträgen',
+  },
+  crash: {
+    title: 'Etwas ist schiefgelaufen',
+    text: 'Auf der Seite ist ein unerwarteter Fehler aufgetreten. Er wurde protokolliert; Sie können es erneut versuchen oder die App neu laden.',
+    errorId: 'Fehler-ID: {id}',
+    tryAgain: 'Erneut versuchen',
+    reload: 'Neu laden',
+  },
 } satisfies Translated<typeof english>

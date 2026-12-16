@@ -34,7 +34,7 @@ createRoot(root, {
   onRecoverableError: Sentry.reactErrorHandler(),
 }).render(
   <StrictMode>
-    <Sentry.ErrorBoundary fallback={AppErrorFallback}>
+    <Sentry.ErrorBoundary fallback={crash => <AppErrorFallback {...crash} />}>
       <QueryClientProvider client={queryClient}>
         <NavigationProvider>
           <App />

@@ -72,4 +72,15 @@ export const shared = {
   log: {
     openProduct: 'Open this product',
   },
+  accessDenied: {
+    title: 'Access denied',
+    backToOrders: 'Back to orders',
+  },
+  crash: {
+    title: 'Something went wrong',
+    text: 'The page hit an unexpected error. It has been logged; you can try again or reload the app.',
+    errorId: 'Error ID: {id}',
+    tryAgain: 'Try again',
+    reload: 'Reload',
+  },
 } as const
