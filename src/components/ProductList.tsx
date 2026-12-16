@@ -113,7 +113,7 @@ export function ProductList() {
                   className="ml-auto pl-1 text-xs text-muted-foreground tabular-nums"
                   title="Time logged on this product"
                 >
-                  {formatMinutes(minutesByProduct![product.id])}
+                  {formatMinutes(t, minutesByProduct![product.id])}
                 </span>
               )}
             </li>

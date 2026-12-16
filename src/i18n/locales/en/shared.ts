@@ -21,6 +21,11 @@ export const shared = {
     yesterday: '{status} yesterday at {time}',
     on: '{status} on {date}',
   },
+  duration: {
+    minutes: '{minutes} min',
+    hours: '{hours} h',
+    hoursAndMinutes: '{hours} h {minutes} min',
+  },
   flag: {
     highPriority: 'High priority',
     emailBounced: 'Email bounced',

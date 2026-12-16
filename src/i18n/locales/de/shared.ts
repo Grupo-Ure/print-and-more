@@ -23,6 +23,11 @@ export const shared = {
     yesterday: '{status} gestern um {time} Uhr',
     on: '{status} am {date}',
   },
+  duration: {
+    minutes: '{minutes} Min.',
+    hours: '{hours} Std.',
+    hoursAndMinutes: '{hours} Std. {minutes} Min.',
+  },
   flag: {
     highPriority: 'Hohe Priorität',
     emailBounced: 'E-Mail unzustellbar',

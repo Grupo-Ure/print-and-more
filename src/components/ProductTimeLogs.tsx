@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Clock, List, Plus, Trash2 } from 'lucide-react'
+import { useWording } from '../i18n/useWording'
 import { formatDateDe } from '../lib/formatDate'
 import { formatMinutes } from '../lib/formatMinutes'
 import { cn } from '../lib/utils'
@@ -40,6 +41,7 @@ export function ProductTimeLogs({
   /** True once the product is DONE — the log becomes read-only. */
   disabled: boolean
 }) {
+  const { t } = useWording()
   const logsQuery = useTimeLogsByProductId(productId)
   const { isAdmin } = useIsAdmin()
   const deleteLog = useDeleteTimeLog()
@@ -52,7 +54,7 @@ export function ProductTimeLogs({
   const handleDelete = async (log: TimeLogRow) => {
     const confirmed = await confirm({
       title: 'Delete this time log?',
-      description: `${formatMinutes(log.minutes)} logged for ${log.user?.name ?? 'unknown'} on ${formatDateDe(log.created_at)}.`,
+      description: `${formatMinutes(t, log.minutes)} logged for ${log.user?.name ?? 'unknown'} on ${formatDateDe(log.created_at)}.`,
       confirmLabel: 'Delete log',
       destructive: true,
     })
@@ -69,7 +71,7 @@ export function ProductTimeLogs({
       <div className="text-base">
         Total:{' '}
         <span data-testid={IDS.total} data-minutes={total} className="font-semibold text-foreground tabular-nums">
-          {formatMinutes(total)}
+          {formatMinutes(t, total)}
         </span>
       </div>
 
@@ -91,7 +93,7 @@ export function ProductTimeLogs({
               // makes the log readable at a glance.
               className="group grid grid-cols-[1fr_1fr_2fr_auto] items-center gap-3 py-3 text-base"
             >
-              <span className="shrink-0 font-semibold tabular-nums">{formatMinutes(log.minutes)}</span>
+              <span className="shrink-0 font-semibold tabular-nums">{formatMinutes(t, log.minutes)}</span>
               <span className="shrink-0 text-muted-foreground tabular-nums">
                 {formatDateDe(log.created_at)}
               </span>
@@ -159,6 +161,7 @@ export function QuickTimeLog({
   onShowAll: () => void
   className?: string
 }) {
+  const { t } = useWording()
   // The per-order minute map is already loaded for the product list, so the
   // total costs no extra request here (the mutation invalidates it).
   const minutesQuery = useTimeLogMinutesByOrderId(orderId)
@@ -179,7 +182,7 @@ export function QuickTimeLog({
         <span className="text-muted-foreground">
           Logged so far:{' '}
           <span data-testid={QUICK_IDS.total} data-minutes={total} className="font-semibold text-foreground tabular-nums">
-            {formatMinutes(total)}
+            {formatMinutes(t, total)}
           </span>
         </span>
       </div>
@@ -217,6 +220,7 @@ function TimeLogEntryForm({
   /** Toast on success — for the widget, where the new entry is not shown in a list. */
   announceSuccess?: boolean
 }) {
+  const { t } = useWording()
   const { data: currentUser } = useCurrentUser()
   const { isAdmin } = useIsAdmin()
   const createLog = useCreateTimeLog()
@@ -237,7 +241,7 @@ function TimeLogEntryForm({
       {
         onSuccess: () => {
           setMinutesInput('')
-          if (announceSuccess) showSuccess(`${formatMinutes(parsedMinutes)} logged for ${target.name}`)
+          if (announceSuccess) showSuccess(`${formatMinutes(t, parsedMinutes)} logged for ${target.name}`)
         },
         onError: error => showError(failureMessage(error, 'Time could not be logged')),
       },

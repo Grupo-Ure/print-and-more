@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toDateOnly } from '../lib/formatDate'
+import { useWording } from '../i18n/useWording'
 import { formatMinutes } from '../lib/formatMinutes'
 import { areAllProductsDone } from '../lib/productShared'
 import { formatCustomerAddress } from '../lib/customer'
@@ -448,6 +449,7 @@ type OrderHeaderProps = {
 }
 
 function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCancelOrder, onStartProcessing, onMarkFinished, onMarkInvoiced, onReopenOrder, archivePending, cancelPending, statusPending }: OrderHeaderProps) {
+  const { t } = useWording()
   const customerDisplayName = order.customers?.name?.trim() || '—'
   const customerEmail = order.customers?.email?.trim() || ''
   const customerEmailBouncedAt = order.customers?.email_bounced_at ?? null
@@ -505,7 +507,7 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
                 title="Total time logged across all products"
               >
                 <Clock size={14} />
-                {formatMinutes(totalMinutes)}
+                {formatMinutes(t, totalMinutes)}
               </span>
             )}
           </div>
