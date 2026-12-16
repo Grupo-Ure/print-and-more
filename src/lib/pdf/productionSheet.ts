@@ -15,6 +15,7 @@
  * Dates stay German (`formatDateDe`) — the sheet is read on the shop floor.
  */
 
+import type { TFunction } from 'i18next'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { formatDateDe } from '../formatDate'
@@ -22,14 +23,9 @@ import { orderService } from '../../services/orderService'
 import { fileService } from '../../services/fileService'
 import { productService } from '../../services/productService'
 import { stampService } from '../../services/stampService'
-import { PRODUCT_TYPE_LABELS } from '../productTypeLabels'
+import { glossaryLabel, type GlossaryGroup } from '../../i18n/glossary'
+import { productTypeLabel } from '../productTypeLabels'
 import { departmentLabel } from '../departmentLabels'
-import {
-  TEXTILE_APPLICATION_SIZE_OPTIONS,
-  TEXTILE_GARMENT_TYPE_OPTIONS,
-  TEXTILE_PLACEMENT_OPTIONS,
-  textileOptionLabel,
-} from '../textileOptions'
 import { specOptionLabel } from '../products/specOptions'
 import { resolveEffectiveProduct } from '../productShared'
 import type { DeliveryChoice, OrderDetailRow, Priority } from '../../types/database'
@@ -184,7 +180,7 @@ function checkNewPage(doc: jsPDF, cursorY: number, required = 20): number {
  * Columns the type leaves empty are left out — a sheet states what was ordered,
  * not which fields the table has.
  */
-function specRows(product: LoadedProduct, modelNamesById: Map<string, string>): string[][] {
+function specRows(t: TFunction, product: LoadedProduct, modelNamesById: Map<string, string>): string[][] {
   const rows: string[][] = []
   if (product.quantity != null) rows.push(['Quantity', String(product.quantity)])
   if (!('child' in product)) return rows
@@ -193,7 +189,7 @@ function specRows(product: LoadedProduct, modelNamesById: Map<string, string>): 
     if (key === 'product_id' || isEmpty(value)) continue
     const resolved = MODEL_REFERENCE_KEYS.includes(key as (typeof MODEL_REFERENCE_KEYS)[number])
       ? modelNamesById.get(String(value)) ?? String(value)
-      : specOptionLabel(product.type, key, value) ?? valueAsString(value)
+      : specOptionLabel(t, product.type, key, value) ?? valueAsString(value)
     rows.push([specLabel(key), resolved])
   }
   return rows
@@ -208,11 +204,16 @@ function modelReferenceIds(product: LoadedProduct): string[] {
   )
 }
 
+/** The word for a stored value, a dash for none. */
+function wordOrDash(t: TFunction, group: GlossaryGroup, value: string | null): string {
+  return value ? glossaryLabel(t, group, value) : '—'
+}
+
 /** A garment line as the floor reads it: brand, model and colour are stored on the line itself. */
-function garmentRow(line: TextileGarmentLineRow): string[] {
+function garmentRow(t: TFunction, line: TextileGarmentLineRow): string[] {
   return [
     [line.brand, line.model].filter(Boolean).join(' ') || '—',
-    textileOptionLabel(TEXTILE_GARMENT_TYPE_OPTIONS, line.garment_type),
+    wordOrDash(t, 'garmentType', line.garment_type),
     line.color ?? '—',
     line.size ?? '—',
     // Short forms: the "Supplied by" header already says what they answer.
@@ -222,15 +223,15 @@ function garmentRow(line: TextileGarmentLineRow): string[] {
 }
 
 /** A design row: the file's design or the typed text, and how it is applied. */
-function designRow(design: TextileDesignRow, fileNamesById: Map<string, string>): string[] {
+function designRow(t: TFunction, design: TextileDesignRow, fileNamesById: Map<string, string>): string[] {
   const what =
     design.type === 'TEXT'
       ? `“${design.content ?? ''}”${design.font_name ? ` · ${design.font_name}` : ''}`
       : (design.file_id && fileNamesById.get(design.file_id)) || 'File'
   return [
     what,
-    textileOptionLabel(TEXTILE_PLACEMENT_OPTIONS, design.placement),
-    textileOptionLabel(TEXTILE_APPLICATION_SIZE_OPTIONS, design.size),
+    wordOrDash(t, 'designPlacement', design.placement),
+    wordOrDash(t, 'designSize', design.size),
     design.print_method ?? '—',
     design.color ?? '—',
   ]
@@ -250,6 +251,8 @@ type ProductionSheetData = {
   modelNamesById: Map<string, string>
   /** `files.id` → its display name, for a textile batch's FILE designs. */
   fileNamesById: Map<string, string>
+  /** The texts of the language the sheet is printed in. */
+  t: TFunction
 }
 
 /**
@@ -262,6 +265,7 @@ function renderProductionSheet({
   product,
   modelNamesById,
   fileNamesById,
+  t,
 }: ProductionSheetData): { doc: jsPDF; fileName: string } {
   const effective = resolveEffectiveProduct(product, order)
   const customer = order.customers
@@ -292,7 +296,7 @@ function renderProductionSheet({
   doc.setTextColor(80)
   cursorY = addText(
     doc,
-    `${departmentLabel(product.department)} · ${PRODUCT_TYPE_LABELS[product.type] ?? product.type}`,
+    `${departmentLabel(t, product.department)} · ${productTypeLabel(t, product.type)}`,
     marginLeft,
     cursorY,
     6,
@@ -374,7 +378,7 @@ function renderProductionSheet({
     if (product.garments.length > 0) {
       addTable(
         ['Model', 'Garment', 'Colour', 'Size', 'Supplied by', 'Qty'],
-        product.garments.map(garmentRow),
+        product.garments.map(line => garmentRow(t, line)),
       )
     } else {
       cursorY = addText(doc, 'No garment lines.', marginLeft, cursorY, 8)
@@ -384,13 +388,13 @@ function renderProductionSheet({
     if (product.designs.length > 0) {
       addTable(
         ['Design', 'Placement', 'Size', 'Print method', 'Colour'],
-        product.designs.map(design => designRow(design, fileNamesById)),
+        product.designs.map(design => designRow(t, design, fileNamesById)),
       )
     } else {
       cursorY = addText(doc, 'No designs.', marginLeft, cursorY, 8)
     }
   } else {
-    const rows = specRows(product, modelNamesById)
+    const rows = specRows(t, product, modelNamesById)
     if (rows.length > 0) {
       sectionHeading('Specification')
       addTable(['Field', 'Value'], rows)
@@ -426,6 +430,7 @@ function renderProductionSheet({
 export async function generateAndDownloadProductionSheet(
   productId: string,
   orderId: string,
+  t: TFunction,
 ): Promise<boolean> {
   try {
     const [order, product] = await Promise.all([
@@ -451,6 +456,7 @@ export async function generateAndDownloadProductionSheet(
       product,
       modelNamesById: new Map(models.map(model => [model.id, model.name])),
       fileNamesById: new Map(designFiles.map(file => [file.id, file.display_name])),
+      t,
     })
     doc.save(fileName)
     return true

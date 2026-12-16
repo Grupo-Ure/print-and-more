@@ -69,7 +69,7 @@ export function ProductDetail({
   if (!order || !product || !effectiveProduct) return null
 
   const handleDownloadPdf = async () => {
-    const ok = await generateAndDownloadProductionSheet(product.id, order.id)
+    const ok = await generateAndDownloadProductionSheet(product.id, order.id, t)
     if (!ok) showError('PDF could not be generated')
   }
 
