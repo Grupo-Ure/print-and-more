@@ -14,6 +14,7 @@ export const shared = {
     phone: 'Phone',
     note: 'Note',
     address: 'Address',
+    orderNumber: 'Order:',
   },
   loading: 'Loading…',
   date: {

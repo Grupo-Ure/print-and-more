@@ -23,6 +23,7 @@ export const glossary = {
     approvalRequest: 'Freigabeanfrage',
     timeLogs: 'Zeiterfassung',
     required: 'Pflichtfeld',
+    startProcessing: 'Bearbeitung starten',
     duplicate: 'Duplizieren',
     releaseToProduction: 'Für Produktion freigeben',
     goBackToPrepress: 'Zurück in PrePress',

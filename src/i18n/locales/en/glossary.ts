@@ -21,6 +21,7 @@ export const glossary = {
     approvalRequest: 'Approval request',
     timeLogs: 'Time logs',
     required: 'Required',
+    startProcessing: 'Start processing',
     duplicate: 'Duplicate',
     releaseToProduction: 'Release to Production',
     goBackToPrepress: 'Go back to Pre-Press',
