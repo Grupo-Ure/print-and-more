@@ -1,7 +1,8 @@
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { ORDER_STATUS_META } from '../../lib/statusLabels'
+import { useWording } from '../../i18n/useWording'
+import { ORDER_STATUS_META, orderStatusLabel } from '../../lib/statusLabels'
 import { useNavigation } from '../../context/navigation.context'
 import { useOrderFiles } from '../../hooks/useOrderFiles'
 import { formatDateDe } from '../../lib/formatDate'
@@ -23,6 +24,7 @@ const IDS = TEST_IDS.production.productPanel
  * database moves shows here as it does on the orders view.
  */
 export function ProductionProductPanel() {
+  const { t } = useWording()
   const { activeOrderId, activeProductId, openProductInOrders } = useNavigation()
   const { data: order, isLoading: orderLoading, isError } = useOrderById(activeOrderId)
   const productsQuery = useProductsByOrderId(activeOrderId)
@@ -80,7 +82,7 @@ export function ProductionProductPanel() {
           <span className="text-sm desktop:text-base">
             Deadline: {order.deadline ? formatDateDe(order.deadline) : 'none'}
           </span>
-          <StatusBadge meta={ORDER_STATUS_META[order.status]} />
+          <StatusBadge label={orderStatusLabel(t, order.status)} meta={ORDER_STATUS_META[order.status]} />
         </div>
         <Button
           type="button"

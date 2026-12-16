@@ -2,7 +2,8 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Sidebar, SidebarContent, SidebarHeader } from '@/components/ui/sidebar'
-import { PRODUCT_STATUS_META } from '../../lib/statusLabels'
+import { useWording } from '../../i18n/useWording'
+import { PRODUCT_STATUS_META, productStatusLabel } from '../../lib/statusLabels'
 import { departmentLabel } from '../../lib/departmentLabels'
 import { departmentIcon } from '../../lib/departmentIcons'
 import { useNavigation } from '../../context/navigation.context'
@@ -202,6 +203,7 @@ type ProductionSidebarItemProps = {
 }
 
 function ProductionSidebarItem({ product, assignee, isActive, isNew, onSelect }: ProductionSidebarItemProps) {
+  const { t } = useWording()
   const effective = resolveEffectiveProduct(product, product.orders)
   const { icon: DepartmentIcon, colorClassName } = departmentIcon(product.department)
   const label = departmentLabel(product.department)
@@ -276,7 +278,7 @@ function ProductionSidebarItem({ product, assignee, isActive, isNew, onSelect }:
           <DueDate deadline={effective.deadline} testId={IDS.rowDeadline} />
           <span className="flex shrink-0 items-center gap-1.5">
             <span data-testid={IDS.rowStatus} data-status={product.status}>
-              <StatusBadge meta={PRODUCT_STATUS_META[product.status]} />
+              <StatusBadge label={productStatusLabel(t, product.status)} meta={PRODUCT_STATUS_META[product.status]} />
             </span>
             <span
               data-testid={IDS.rowAssignee}

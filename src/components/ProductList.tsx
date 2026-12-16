@@ -8,6 +8,7 @@ import {
   shortProductNumber,
 } from '../lib/productShared'
 import { DEPARTMENTS, type Department, type ProductStatus } from '../types/database'
+import { useWording } from '../i18n/useWording'
 import { departmentLabel } from '../lib/departmentLabels'
 import { useOrderSelection } from '../hooks/useOrderSelection'
 import { useOrderById } from '../queries/orderQueries'
@@ -26,18 +27,20 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 import { PRODUCT_TYPES_BY_DEPARTMENT, PRODUCT_TYPE_LABELS } from '../lib/productTypeLabels'
-import { PRODUCT_STATUS_META } from '../lib/statusLabels'
+import { PRODUCT_STATUS_META, productStatusLabel } from '../lib/statusLabels'
 import { TEST_IDS } from '@e2e/support/testIds'
 
 const IDS = TEST_IDS.orders.productList
 
 /** The row's status: one dot, in the status's colour, named in the tooltip. */
 function ProductStatusDot({ status }: { status: ProductStatus }) {
+  const { t } = useWording()
+  const label = productStatusLabel(t, status)
   return (
     <span
       role="img"
-      title={PRODUCT_STATUS_META[status].label}
-      aria-label={PRODUCT_STATUS_META[status].label}
+      title={label}
+      aria-label={label}
       className={cn('size-3 shrink-0 rounded-full', PRODUCT_STATUS_META[status].color)}
     />
   )

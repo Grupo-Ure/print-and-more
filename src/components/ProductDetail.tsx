@@ -11,6 +11,7 @@ import { useStockAvailability } from '../queries/stockQueries'
 import { generateAndDownloadProductionSheet } from '../lib/pdf/productionSheet'
 import { useOrderById } from '../queries/orderQueries'
 import { useOrderSelection } from '../hooks/useOrderSelection'
+import { useWording } from '../i18n/useWording'
 import { departmentLabel } from '../lib/departmentLabels'
 import { isMissingAssignee } from '../lib/productShared'
 import { EmployeeCombobox } from './fields/EmployeeCombobox'
@@ -21,7 +22,7 @@ import { useToast } from './Toast'
 import { ProductBasicInfo } from './products/ProductBasicInfo'
 import type { FileRow } from '../services/fileService'
 import { StatusBadge } from './StatusBadge'
-import { PRODUCT_STATUS_META } from '../lib/statusLabels'
+import { PRODUCT_STATUS_META, productStatusLabel } from '../lib/statusLabels'
 import { ProductReleaseButton } from './ProductReleaseButton'
 import { ProductProductionBanner } from './ProductProductionBanner'
 import { Button } from './ui/button'
@@ -59,6 +60,7 @@ export function ProductDetail({
   const { data: fileAssignments = [] } = useProductFilesByOrderId(activeOrderId)
   // Only fetched for a STAMP/TEXTILE product in pre-press; empty otherwise.
   const { data: shortages = [] } = useStockAvailability(product)
+  const { t } = useWording()
   const { showError } = useToast()
   // Not reset on a product switch: stepping through the products keeps the same
   // tab open (e.g. checking every product's time logs in turn).
@@ -119,7 +121,7 @@ export function ProductDetail({
           {product.product_number}
         </h1>
         <span data-testid={IDS.status} data-status={product.status} className="contents">
-          <StatusBadge meta={PRODUCT_STATUS_META[product.status]} />
+          <StatusBadge label={productStatusLabel(t, product.status)} meta={PRODUCT_STATUS_META[product.status]} />
         </span>
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-medium text-muted-foreground">Assigned to</span>

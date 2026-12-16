@@ -10,7 +10,8 @@ import type { OrderListEntry } from '../../services/orderService';
 import type { OrderStatus } from '../../types/database';
 import { StatusBadge } from '../StatusBadge';
 import { DeadlineMissedFlag, HighPriorityFlag, MissingInfoFlag } from '../Flags';
-import { ORDER_STATUS_META } from '../../lib/statusLabels';
+import { useWording } from '../../i18n/useWording';
+import { ORDER_STATUS_META, orderStatusLabel } from '../../lib/statusLabels';
 import { ProductDepartmentIcons } from '../ProductDepartmentIcons';
 import {
   DropdownMenu,
@@ -100,6 +101,7 @@ function OrderSidebarItem({
   duplicateBusy,
   onDelete,
 }: OrderSidebarItemProps) {
+  const { t } = useWording();
   // Derived, not stored: any product past setup without an assignee, or in
   // production failing the completeness check (typically a force-released
   // one), flags the order.
@@ -164,7 +166,7 @@ function OrderSidebarItem({
         <div className="flex items-center justify-between gap-1.5">
           <ProductDepartmentIcons products={products} className="min-w-0" />
           <span data-testid={IDS.rowStatus} data-status={order.status}>
-            <StatusBadge meta={ORDER_STATUS_META[order.status]} />
+            <StatusBadge label={orderStatusLabel(t, order.status)} meta={ORDER_STATUS_META[order.status]} />
           </span>
         </div>
       </div>

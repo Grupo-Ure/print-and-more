@@ -1,9 +1,10 @@
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { CalendarClock, LayoutGrid, ListFilter, RotateCcw, type LucideProps } from 'lucide-react'
 import { ORDER_STATUS_LIST } from '../../types/database'
+import { useWording } from '../../i18n/useWording'
 import { DEPARTMENT_LABELS } from '../../lib/departmentLabels'
 import { departmentIcon, DEPARTMENT_ORDER } from '../../lib/departmentIcons'
-import { ORDER_STATUS_META } from '../../lib/statusLabels'
+import { ORDER_STATUS_META, orderStatusLabel } from '../../lib/statusLabels'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
@@ -103,6 +104,7 @@ function ResetRow({ testId, disabled, onClick }: { testId: string; disabled: boo
 }
 
 export function StatusFilterButton({ filter, actions }: Props) {
+  const { t } = useWording()
   const active = isStatusFilterActive(filter)
   const { statusAll, statusToggles } = filter
   return (
@@ -139,7 +141,7 @@ export function StatusFilterButton({ filter, actions }: Props) {
               onCheckedChange={checked => actions.toggleStatus(status, checked === true)}
             />
             <span className={cn('size-2 shrink-0 rounded-full', ORDER_STATUS_META[status].color)} />
-            {ORDER_STATUS_META[status].label}
+            {orderStatusLabel(t, status)}
           </label>
         ))}
       </div>

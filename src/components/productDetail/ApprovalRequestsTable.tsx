@@ -5,7 +5,7 @@ import type { ApprovalDecision, ApprovalRequest } from '../../services/approvalR
 import { useWithdrawApprovalRequest } from '../../queries/approvalQueries'
 import { useWording } from '../../i18n/useWording'
 import { formatDateTimeHuman } from '../../lib/formatDate'
-import { APPROVAL_REQUEST_STATUS_META } from '../../lib/statusLabels'
+import { APPROVAL_REQUEST_STATUS_META, approvalRequestStatusLabel } from '../../lib/statusLabels'
 import { useConfirm } from '../ConfirmDialog'
 import { StatusBadge } from '../StatusBadge'
 import { useToast } from '../Toast'
@@ -118,7 +118,7 @@ export function ApprovalRequestsTable({
                       <PersonName name={request.requested_by_name} avatarUrl={request.requested_by_avatar_url} />
                     </TableCell>
                     <TableCell className="px-3 py-2">
-                      <StatusBadge meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
+                      <StatusBadge label={approvalRequestStatusLabel(wording.t, request.status)} meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
                     </TableCell>
                     <TableCell className="w-px px-3 py-2">
                       {isPending && (
@@ -228,7 +228,7 @@ function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalR
         <DialogHeader className="-mx-4 -mt-4 gap-2 rounded-t-xl border-b bg-muted/60 px-6 pt-5 pb-4">
           <DialogTitle className="flex items-center gap-3 text-lg font-semibold">
             Approval request · round {request.round}
-            <StatusBadge meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
+            <StatusBadge label={approvalRequestStatusLabel(wording.t, request.status)} meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
           </DialogTitle>
           <DialogDescription>
             {request.mailed ? 'Mailed to the customer' : 'Not mailed — the customer was asked another way'}
