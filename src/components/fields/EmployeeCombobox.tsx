@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Check, ChevronsUpDown, UserX } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useAssignableUsers } from '../../queries/userQueries'
 import { UserAvatar } from '../UserAvatar'
 import { Button } from '../ui/button'
@@ -41,11 +42,13 @@ export function EmployeeCombobox({
   onChange,
   disabled = false,
   testId,
-  emptyLabel = 'Unassigned',
+  emptyLabel,
   emptyOptionTestId,
   userOptionTestId,
   attention = false,
 }: EmployeeComboboxProps) {
+  const { t } = useWording()
+  const emptyText = emptyLabel ?? t('shared.userPicker.unassigned')
   // Developer accounts are not on offer — unless one already holds the value.
   const { data: users = [] } = useAssignableUsers(value)
   const [open, setOpen] = useState(false)
@@ -110,7 +113,7 @@ export function EmployeeCombobox({
             {selected && (
               <UserAvatar name={selected.name} avatarUrl={selected.avatar_url} />
             )}
-            <span className="truncate">{selected ? selected.name : emptyLabel}</span>
+            <span className="truncate">{selected ? selected.name : emptyText}</span>
           </span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
@@ -118,7 +121,7 @@ export function EmployeeCombobox({
       <PopoverContent align="start" className="w-56 p-4 min-w-70">
         <Input
           autoFocus
-          placeholder="Search user…"
+          placeholder={t('shared.userPicker.search')}
           className="h-10 mb-1 text-base outline-primary!"
           value={search}
           onChange={e => setSearch(e.target.value)}
@@ -130,7 +133,7 @@ export function EmployeeCombobox({
             className=" flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-primary/10 cursor-pointer"
             onClick={() => pick(null)}
           >
-            <p>{emptyLabel}</p>
+            <p>{emptyText}</p>
             <UserX className="size-4" />
             {value === null && <Check className="ml-auto size-4" />}
           </button>
@@ -149,7 +152,7 @@ export function EmployeeCombobox({
             </button>
           ))}
           {filtered.length === 0 && (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">No users found</p>
+            <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('shared.userPicker.notFound')}</p>
           )}
         </div>
       </PopoverContent>

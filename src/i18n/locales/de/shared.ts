@@ -7,6 +7,12 @@ export const shared = {
     tomorrow: 'Morgen',
     yesterday: 'Gestern',
   },
+  dateRange: {
+    label: 'Zeitraum',
+    any: 'Beliebiges Datum',
+    from: 'Ab {date}',
+    until: 'Bis {date}',
+  },
   deadline: {
     none: 'Kein Termin',
     exact: 'Termin: {date}',
@@ -33,10 +39,21 @@ export const shared = {
     emailBounced: 'E-Mail unzustellbar',
     emailBouncedOn: 'E-Mail am {date} unzustellbar — Nachrichten an diese Adresse kommen nicht an',
   },
+  userPicker: {
+    unassigned: 'Nicht zugewiesen',
+    search: 'Benutzer suchen…',
+    notFound: 'Keine Benutzer gefunden',
+  },
   productPicker: {
     all: 'Alle Produkte',
     search: 'Produkt suchen…',
     notFound: 'Keine Produkte gefunden',
+  },
+  eventPicker: {
+    label: 'Ereignis',
+    all: 'Alle Ereignisse',
+    search: 'Ereignis suchen…',
+    notFound: 'Keine Ereignisse gefunden',
   },
   recordPicker: {
     label: 'Datensatz',
@@ -44,6 +61,10 @@ export const shared = {
     search: 'Auftragsnummer, Kunde, Lagerartikel, Datei…',
     typeToSearch: 'Suchbegriff eingeben',
     notFound: 'Keine Datensätze gefunden',
+  },
+  wholeNumber: {
+    range: 'Geben Sie eine ganze Zahl von {min} bis {max} ein',
+    rangeOrEmpty: 'Geben Sie eine ganze Zahl von {min} bis {max} ein oder lassen Sie das Feld leer',
   },
   log: {
     openProduct: 'Dieses Produkt öffnen',

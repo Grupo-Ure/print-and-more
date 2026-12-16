@@ -5,6 +5,12 @@ export const shared = {
     tomorrow: 'Tomorrow',
     yesterday: 'Yesterday',
   },
+  dateRange: {
+    label: 'Date range',
+    any: 'Any date',
+    from: 'From {date}',
+    until: 'Until {date}',
+  },
   deadline: {
     none: 'No deadline',
     exact: 'Deadline: {date}',
@@ -31,10 +37,21 @@ export const shared = {
     emailBounced: 'Email bounced',
     emailBouncedOn: 'Email bounced on {date} — mail to this address does not arrive',
   },
+  userPicker: {
+    unassigned: 'Unassigned',
+    search: 'Search user…',
+    notFound: 'No users found',
+  },
   productPicker: {
     all: 'All products',
     search: 'Search product…',
     notFound: 'No products found',
+  },
+  eventPicker: {
+    label: 'Event',
+    all: 'All events',
+    search: 'Search event…',
+    notFound: 'No events found',
   },
   recordPicker: {
     label: 'Record',
@@ -42,6 +59,10 @@ export const shared = {
     search: 'Order number, customer, stock item, file…',
     typeToSearch: 'Type to search',
     notFound: 'No records found',
+  },
+  wholeNumber: {
+    range: 'Enter a whole number from {min} to {max}',
+    rangeOrEmpty: 'Enter a whole number from {min} to {max}, or leave it empty',
   },
   log: {
     openProduct: 'Open this product',

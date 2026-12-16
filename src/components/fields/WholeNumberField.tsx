@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import { Input } from '@/components/ui/input'
 
@@ -32,6 +33,7 @@ export function WholeNumberField({
   title?: string
   onSave: (next: number | null) => Promise<unknown>
 }) {
+  const { t } = useWording()
   const { showError } = useToast()
   const [draft, setDraft] = useState<string | null>(null)
   const stored = value === null ? '' : String(value)
@@ -42,7 +44,7 @@ export function WholeNumberField({
     const next = trimmed === '' ? null : Number(trimmed)
     const isValid = next === null ? allowEmpty : Number.isInteger(next) && next >= min && next <= max
     if (!isValid) {
-      showError(`Enter a whole number from ${min} to ${max}${allowEmpty ? ', or leave it empty' : ''}`)
+      showError(t(allowEmpty ? 'shared.wholeNumber.rangeOrEmpty' : 'shared.wholeNumber.range', { min, max }))
       setDraft(null)
       return
     }
