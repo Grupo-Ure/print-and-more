@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Input } from '../ui/input'
+import { useWording } from '../../i18n/useWording'
 import { TEST_IDS } from '@e2e/support/testIds'
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export function OrderSidebarSearch({ value, onChange, onClear, open = false, className }: Props) {
+  const { t } = useWording()
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -28,16 +30,16 @@ export function OrderSidebarSearch({ value, onChange, onClear, open = false, cla
         type="search"
         value={value}
         onChange={e => onChange(e.target.value)}
-        placeholder="Search customer..."
-        aria-label="Search customer"
+        placeholder={t('orders.list.searchPlaceholder')}
+        aria-label={t('orders.list.searchCustomer')}
         data-testid={TEST_IDS.orders.sidebar.searchInput}
         className="h-8 bg-white pl-8 pr-8 text-sm [&::-webkit-search-cancel-button]:appearance-none"
       />
       {value !== '' && (
         <button
           type="button"
-          title="Clear search"
-          aria-label="Clear search"
+          title={t('orders.list.clearSearch')}
+          aria-label={t('orders.list.clearSearch')}
           data-testid={TEST_IDS.orders.sidebar.clearSearch}
           onClick={() => {
             onClear()

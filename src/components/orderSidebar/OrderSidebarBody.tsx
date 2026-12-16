@@ -49,6 +49,7 @@ export function OrderSidebarBody({
   duplicateBusy,
   onDelete,
 }: Props) {
+  const { t } = useWording();
   return (
     <div
       data-testid={IDS.list}
@@ -58,14 +59,14 @@ export function OrderSidebarBody({
       )}
     >
       {isLoading && (
-        <div className="p-4 text-neutral-500 text-[13px]">Loading...</div>
+        <div className="p-4 text-neutral-500 text-[13px]">{t('shared.loading')}</div>
       )}
       {isEmpty && (
         <div
           data-testid={IDS.empty}
           className="flex h-full items-center justify-center p-6 text-center text-sm text-neutral-500"
         >
-          {isNarrowed ? 'No orders match the search or filters.' : 'There are no orders yet.'}
+          {isNarrowed ? t('orders.list.noMatch') : t('orders.list.empty')}
         </div>
       )}
       {!isLoading &&
@@ -189,6 +190,7 @@ function OrderSidebarItemMenu({
   orderStatus,
   onDelete,
 }: OrderSidebarItemMenuProps) {
+  const { t } = useWording();
   const canDelete = orderStatus === 'QUOTE';
 
   return (
@@ -198,7 +200,7 @@ function OrderSidebarItemMenu({
           type="button"
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
-          aria-label="Order actions"
+          aria-label={t('orders.list.actions')}
           data-testid={IDS.rowMenuTrigger}
           className={cn(
             'ml-2 self-start shrink-0 rounded p-1 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-900 cursor-pointer',
@@ -221,7 +223,7 @@ function OrderSidebarItemMenu({
           className="text-base hover:text-primary font-medium"
         >
           <Copy />
-          Duplicate order
+          {t('orders.list.duplicate')}
         </DropdownMenuItem>
         <DropdownMenuItem
           data-testid={IDS.rowMenuDelete}
@@ -230,7 +232,7 @@ function OrderSidebarItemMenu({
           className="text-base font-medium text-red-600 focus:text-red-700 focus:bg-red-50"
         >
           <Trash2 />
-          Delete order
+          {t('orders.list.delete')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

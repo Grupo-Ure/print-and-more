@@ -36,6 +36,7 @@ import {
   isStatusFilterActive,
   useOrderSidebarFilter,
 } from './orderSidebar/useOrderSidebarFilter'
+import { useWording } from '../i18n/useWording'
 import { failureMessage } from '../lib/failureMessage'
 
 export function OrderSidebar() {
@@ -43,6 +44,7 @@ export function OrderSidebar() {
   const { filter, selectedStatuses, hasStatusFilter, actions } = useOrderSidebarFilter()
   const [searchOpen, setSearchOpen] = useState(false)
 
+  const { t } = useWording()
   const { showError, showSuccess } = useToast()
   const confirm = useConfirm()
   const queryClient = useQueryClient()
@@ -66,8 +68,8 @@ export function OrderSidebar() {
   const ordersQuery = useOrdersList(ordersFilter)
 
   useEffect(() => {
-    if (ordersQuery.isError) showError('Orders could not be loaded')
-  }, [ordersQuery.isError, showError])
+    if (ordersQuery.isError) showError(t('orders.list.notLoaded'))
+  }, [ordersQuery.isError, showError, t])
 
   useEffect(() => {
     return orderService.subscribeToCustomerChanges(customerId => {
@@ -159,14 +161,14 @@ export function OrderSidebar() {
       <SidebarHeader className="border-b border-neutral-200 px-3.5 py-2.5 bg-neutral-50">
         <div className="flex items-center justify-between gap-2 min-h-7">
           <h1 className="font-bold uppercase text-neutral-500">
-            Orders
+            {t('glossary.term.orders')}
           </h1>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon-sm"
-              title="Search"
-              aria-label="Search"
+              title={t('orders.list.search')}
+              aria-label={t('orders.list.search')}
               data-testid={TEST_IDS.orders.sidebar.searchToggle}
               aria-pressed={searchOpen}
               onClick={() => setSearchOpen(o => !o)}
@@ -181,8 +183,8 @@ export function OrderSidebar() {
             <Button
               variant="ghost"
               size="icon-sm"
-              title="Show archived"
-              aria-label="Show archived"
+              title={t('orders.list.showArchived')}
+              aria-label={t('orders.list.showArchived')}
               data-testid={TEST_IDS.orders.sidebar.archivedToggle}
               aria-pressed={filter.showArchived}
               onClick={() => actions.setShowArchived(!filter.showArchived)}

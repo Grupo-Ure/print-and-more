@@ -1,5 +1,18 @@
 /** The orders view: the order list, the order's header, settings and Emails tab, and the dialogs opened from them. */
 export const orders = {
+  list: {
+    search: 'Search',
+    searchCustomer: 'Search customer',
+    searchPlaceholder: 'Search customer...',
+    clearSearch: 'Clear search',
+    showArchived: 'Show archived',
+    empty: 'There are no orders yet.',
+    noMatch: 'No orders match the search or filters.',
+    notLoaded: 'Orders could not be loaded',
+    actions: 'Order actions',
+    duplicate: 'Duplicate order',
+    delete: 'Delete order',
+  },
   filter: {
     byStatus: 'Filter by status',
     byDepartment: 'Filter by department',
