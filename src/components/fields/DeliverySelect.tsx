@@ -1,11 +1,10 @@
 import { Truck } from 'lucide-react'
 import { type DeliveryChoice } from '../../types/database'
+import { glossaryOptions } from '../../i18n/glossary'
+import { useWording } from '../../i18n/useWording'
 import { SettingSelect } from './SettingSelect'
 
-const DELIVERY_OPTIONS: { value: DeliveryChoice; label: string }[] = [
-  { value: 'PICKUP', label: 'Pickup' },
-  { value: 'SHIPPING', label: 'Shipping' },
-]
+const DELIVERY_VALUES: readonly DeliveryChoice[] = ['PICKUP', 'SHIPPING']
 
 type DeliverySelectProps = {
   value: DeliveryChoice
@@ -18,13 +17,14 @@ type DeliverySelectProps = {
 }
 
 export function DeliverySelect({ value, onChange, disabled = false, label, testId }: DeliverySelectProps) {
+  const { t } = useWording()
   return (
     <SettingSelect
       value={value}
       onChange={onChange}
-      options={DELIVERY_OPTIONS}
+      options={glossaryOptions(t, 'delivery', DELIVERY_VALUES)}
       icon={Truck}
-      title="Delivery"
+      title={t('glossary.term.delivery')}
       label={label}
       disabled={disabled}
       testId={testId}
