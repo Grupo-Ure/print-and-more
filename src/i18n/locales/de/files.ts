@@ -59,6 +59,18 @@ export const files = {
     request: 'Freigabe anfragen',
     linkProofFirst: 'Verknüpfen Sie zuerst den Korrekturabzug mit diesem Produkt',
     onlyInPrepress: 'Eine Freigabe kann angefragt werden, solange das Produkt in PrePress ist',
+    approve: 'Freigabe erteilen',
+    requestChanges: 'Änderungswunsch erfassen',
+  },
+  approvalAnswer: {
+    approveTitle: 'Freigabe erfassen? (Runde {round})',
+    approveText:
+      'Der Kunde hat den Korrekturabzug freigegeben. Das Produkt geht in Produktion und sein Bestand wird gebucht.',
+    approveNote: 'Notiz (optional)',
+    changesTitle: 'Änderungswunsch erfassen? (Runde {round})',
+    changesText: 'Das Produkt geht zur Überarbeitung zurück in PrePress; senden Sie danach eine neue Runde.',
+    changesNote: 'Was möchte der Kunde geändert haben?',
+    failed: 'Die Antwort konnte nicht erfasst werden.',
   },
   approvalRequest: {
     title: 'Kundenfreigabe anfragen',

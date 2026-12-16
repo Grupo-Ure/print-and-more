@@ -58,6 +58,17 @@ export const files = {
     request: 'Request approval',
     linkProofFirst: 'Link the proof to this product first',
     onlyInPrepress: 'An approval can be requested while the product is in pre-press',
+    approve: 'Approve',
+    requestChanges: 'Request changes',
+  },
+  approvalAnswer: {
+    approveTitle: 'Record the approval? (round {round})',
+    approveText: 'The customer approved the proof. The product moves into production and its stock is booked.',
+    approveNote: 'Note (optional)',
+    changesTitle: 'Record the request for changes? (round {round})',
+    changesText: 'The product returns to pre-press for a rework; send a new round once it is done.',
+    changesNote: 'What does the customer want changed?',
+    failed: 'The answer could not be recorded.',
   },
   approvalRequest: {
     title: 'Request customer approval',

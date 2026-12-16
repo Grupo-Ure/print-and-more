@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ApprovalDecision, ApprovalRequest } from '../../services/approvalRequestService'
 import { useSettleApprovalRequest } from '../../queries/approvalQueries'
+import { useWording } from '../../i18n/useWording'
 import { Button } from '../ui/button'
 import {
   Dialog,
@@ -17,21 +18,6 @@ import { TEST_IDS } from '@e2e/support/testIds'
 import { failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.productDetail.files.answerDialog
-
-const WORDING: Record<ApprovalDecision, { title: string; description: string; noteLabel: string; submit: string }> = {
-  APPROVED: {
-    title: 'Record the approval?',
-    description: 'The customer approved the proof. The product moves into production and its stock is booked.',
-    noteLabel: 'Note (optional)',
-    submit: 'Approve',
-  },
-  CHANGES_REQUESTED: {
-    title: 'Record the request for changes?',
-    description: 'The product returns to pre-press for a rework; send a new round once it is done.',
-    noteLabel: 'What does the customer want changed?',
-    submit: 'Request changes',
-  },
-}
 
 /**
  * Records the customer's answer to an open round by hand — the customer
@@ -54,18 +40,19 @@ export function ApprovalAnswerDialog({
   decision: ApprovalDecision
   onClose: () => void
 }) {
+  const { t } = useWording()
   const settle = useSettleApprovalRequest()
   const { showError } = useToast()
   const [note, setNote] = useState('')
-  const wording = WORDING[decision]
-  const isNoteMissing = decision === 'CHANGES_REQUESTED' && note.trim() === ''
+  const isApproval = decision === 'APPROVED'
+  const isNoteMissing = !isApproval && note.trim() === ''
 
   const handleSubmit = () => {
     settle.mutate(
       { requestId: request.id, orderId, productId, decision, note: note.trim() || null },
       {
         onSuccess: onClose,
-        onError: cause => showError(failureMessage(cause, 'The answer could not be recorded.')),
+        onError: cause => showError(failureMessage(cause, t('files.approvalAnswer.failed'))),
       },
     )
   }
@@ -75,13 +62,19 @@ export function ApprovalAnswerDialog({
       <DialogContent data-testid={IDS.root} data-decision={decision} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {wording.title} (round {request.round})
+            {isApproval
+              ? t('files.approvalAnswer.approveTitle', { round: request.round })
+              : t('files.approvalAnswer.changesTitle', { round: request.round })}
           </DialogTitle>
-          <DialogDescription>{wording.description}</DialogDescription>
+          <DialogDescription>
+            {isApproval ? t('files.approvalAnswer.approveText') : t('files.approvalAnswer.changesText')}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={IDS.note}>{wording.noteLabel}</Label>
+          <Label htmlFor={IDS.note}>
+            {isApproval ? t('files.approvalAnswer.approveNote') : t('files.approvalAnswer.changesNote')}
+          </Label>
           <Textarea
             id={IDS.note}
             data-testid={IDS.note}
@@ -93,7 +86,7 @@ export function ApprovalAnswerDialog({
 
         <DialogFooter>
           <Button type="button" variant="secondary" data-testid={IDS.cancel} onClick={onClose}>
-            Cancel
+            {t('shared.action.cancel')}
           </Button>
           <Button
             type="button"
@@ -101,7 +94,7 @@ export function ApprovalAnswerDialog({
             disabled={isNoteMissing || settle.isPending}
             onClick={handleSubmit}
           >
-            {wording.submit}
+            {isApproval ? t('files.approval.approve') : t('files.approval.requestChanges')}
           </Button>
         </DialogFooter>
       </DialogContent>
