@@ -36,6 +36,7 @@ import {
   isStatusFilterActive,
   useOrderSidebarFilter,
 } from './orderSidebar/useOrderSidebarFilter'
+import { fillSlots } from '../i18n/slots'
 import { useWording } from '../i18n/useWording'
 import { failureMessage } from '../lib/failureMessage'
 
@@ -126,27 +127,27 @@ export function OrderSidebar() {
       if (target.status !== 'QUOTE') return
       const customerLabel = target.customers?.name?.trim() || target.order_number || target.id
       const confirmed = await confirm({
-        title: 'Delete order?',
-        description: (
-          <>
-            You are about to permanently delete the quote for{' '}
-            <strong className="text-foreground font-medium">{customerLabel}</strong>. All products
-            and linked files will be removed. This cannot be undone.
-          </>
-        ),
-        confirmLabel: 'Delete order',
+        title: t('orders.delete.title'),
+        description: fillSlots(slots => t('orders.delete.text', slots), {
+          customer: (
+            <strong key="customer" className="text-foreground font-medium">
+              {customerLabel}
+            </strong>
+          ),
+        }),
+        confirmLabel: t('orders.list.delete'),
         destructive: true,
       })
       if (!confirmed) return
       try {
         await deleteOrder.mutateAsync({ id: target.id })
-        showSuccess('Order deleted')
+        showSuccess(t('orders.delete.done'))
         if (activeOrderId === target.id) setActiveOrder(null)
       } catch (error) {
-        showError(failureMessage(error, 'Order could not be deleted'))
+        showError(failureMessage(error, t('orders.delete.failed')))
       }
     },
-    [orders, confirm, deleteOrder, showSuccess, showError, activeOrderId, setActiveOrder]
+    [orders, confirm, deleteOrder, showSuccess, showError, activeOrderId, setActiveOrder, t]
   )
 
   const searchActive = filter.searchInput.trim() !== ''

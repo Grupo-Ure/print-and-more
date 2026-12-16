@@ -29,4 +29,10 @@ export const orders = {
     intakeTo: 'Eingang bis',
     reset: 'Zurücksetzen',
   },
+  delete: {
+    title: 'Auftrag löschen?',
+    text: 'Sie sind dabei, das Angebot für {customer} endgültig zu löschen. Alle Produkte und verknüpften Dateien werden entfernt. Dies kann nicht rückgängig gemacht werden.',
+    done: 'Auftrag gelöscht',
+    failed: 'Auftrag konnte nicht gelöscht werden',
+  },
 } satisfies Translated<typeof english>

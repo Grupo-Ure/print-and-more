@@ -27,4 +27,10 @@ export const orders = {
     intakeTo: 'Intake to',
     reset: 'Reset',
   },
+  delete: {
+    title: 'Delete order?',
+    text: 'You are about to permanently delete the quote for {customer}. All products and linked files will be removed. This cannot be undone.',
+    done: 'Order deleted',
+    failed: 'Order could not be deleted',
+  },
 } as const
