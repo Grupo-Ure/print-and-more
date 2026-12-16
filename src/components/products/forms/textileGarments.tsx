@@ -10,8 +10,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SectionHeader } from '@/components/ui/section-title'
+import { glossaryOptions } from '@/i18n/glossary'
+import { useWording } from '@/i18n/useWording'
 import { emptyCatalogRow, emptyFreeTextRow, type GarmentRowDraft } from '@/lib/products/textileBatchDraft'
-import { TEXTILE_GARMENT_TYPE_OPTIONS, TEXTILE_ORIGIN_OPTIONS } from '@/lib/textileOptions'
+import { TEXTILE_GARMENT_TYPES, TEXTILE_ORIGINS } from '@/lib/textileOptions'
 import { cn } from '@/lib/utils'
 import {
   useTextileBrandNames,
@@ -180,13 +182,14 @@ function FreeTextGarmentRow({
   row: GarmentRowDraft & { mode: 'FREE_TEXT' }
   onChange: (patch: Partial<GarmentRowDraft & { mode: 'FREE_TEXT' }>) => void
 }) {
+  const { t } = useWording()
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         <Select value={row.origin} onValueChange={origin => onChange({ origin })}>
           <SelectTrigger size="sm" className="w-44"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {TEXTILE_ORIGIN_OPTIONS.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+            {glossaryOptions(t, 'garmentOrigin', TEXTILE_ORIGINS).map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
           </SelectContent>
         </Select>
 
@@ -194,7 +197,7 @@ function FreeTextGarmentRow({
           <Select value={row.garment_type || undefined} onValueChange={garment_type => onChange({ garment_type })}>
             <SelectTrigger size="sm" className="w-40"><SelectValue placeholder="Garment…" /></SelectTrigger>
             <SelectContent>
-              {TEXTILE_GARMENT_TYPE_OPTIONS.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+              {glossaryOptions(t, 'garmentType', TEXTILE_GARMENT_TYPES).map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
             </SelectContent>
           </Select>
         ) : (

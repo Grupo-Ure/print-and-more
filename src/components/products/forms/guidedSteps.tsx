@@ -13,13 +13,12 @@ import { ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { TextileOption } from '@/lib/textileOptions'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { ProductViewContext } from './formContexts'
 
 const IDS = TEST_IDS.orders.productDetail.basicInfo.textile
 
-type StepOption = TextileOption & { colorHex?: string | null }
+type StepOption = { value: string; label: string; colorHex?: string | null }
 
 /** Lists longer than this get a filter box above them. */
 const FILTERABLE_FROM = 8

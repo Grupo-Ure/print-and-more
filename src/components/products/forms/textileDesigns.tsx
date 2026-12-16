@@ -13,14 +13,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SectionHeader } from '@/components/ui/section-title'
+import { glossaryLabel, glossaryOptions } from '@/i18n/glossary'
+import { useWording } from '@/i18n/useWording'
 import { useRevealFile } from '@/hooks/useRevealFile'
 import { emptyDesign, type DesignDraft } from '@/lib/products/textileBatchDraft'
-import {
-  TEXTILE_APPLICATION_SIZE_OPTIONS,
-  TEXTILE_FONT_CLASS_OPTIONS,
-  TEXTILE_PLACEMENT_OPTIONS,
-  textileOptionLabel,
-} from '@/lib/textileOptions'
+import { TEXTILE_APPLICATION_SIZES, TEXTILE_FONT_CLASSES, TEXTILE_PLACEMENTS } from '@/lib/textileOptions'
 import type { FileRow } from '@/services/fileService'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { OptionStep, PickSeparator, StepPick } from './guidedSteps'
@@ -89,6 +86,7 @@ function DesignRow({
   onChange: (patch: Partial<DesignDraft>) => void
   onRemove: () => void
 }) {
+  const { t } = useWording()
   const readOnly = useContext(ProductViewContext)
   const revealFile = useRevealFile()
   const step = !design.placement ? 'placement' : !design.size ? 'size' : 'done'
@@ -119,7 +117,7 @@ function DesignRow({
             <Select value={design.font_class || undefined} onValueChange={font_class => onChange({ font_class })}>
               <SelectTrigger size="sm" className="w-36" aria-label="Font"><SelectValue placeholder="Font…" /></SelectTrigger>
               <SelectContent>
-                {TEXTILE_FONT_CLASS_OPTIONS.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+                {glossaryOptions(t, 'fontClass', TEXTILE_FONT_CLASSES).map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
               </SelectContent>
             </Select>
             <Input className="h-8 w-40" placeholder="Font name (optional)" aria-label="Font name" value={design.font_name} onChange={event => onChange({ font_name: event.target.value })} />
@@ -130,7 +128,7 @@ function DesignRow({
           <div className="flex flex-wrap items-center gap-1">
             <StepPick
               step="placement"
-              label={textileOptionLabel(TEXTILE_PLACEMENT_OPTIONS, design.placement)}
+              label={glossaryLabel(t, 'designPlacement', design.placement)}
               onChange={() => onChange({ placement: '' })}
             />
             {design.size !== '' && (
@@ -138,7 +136,7 @@ function DesignRow({
                 <PickSeparator />
                 <StepPick
                   step="size"
-                  label={textileOptionLabel(TEXTILE_APPLICATION_SIZE_OPTIONS, design.size)}
+                  label={glossaryLabel(t, 'designSize', design.size)}
                   onChange={() => onChange({ size: '' })}
                 />
               </>
@@ -147,10 +145,10 @@ function DesignRow({
         )}
 
         {step === 'placement' && (
-          <OptionStep step="placement" title="Where does it go?" options={TEXTILE_PLACEMENT_OPTIONS} onPick={option => onChange({ placement: option.value })} />
+          <OptionStep step="placement" title="Where does it go?" options={glossaryOptions(t, 'designPlacement', TEXTILE_PLACEMENTS)} onPick={option => onChange({ placement: option.value })} />
         )}
         {step === 'size' && (
-          <OptionStep step="size" title="How large?" options={TEXTILE_APPLICATION_SIZE_OPTIONS} onPick={option => onChange({ size: option.value })} />
+          <OptionStep step="size" title="How large?" options={glossaryOptions(t, 'designSize', TEXTILE_APPLICATION_SIZES)} onPick={option => onChange({ size: option.value })} />
         )}
         {step === 'done' && (!readOnly || design.print_method !== '') && (
           <Input
