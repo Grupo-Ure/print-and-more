@@ -22,6 +22,8 @@ export const glossary = {
     department: 'Bereich',
     approvalRequest: 'Freigabeanfrage',
     required: 'Pflichtfeld',
+    releaseToProduction: 'Für Produktion freigeben',
+    markProductAsDone: 'Produkt fertig melden',
   },
   orderStatus: {
     QUOTE: 'Angebot',

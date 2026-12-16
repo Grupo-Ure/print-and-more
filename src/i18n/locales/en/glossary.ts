@@ -20,6 +20,8 @@ export const glossary = {
     department: 'Department',
     approvalRequest: 'Approval request',
     required: 'Required',
+    releaseToProduction: 'Release to Production',
+    markProductAsDone: 'Mark product as done',
   },
   orderStatus: {
     QUOTE: 'Quote',

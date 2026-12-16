@@ -14,16 +14,17 @@ import { useStockAvailability } from '../queries/stockQueries'
 import { useIsAdmin } from '../queries/userQueries'
 import type { LoadedProduct } from '../types/product'
 import type { ProductStatus } from '../types/database'
+import { useWording } from '../i18n/useWording'
 import { failureMessage } from '../lib/failureMessage'
 
 /**
- * Label of the action that advances a product out of the given status. Setup
+ * The term of the action that advances a product out of the given status. Setup
  * has none: a product enters pre-press on its own, once the database finds it
  * ready (`fn_product_ready_for_prepress`).
  */
-const ADVANCE_LABELS: Partial<Record<ProductStatus, string>> = {
-  PREPRESS: 'Release to Production',
-  IN_PRODUCTION: 'Mark product as done',
+const ADVANCE_TERMS: Partial<Record<ProductStatus, 'releaseToProduction' | 'markProductAsDone'>> = {
+  PREPRESS: 'releaseToProduction',
+  IN_PRODUCTION: 'markProductAsDone',
 }
 
 export type ProductRelease = {
@@ -55,6 +56,7 @@ export type ProductRelease = {
  * advance at all — the request closing is its only way out.
  */
 export function useProductRelease(product: LoadedProduct): ProductRelease {
+  const { t } = useWording()
   const setProductStatus = useSetProductStatus()
   const releaseToProduction = useReleaseToProduction()
   const forceReleaseMutation = useForceReleaseToProduction()
@@ -70,13 +72,13 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
   const orderIsQuote = order?.status === 'QUOTE'
   const stockBlocked = shortages.length > 0
   // The next status on the workflow track — none once the product is DONE, and
-  // no label (so no advance) for setup. Nothing advances while the order is
+  // no action (so no advance) for setup. Nothing advances while the order is
   // still a quote.
   const nextIndex = WORKFLOW_STATUSES.indexOf(product.status) + 1
   const nextStatus: ProductStatus | null =
     nextIndex < WORKFLOW_STATUSES.length ? WORKFLOW_STATUSES[nextIndex] : null
-  const label = ADVANCE_LABELS[product.status] ?? null
-  const available = nextStatus != null && label != null && !orderIsQuote
+  const advanceTerm = ADVANCE_TERMS[product.status] ?? null
+  const available = nextStatus != null && advanceTerm != null && !orderIsQuote
 
   const pending =
     setProductStatus.isPending || releaseToProduction.isPending || forceReleaseMutation.isPending
@@ -99,19 +101,19 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
 
   const releaseProductToProduction = async (): Promise<void> => {
     const confirmed = await confirm({
-      title: 'Release this product to production?',
+      title: t('products.release.title'),
       description:
         product.department === 'STAMP' || product.department === 'TEXTILE'
-          ? 'Stock deductions are booked automatically on release.'
+          ? t('products.release.stockNotice')
           : undefined,
-      confirmLabel: 'Release',
+      confirmLabel: t('products.release.confirm'),
     })
     if (!confirmed) return
     try {
       await releaseToProduction.mutateAsync({ productId: product.id, orderId: product.order_id })
     } catch (error) {
       // Lost the race against a concurrent release: the RPC rejected atomically.
-      showError(failureMessage(error, 'Status could not be updated'))
+      showError(failureMessage(error, t('products.statusFailed')))
     }
   }
 
@@ -126,11 +128,11 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
         siblings.map(sibling => (sibling.id === product.id ? { ...sibling, status: 'DONE' as const } : sibling)),
       )
     const confirmed = await confirm({
-      title: 'Mark product as done?',
+      title: t('products.done.title'),
       description: finishesOrder
-        ? 'This is the last open product — the order will be marked as finished.'
+        ? t('products.done.finishesOrder')
         : undefined,
-      confirmLabel: 'Mark done',
+      confirmLabel: t('products.done.confirm'),
     })
     if (!confirmed) return
     try {
@@ -140,7 +142,7 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
         status: 'DONE',
       })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be updated'))
+      showError(failureMessage(error, t('products.statusFailed')))
     }
   }
 
@@ -154,14 +156,14 @@ export function useProductRelease(product: LoadedProduct): ProductRelease {
       await forceReleaseMutation.mutateAsync({ productId: product.id, orderId: product.order_id, reason })
       return true
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be updated'))
+      showError(failureMessage(error, t('products.statusFailed')))
       return false
     }
   }
 
   return {
     target: available ? nextStatus : null,
-    label: available ? label : null,
+    label: available ? t(`glossary.term.${advanceTerm}`) : null,
     pending,
     disabled,
     canForceRelease,

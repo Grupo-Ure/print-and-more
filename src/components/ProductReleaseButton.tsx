@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useProductRelease } from '../hooks/useProductRelease'
 import { PRODUCT_STATUS_META } from '../lib/statusLabels'
+import { useWording } from '../i18n/useWording'
 import type { LoadedProduct } from '../types/product'
 import { Button } from './ui/button'
 import {
@@ -38,6 +39,7 @@ type Props = {
  * presentation.
  */
 export function ProductReleaseButton({ product }: Props) {
+  const { t } = useWording()
   const release = useProductRelease(product)
   const [forceDialogOpen, setForceDialogOpen] = useState(false)
 
@@ -91,7 +93,7 @@ export function ProductReleaseButton({ product }: Props) {
               PRODUCT_STATUS_META[target].hoverColor,
             )}
             disabled={release.pending}
-            aria-label="More release options"
+            aria-label={t('products.release.moreOptions')}
             data-testid={IDS.menuTrigger}
           >
             <ChevronDown className="h-4 w-4" />
@@ -104,7 +106,7 @@ export function ProductReleaseButton({ product }: Props) {
             onSelect={() => setForceDialogOpen(true)}
             className={cn('rounded-none px-3 py-2.5', PRODUCT_STATUS_META[target].softHoverColor)}
           >
-            Force release to Production…
+            {t('products.forceRelease.menu')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -123,6 +125,7 @@ type ForceReleaseDialogProps = {
 
 /** The force release's prompt: a reason is required, and recorded with the release. */
 function ForceReleaseDialog({ open, onOpenChange, pending, onSubmit }: ForceReleaseDialogProps) {
+  const { t } = useWording()
   const [reason, setReason] = useState('')
 
   const close = (next: boolean) => {
@@ -139,18 +142,14 @@ function ForceReleaseDialog({ open, onOpenChange, pending, onSubmit }: ForceRele
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-md" data-testid={IDS.dialog.root}>
         <DialogHeader>
-          <DialogTitle>Force release to production?</DialogTitle>
-          <DialogDescription>
-            The product moves to production even though its requirements are
-            not fulfilled. The override is recorded in the order history with
-            your name and reason.
-          </DialogDescription>
+          <DialogTitle>{t('products.forceRelease.title')}</DialogTitle>
+          <DialogDescription>{t('products.forceRelease.text')}</DialogDescription>
         </DialogHeader>
         <Textarea
           data-testid={IDS.dialog.reason}
           value={reason}
           onChange={e => setReason(e.target.value)}
-          placeholder="Reason for the emergency release"
+          placeholder={t('products.forceRelease.reason')}
           autoFocus
         />
         <DialogFooter>
@@ -161,7 +160,7 @@ function ForceReleaseDialog({ open, onOpenChange, pending, onSubmit }: ForceRele
             onClick={() => close(false)}
             disabled={pending}
           >
-            Cancel
+            {t('shared.action.cancel')}
           </Button>
           <Button
             type="button"
@@ -175,7 +174,7 @@ function ForceReleaseDialog({ open, onOpenChange, pending, onSubmit }: ForceRele
             onClick={() => void handleSubmit()}
             disabled={pending || reason.trim() === ''}
           >
-            {pending ? '…' : 'Force Release to Production'}
+            {pending ? '…' : t('products.forceRelease.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

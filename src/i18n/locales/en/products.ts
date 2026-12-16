@@ -12,6 +12,26 @@ export const products = {
     text: 'Fill the product in and press Add product. It gets its number once saved.',
   },
   unknownType: 'Unknown product type “{type}” — this build has no form for it.',
+  release: {
+    title: 'Release this product to production?',
+    stockNotice: 'Stock deductions are booked automatically on release.',
+    confirm: 'Release',
+    outOfStock: 'Not enough stock — the product was not released to production',
+    moreOptions: 'More release options',
+  },
+  forceRelease: {
+    menu: 'Force release to Production…',
+    title: 'Force release to production?',
+    text: 'The product moves to production even though its requirements are not fulfilled. The override is recorded in the order history with your name and reason.',
+    reason: 'Reason for the emergency release',
+    submit: 'Force Release to Production',
+  },
+  done: {
+    title: 'Mark product as done?',
+    finishesOrder: 'This is the last open product — the order will be marked as finished.',
+    confirm: 'Mark done',
+  },
+  statusFailed: 'Status could not be updated',
   delete: {
     title: 'Permanently delete this product?',
     confirm: 'Delete product',
