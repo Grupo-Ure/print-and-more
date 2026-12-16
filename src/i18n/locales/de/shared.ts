@@ -2,6 +2,11 @@ import type { Translated } from '../../catalog'
 import type { shared as english } from '../en/shared'
 
 export const shared = {
+  action: {
+    cancel: 'Abbrechen',
+    close: 'Schließen',
+    confirm: 'Bestätigen',
+  },
   date: {
     today: 'Heute',
     tomorrow: 'Morgen',

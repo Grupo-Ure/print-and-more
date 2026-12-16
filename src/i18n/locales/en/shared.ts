@@ -1,5 +1,10 @@
 /** Texts used in more than one part of the app. */
 export const shared = {
+  action: {
+    cancel: 'Cancel',
+    close: 'Close',
+    confirm: 'Confirm',
+  },
   date: {
     today: 'Today',
     tomorrow: 'Tomorrow',
