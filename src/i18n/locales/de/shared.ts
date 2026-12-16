@@ -9,6 +9,7 @@ export const shared = {
     saving: 'Wird gespeichert…',
   },
   field: {
+    name: 'Name',
     email: 'E-Mail',
   },
   loading: 'Wird geladen…',

@@ -35,6 +35,7 @@ function ProfileRow({ label, value }: { label: string; value: React.ReactNode })
 
 /** Name row that flips into an inline input with save/cancel. */
 function EditableNameRow({ user }: { user: UserRow }) {
+  const { t } = useWording()
   const { showError } = useToast()
   const updateName = useUpdateOwnName()
   const [editing, setEditing] = useState(false)
@@ -49,13 +50,13 @@ function EditableNameRow({ user }: { user: UserRow }) {
     }
     updateName.mutate(name, {
       onSuccess: () => setEditing(false),
-      onError: error => showError(failureMessage(error, 'The name could not be saved.')),
+      onError: error => showError(failureMessage(error, t('account.profile.nameNotSaved'))),
     })
   }
 
   return (
     <div className="grid grid-cols-[11rem_minmax(0,1fr)] items-center gap-4 px-4 py-2.5">
-      <span className="text-neutral-500">Name</span>
+      <span className="text-neutral-500">{t('shared.field.name')}</span>
       {editing ? (
         <span className="flex min-w-0 items-center gap-1">
           <Input
@@ -72,7 +73,7 @@ function EditableNameRow({ user }: { user: UserRow }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Save name"
+            aria-label={t('account.profile.saveName')}
             onClick={save}
             disabled={updateName.isPending || !draft.trim()}
           >
@@ -81,7 +82,7 @@ function EditableNameRow({ user }: { user: UserRow }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Cancel"
+            aria-label={t('shared.action.cancel')}
             onClick={() => setEditing(false)}
             disabled={updateName.isPending}
           >
@@ -94,7 +95,7 @@ function EditableNameRow({ user }: { user: UserRow }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Edit name"
+            aria-label={t('account.profile.editName')}
             onClick={() => {
               setDraft(user.name)
               setEditing(true)
@@ -150,7 +151,7 @@ function IdentityCard({ user }: { user: UserRow }) {
     event.target.value = ''
     if (!file) return
     updateAvatar.mutate(file, {
-      onError: error => showError(failureMessage(error, 'The profile picture could not be saved.')),
+      onError: error => showError(failureMessage(error, t('account.profile.pictureNotSaved'))),
     })
   }
 
@@ -165,7 +166,7 @@ function IdentityCard({ user }: { user: UserRow }) {
       />
       <button
         type="button"
-        aria-label="Change profile picture"
+        aria-label={t('account.profile.pictureButton')}
         disabled={busy}
         onClick={() => fileInputRef.current?.click()}
         className="group relative shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -193,7 +194,7 @@ function IdentityCard({ user }: { user: UserRow }) {
           onClick={() => fileInputRef.current?.click()}
           className="cursor-pointer text-primary hover:underline disabled:pointer-events-none disabled:opacity-50"
         >
-          {updateAvatar.isPending ? 'Uploading…' : 'Change picture'}
+          {updateAvatar.isPending ? t('account.profile.uploadingPicture') : t('account.profile.changePicture')}
         </button>
         {user.avatar_url && (
           <button
@@ -201,12 +202,12 @@ function IdentityCard({ user }: { user: UserRow }) {
             disabled={busy}
             onClick={() =>
               removeAvatar.mutate(undefined, {
-                onError: error => showError(failureMessage(error, 'The profile picture could not be removed.')),
+                onError: error => showError(failureMessage(error, t('account.profile.pictureNotRemoved'))),
               })
             }
             className="cursor-pointer text-neutral-500 hover:underline disabled:pointer-events-none disabled:opacity-50"
           >
-            Remove picture
+            {t('account.profile.removePicture')}
           </button>
         )}
       </div>
@@ -231,16 +232,16 @@ export function ProfilePage() {
 
   return (
     <main className="flex w-full flex-col gap-3 p-3">
-      <h1>Profile</h1>
+      <h1>{t('account.profile.title')}</h1>
 
       <div className="grid grid-cols-[20rem_minmax(0,1fr)] items-start gap-3 desktop:grid-cols-[24rem_minmax(0,1fr)]">
         <IdentityCard user={user} />
 
         <section className="rounded-md border border-neutral-200">
           <div className="border-b border-neutral-200 px-4 py-3">
-            <h2 className="font-semibold">Account details</h2>
+            <h2 className="font-semibold">{t('account.profile.details')}</h2>
             <p className="text-xs text-neutral-500 desktop:text-sm">
-              Email and role are managed by an admin.
+              {t('account.profile.managedByAdmin')}
             </p>
           </div>
 
@@ -248,17 +249,17 @@ export function ProfilePage() {
           <div className="divide-y divide-neutral-100 py-1 text-base desktop:text-lg">
             <EditableNameRow user={user} />
             <LanguageRow user={user} />
-            <ProfileRow label="Email" value={user.email} />
-            <ProfileRow label="Role" value={roleLabel(t, user.role)} />
+            <ProfileRow label={t('shared.field.email')} value={user.email} />
+            <ProfileRow label={t('account.profile.role')} value={roleLabel(t, user.role)} />
             <ProfileRow
-              label="Member since"
+              label={t('account.profile.memberSince')}
               value={formatDateNumeric(user.created_at, language)}
             />
           </div>
 
           <div className="border-t border-neutral-200 px-4 py-3">
             <Button type="button" variant="outline" onClick={() => setPasswordDialogOpen(true)}>
-              Change password
+              {t('account.password.change')}
             </Button>
           </div>
         </section>
