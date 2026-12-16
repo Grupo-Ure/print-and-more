@@ -10,6 +10,13 @@ export const shared = {
     search: 'Search product…',
     notFound: 'No products found',
   },
+  recordPicker: {
+    label: 'Record',
+    all: 'Every record',
+    search: 'Order number, customer, stock item, file…',
+    typeToSearch: 'Type to search',
+    notFound: 'No records found',
+  },
   log: {
     openProduct: 'Open this product',
   },

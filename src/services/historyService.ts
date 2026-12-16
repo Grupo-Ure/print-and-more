@@ -1,7 +1,6 @@
 import { addDays, parse } from 'date-fns'
 import { supabase } from '../supabase'
 import type { Database, Json } from '../types/supabase'
-import { stampModelLabel } from '../lib/historySentences'
 
 export type HistoryEvent = Database['public']['Enums']['history_event']
 
@@ -33,11 +32,13 @@ export type HistoryFeedRow = HistoryRow & {
 }
 
 /** A record the History page can be narrowed to: an order, a customer, a stock item or a file. */
-export type HistoryRecord = {
-  kind: 'order' | 'customer' | 'stampModel' | 'textileVariant' | 'file'
-  id: string
-  label: string
-}
+export type HistoryRecord =
+  | { kind: 'order'; id: string; orderNumber: string; customerName: string | null }
+  | { kind: 'customer'; id: string; name: string }
+  | { kind: 'stampModel'; id: string; name: string; color: string | null }
+  /** `name` is the model with the variant's colour and size. */
+  | { kind: 'textileVariant'; id: string; name: string }
+  | { kind: 'file'; id: string; name: string; orderNumber: string | null }
 
 export type HistoryFeedFilter = {
   /** First day, `YYYY-MM-DD` (local), or empty. */
@@ -46,7 +47,7 @@ export type HistoryFeedFilter = {
   to: string
   userId: string | null
   event: HistoryEvent | null
-  record: HistoryRecord | null
+  record: Pick<HistoryRecord, 'kind' | 'id'> | null
   /** One product of the record's order (the order's History tab), or null. */
   productId: string | null
 }
@@ -169,23 +170,26 @@ class HistoryService {
       ...(orders.data ?? []).map(order => ({
         kind: 'order' as const,
         id: order.id,
-        label: [`Order ${order.order_number}`, order.customers?.name].filter(Boolean).join(' · '),
+        orderNumber: order.order_number,
+        customerName: order.customers?.name ?? null,
       })),
-      ...(customers.data ?? []).map(customer => ({ kind: 'customer' as const, id: customer.id, label: customer.name })),
+      ...(customers.data ?? []).map(customer => ({ kind: 'customer' as const, id: customer.id, name: customer.name })),
       ...(stampModels.data ?? []).map(model => ({
         kind: 'stampModel' as const,
         id: model.id,
-        label: stampModelLabel(model),
+        name: model.name,
+        color: model.color,
       })),
       ...(variants.data ?? []).map(variant => ({
         kind: 'textileVariant' as const,
         id: variant.id,
-        label: [variant.textile_models?.name, variant.color, variant.size].filter(Boolean).join(' · '),
+        name: [variant.textile_models?.name, variant.color, variant.size].filter(Boolean).join(' · '),
       })),
       ...(files.data ?? []).map(file => ({
         kind: 'file' as const,
         id: file.id,
-        label: [file.display_name, file.orders ? `order ${file.orders.order_number}` : null].filter(Boolean).join(' · '),
+        name: file.display_name,
+        orderNumber: file.orders?.order_number ?? null,
       })),
     ]
   }

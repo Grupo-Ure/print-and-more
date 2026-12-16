@@ -44,8 +44,7 @@ export function useOrderHistoryFeed(orderId: string, filter: OrderHistoryFilter)
   return useInfiniteQuery({
     queryKey: historyKeys.orderFeed(orderId, filter),
     queryFn: ({ pageParam }) =>
-      // The label is how the History page names its pick; nothing shows this one.
-      historyService.listEntries({ ...filter, record: { kind: 'order', id: orderId, label: '' } }, pageParam),
+      historyService.listEntries({ ...filter, record: { kind: 'order', id: orderId } }, pageParam),
     initialPageParam: null as HistoryCursor | null,
     getNextPageParam: nextHistoryCursor,
   })

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { RotateCcw } from 'lucide-react'
-import type { HistoryFeedFilter, HistoryFeedRow } from '../services/historyService'
+import type { HistoryFeedFilter, HistoryFeedRow, HistoryRecord } from '../services/historyService'
 import { useWording } from '../i18n/useWording'
 import { useHistoryFeed } from '../queries/historyQueries'
 import { useIsAdmin, useUsers } from '../queries/userQueries'
@@ -24,7 +24,10 @@ import { TEST_IDS } from '@e2e/support/testIds'
 const IDS = TEST_IDS.historyPage
 const FILTER_IDS = IDS.filters
 
-const NO_FILTER: HistoryFeedFilter = { from: '', to: '', userId: null, event: null, record: null, productId: null }
+/** The filter as the page holds it: the record whole, so its picker can name it. */
+type PageFilter = HistoryFeedFilter & { record: HistoryRecord | null }
+
+const NO_FILTER: PageFilter = { from: '', to: '', userId: null, event: null, record: null, productId: null }
 
 /**
  * The whole history, for admins: every entry, whatever it concerns — the
@@ -46,7 +49,7 @@ export function HistoryPage() {
 }
 
 function HistoryFeed() {
-  const [filter, setFilter] = useState<HistoryFeedFilter>(NO_FILTER)
+  const [filter, setFilter] = useState<PageFilter>(NO_FILTER)
   const feed = useHistoryFeed(filter)
   const { data: users } = useUsers()
   const { navigate, setActiveOrder, openProductInOrders } = useNavigation()

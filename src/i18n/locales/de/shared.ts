@@ -12,6 +12,13 @@ export const shared = {
     search: 'Produkt suchen…',
     notFound: 'Keine Produkte gefunden',
   },
+  recordPicker: {
+    label: 'Datensatz',
+    all: 'Alle Datensätze',
+    search: 'Auftragsnummer, Kunde, Lagerartikel, Datei…',
+    typeToSearch: 'Suchbegriff eingeben',
+    notFound: 'Keine Datensätze gefunden',
+  },
   log: {
     openProduct: 'Dieses Produkt öffnen',
   },
