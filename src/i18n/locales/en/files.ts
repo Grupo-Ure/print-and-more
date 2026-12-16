@@ -34,11 +34,16 @@ export const files = {
     remove: 'The file could not be removed.',
     removeShown:
       'This file was shown to the customer in an approval round and stays with the order as its record.',
+    upload: 'The file could not be uploaded.',
+    ofFile: '{fileName}: {cause}',
   },
   desktopOnly: {
     link: 'Linking files requires the desktop app.',
     linkDropped: 'Linking dropped files requires the desktop app.',
     open: 'Opening files requires the desktop app.',
+    requestApproval: 'Requesting an approval requires the desktop app.',
+    requestApprovalNotice:
+      'Requesting an approval requires the desktop app: only it can read the files from the share.',
   },
   picker: {
     addArtwork: 'Add artwork',
@@ -48,5 +53,27 @@ export const files = {
     apply: 'Apply {fileName}',
     empty: 'No files are linked to this order yet.',
     emptyHint: 'Drop the artwork on the first tab to link it.',
+  },
+  approval: {
+    request: 'Request approval',
+    linkProofFirst: 'Link the proof to this product first',
+    onlyInPrepress: 'An approval can be requested while the product is in pre-press',
+  },
+  approvalRequest: {
+    title: 'Request customer approval',
+    text: 'The product moves to {status} and is locked — specification, deadline, delivery and priority — until the customer answers, the link expires or the request is withdrawn.',
+    files: 'Files to approve',
+    message: 'Note to the customer (optional)',
+    mail: 'Email the customer',
+    noEmail: 'The customer has no email address.',
+    notMailedHint: 'Show the proof another way and record the answer here.',
+    outOfStock: 'Not enough stock to release this product. Nothing is set aside while it waits:',
+    shortItem: '{item} — {available} of {required} in stock',
+    submit: 'Send request',
+    submitAnyway: 'Send anyway',
+    submitting: 'Sending…',
+    done: 'Approval requested',
+    doneMailed: 'Approval requested — the customer is mailed',
+    failed: 'The request could not be sent.',
   },
 } as const

@@ -1,3 +1,4 @@
+import i18next from 'i18next'
 import { failureReason, UserMessageError } from '../lib/failureMessage'
 import { reportError } from '../lib/sentry'
 import { supabase } from '../supabase'
@@ -56,7 +57,7 @@ export class ApprovalProofError extends UserMessageError {
   readonly fileName: string
 
   constructor(fileName: string, cause: string) {
-    super(`${fileName}: ${cause}`)
+    super(i18next.t('files.failed.ofFile', { fileName, cause }))
     this.name = 'ApprovalProofError'
     this.fileName = fileName
   }
@@ -65,7 +66,7 @@ export class ApprovalProofError extends UserMessageError {
 /** Asking for an approval needs the desktop app: only it can read the file off the share. */
 export class DesktopAppRequiredError extends UserMessageError {
   constructor() {
-    super('Requesting an approval requires the desktop app.')
+    super(i18next.t('files.desktopOnly.requestApproval'))
     this.name = 'DesktopAppRequiredError'
   }
 }
@@ -179,7 +180,7 @@ class ApprovalRequestService {
         if (uploadError) {
           if (failureReason(uploadError) != null) throw uploadError
           reportError(uploadError, { proof: file.display_name })
-          throw new ApprovalProofError(file.display_name, 'The file could not be uploaded.')
+          throw new ApprovalProofError(file.display_name, i18next.t('files.failed.upload'))
         }
         storedPaths.push(path)
       }

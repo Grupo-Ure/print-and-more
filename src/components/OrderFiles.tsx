@@ -401,13 +401,13 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                 canRequest
                   ? undefined
                   : productFiles.length === 0
-                    ? 'Link the proof to this product first'
-                    : 'An approval can be requested while the product is in pre-press'
+                    ? t('files.approval.linkProofFirst')
+                    : t('files.approval.onlyInPrepress')
               }
               onClick={() => setRequestDialogOpen(true)}
             >
               <Send />
-              Request approval
+              {t('files.approval.request')}
             </Button>
           }
         />

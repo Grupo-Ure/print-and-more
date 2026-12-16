@@ -35,11 +35,16 @@ export const files = {
     save: 'Die Datei konnte nicht gespeichert werden.',
     remove: 'Die Datei konnte nicht entfernt werden.',
     removeShown: 'Diese Datei wurde dem Kunden in einer Freigaberunde gezeigt und bleibt als Nachweis beim Auftrag.',
+    upload: 'Die Datei konnte nicht hochgeladen werden.',
+    ofFile: '{fileName}: {cause}',
   },
   desktopOnly: {
     link: 'Zum Verknüpfen von Dateien wird die Desktop-App benötigt.',
     linkDropped: 'Zum Verknüpfen abgelegter Dateien wird die Desktop-App benötigt.',
     open: 'Zum Öffnen von Dateien wird die Desktop-App benötigt.',
+    requestApproval: 'Für eine Freigabeanfrage wird die Desktop-App benötigt.',
+    requestApprovalNotice:
+      'Für eine Freigabeanfrage wird die Desktop-App benötigt: Nur sie kann die Dateien vom Netzlaufwerk lesen.',
   },
   picker: {
     addArtwork: 'Druckdaten hinzufügen',
@@ -49,5 +54,28 @@ export const files = {
     apply: '{fileName} übernehmen',
     empty: 'Mit diesem Auftrag sind noch keine Dateien verknüpft.',
     emptyHint: 'Legen Sie die Druckdaten im ersten Tab ab, um sie zu verknüpfen.',
+  },
+  approval: {
+    request: 'Freigabe anfragen',
+    linkProofFirst: 'Verknüpfen Sie zuerst den Korrekturabzug mit diesem Produkt',
+    onlyInPrepress: 'Eine Freigabe kann angefragt werden, solange das Produkt in PrePress ist',
+  },
+  approvalRequest: {
+    title: 'Kundenfreigabe anfragen',
+    text: 'Das Produkt wechselt in den Status „{status}“ und ist gesperrt — Spezifikation, Termin, Lieferart und Priorität —, bis der Kunde antwortet, der Link abläuft oder die Anfrage zurückgezogen wird.',
+    files: 'Freizugebende Dateien',
+    message: 'Nachricht an den Kunden (optional)',
+    mail: 'Kunden per E-Mail benachrichtigen',
+    noEmail: 'Der Kunde hat keine E-Mail-Adresse.',
+    notMailedHint: 'Zeigen Sie den Korrekturabzug auf anderem Weg und erfassen Sie die Antwort hier.',
+    outOfStock:
+      'Der Bestand reicht nicht, um dieses Produkt freizugeben. Während es wartet, wird nichts reserviert:',
+    shortItem: '{item} — {available} von {required} auf Lager',
+    submit: 'Anfrage senden',
+    submitAnyway: 'Trotzdem senden',
+    submitting: 'Wird gesendet…',
+    done: 'Freigabe angefragt',
+    doneMailed: 'Freigabe angefragt — der Kunde erhält eine E-Mail',
+    failed: 'Die Anfrage konnte nicht gesendet werden.',
   },
 } satisfies Translated<typeof english>

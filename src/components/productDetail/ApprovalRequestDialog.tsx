@@ -3,6 +3,9 @@ import { FileText, TriangleAlert } from 'lucide-react'
 import type { FileRow } from '../../services/fileService'
 import type { StockShortage } from '../../services/productionReleaseService'
 import { useCreateApprovalRequest } from '../../queries/approvalQueries'
+import { glossaryLabel } from '../../i18n/glossary'
+import { fillSlots } from '../../i18n/slots'
+import { useWording } from '../../i18n/useWording'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
 import {
@@ -55,6 +58,7 @@ export function ApprovalRequestDialog({
   customerEmail: string | null
   onClose: () => void
 }) {
+  const { t } = useWording()
   const createRequest = useCreateApprovalRequest()
   const { showSuccess } = useToast()
   const [selected, setSelected] = useState<Set<string>>(() => new Set(preselectedFileIds))
@@ -85,11 +89,11 @@ export function ApprovalRequestDialog({
       { orderId, productId, files: chosen, message: message.trim() || null, mailed: mailed && canMail },
       {
         onSuccess: () => {
-          showSuccess(mailed && canMail ? 'Approval requested — the customer is mailed' : 'Approval requested')
+          showSuccess(mailed && canMail ? t('files.approvalRequest.doneMailed') : t('files.approvalRequest.done'))
           onClose()
         },
         // A proof that could not be read or stored names its file; a refusal with a reason says it.
-        onError: cause => setError(failureMessage(cause, 'The request could not be sent.')),
+        onError: cause => setError(failureMessage(cause, t('files.approvalRequest.failed'))),
       },
     )
   }
@@ -98,15 +102,16 @@ export function ApprovalRequestDialog({
     <Dialog open onOpenChange={open => !open && onClose()}>
       <DialogContent data-testid={IDS.root} className="flex max-h-[80vh] flex-col sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Request customer approval</DialogTitle>
+          <DialogTitle>{t('files.approvalRequest.title')}</DialogTitle>
           <DialogDescription>
-            The product moves to <em>Awaiting approval</em> and is locked — specification, deadline, delivery and
-            priority — until the customer answers, the link expires or the request is withdrawn.
+            {fillSlots(slots => t('files.approvalRequest.text', slots), {
+              status: <em key="status">{glossaryLabel(t, 'productStatus', 'AWAITING_APPROVAL')}</em>,
+            })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <ul className="flex flex-col gap-1" aria-label="Files to approve">
+          <ul className="flex flex-col gap-1" aria-label={t('files.approvalRequest.files')}>
             {files.map(file => {
               const isChecked = selected.has(file.id)
               const inputId = `${IDS.file}-${file.id}`
@@ -131,7 +136,7 @@ export function ApprovalRequestDialog({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={IDS.message}>Note to the customer (optional)</Label>
+          <Label htmlFor={IDS.message}>{t('files.approvalRequest.message')}</Label>
           <Textarea
             id={IDS.message}
             data-testid={IDS.message}
@@ -150,10 +155,10 @@ export function ApprovalRequestDialog({
             onCheckedChange={checked => setMailed(checked === true)}
           />
           <label htmlFor={IDS.mailed} className="text-sm select-none">
-            Email the customer
-            {!canMail && <span className="block text-xs text-muted-foreground">The customer has no email address.</span>}
+            {t('files.approvalRequest.mail')}
+            {!canMail && <span className="block text-xs text-muted-foreground">{t('files.approvalRequest.noEmail')}</span>}
             {canMail && !mailed && (
-              <span className="block text-xs text-muted-foreground">Show the proof another way and record the answer here.</span>
+              <span className="block text-xs text-muted-foreground">{t('files.approvalRequest.notMailedHint')}</span>
             )}
           </label>
         </div>
@@ -166,11 +171,15 @@ export function ApprovalRequestDialog({
           >
             <TriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden />
             <div className="flex flex-col gap-1">
-              <p>Not enough stock to release this product. Nothing is set aside while it waits:</p>
+              <p>{t('files.approvalRequest.outOfStock')}</p>
               <ul className="list-disc pl-4">
                 {shortTargets.map(shortage => (
                   <li key={shortage.targetId} data-testid={IDS.shortage} data-target-id={shortage.targetId}>
-                    {shortage.targetLabel} — {shortage.available} of {shortage.required} in stock
+                    {t('files.approvalRequest.shortItem', {
+                      item: shortage.targetLabel,
+                      available: shortage.available,
+                      required: shortage.required,
+                    })}
                   </li>
                 ))}
               </ul>
@@ -180,7 +189,7 @@ export function ApprovalRequestDialog({
 
         {!hasBridge && (
           <p data-testid={IDS.desktopRequired} className="text-sm text-destructive">
-            Requesting an approval requires the desktop app: only it can read the files from the share.
+            {t('files.desktopOnly.requestApprovalNotice')}
           </p>
         )}
         {error && (
@@ -191,7 +200,7 @@ export function ApprovalRequestDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" data-testid={IDS.cancel} onClick={onClose}>
-            Cancel
+            {t('shared.action.cancel')}
           </Button>
           <Button
             type="button"
@@ -200,7 +209,11 @@ export function ApprovalRequestDialog({
             disabled={chosen.length === 0 || !hasBridge || createRequest.isPending}
             onClick={handleSubmit}
           >
-            {createRequest.isPending ? 'Sending…' : isShort ? 'Send anyway' : 'Send request'}
+            {createRequest.isPending
+              ? t('files.approvalRequest.submitting')
+              : isShort
+                ? t('files.approvalRequest.submitAnyway')
+                : t('files.approvalRequest.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>
