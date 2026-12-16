@@ -24,9 +24,9 @@ type DeadlinePickerProps = {
 
 export function DeadlinePicker({ value, onChange, disabled = false, label, testId, calendarTestId }: DeadlinePickerProps) {
   const [open, setOpen] = useState(false)
-  const { language } = useWording()
+  const { t, language } = useWording()
   const selectedDate = value ? parse(value, 'yyyy-MM-dd', new Date()) : undefined
-  const triggerLabel = selectedDate ? formatDateLong(selectedDate, language) : 'No deadline'
+  const triggerLabel = selectedDate ? formatDateLong(selectedDate, language) : t('shared.deadline.none')
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -35,8 +35,8 @@ export function DeadlinePicker({ value, onChange, disabled = false, label, testI
         <Button
           variant="combobox"
           size="sm"
-          title="Deadline"
-          aria-label="Deadline"
+          title={t('glossary.term.deadline')}
+          aria-label={t('glossary.term.deadline')}
           data-testid={testId}
           data-value={value || undefined}
           disabled={disabled}

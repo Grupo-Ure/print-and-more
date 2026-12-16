@@ -7,6 +7,22 @@ export const shared = {
     tomorrow: 'Morgen',
     yesterday: 'Gestern',
   },
+  deadline: {
+    none: 'Kein Termin',
+    exact: 'Termin: {date}',
+    dueOn: 'Fällig am {date}',
+    due: 'Fällig {day}',
+    today: 'heute',
+    tomorrow: 'morgen',
+    yesterday: 'gestern',
+  },
+  closed: {
+    justNow: '{status} gerade eben',
+    minutesAgo: '{status} vor {minutes} Min.',
+    today: '{status} heute um {time} Uhr',
+    yesterday: '{status} gestern um {time} Uhr',
+    on: '{status} am {date}',
+  },
   productPicker: {
     all: 'Alle Produkte',
     search: 'Produkt suchen…',

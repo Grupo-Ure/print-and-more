@@ -5,6 +5,22 @@ export const shared = {
     tomorrow: 'Tomorrow',
     yesterday: 'Yesterday',
   },
+  deadline: {
+    none: 'No deadline',
+    exact: 'Deadline: {date}',
+    dueOn: 'Due {date}',
+    due: 'Due {day}',
+    today: 'today',
+    tomorrow: 'tomorrow',
+    yesterday: 'yesterday',
+  },
+  closed: {
+    justNow: '{status} just now',
+    minutesAgo: '{status} {minutes} min ago',
+    today: '{status} today at {time}',
+    yesterday: '{status} yesterday at {time}',
+    on: '{status} on {date}',
+  },
   productPicker: {
     all: 'All products',
     search: 'Search product…',

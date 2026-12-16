@@ -156,7 +156,7 @@ function OrderSidebarItem({
         </div>
         {order.status === 'FINISHED' || order.status === 'BILLED' ? (
           <ClosedDate
-            label={order.status === 'FINISHED' ? 'Finished' : 'Billed'}
+            status={order.status}
             at={closedAt(order)}
             testId={IDS.rowDeadline}
           />
