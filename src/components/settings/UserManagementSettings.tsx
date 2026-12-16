@@ -11,7 +11,7 @@ import {
   useUsers,
 } from '../../queries/userQueries'
 import type { UserRow } from '../../services/userService'
-import { ROLE_LABELS } from '../../lib/roleLabels'
+import { roleLabel } from '../../lib/roleLabels'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -91,6 +91,7 @@ function CreateAccountDialog({
 }
 
 function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+  const { t } = useWording()
   const { showError, showSuccess } = useToast()
   const createUser = useCreateUser()
   const [form, setForm] = useState(CREATE_FORM_INITIAL)
@@ -162,8 +163,8 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="EMPLOYEE">{ROLE_LABELS.EMPLOYEE}</SelectItem>
-              <SelectItem value="ADMIN">{ROLE_LABELS.ADMIN}</SelectItem>
+              <SelectItem value="EMPLOYEE">{roleLabel(t, 'EMPLOYEE')}</SelectItem>
+              <SelectItem value="ADMIN">{roleLabel(t, 'ADMIN')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -193,7 +194,7 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
  * Function enforce the rules.
  */
 export function UserManagementSettings() {
-  const { language } = useWording()
+  const { t, language } = useWording()
   const { showError, showSuccess } = useToast()
   const confirm = useConfirm()
 
@@ -225,7 +226,7 @@ export function UserManagementSettings() {
     updateRole.mutate(
       { id: target.id, role },
       {
-        onSuccess: () => showSuccess(`${target.name} is now ${ROLE_LABELS[role]}`),
+        onSuccess: () => showSuccess(`${target.name} is now ${roleLabel(t, role)}`),
         onError: err => showError(failureMessage(err, 'The role could not be changed.')),
       },
     )
@@ -315,8 +316,8 @@ export function UserManagementSettings() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="EMPLOYEE">{ROLE_LABELS.EMPLOYEE}</SelectItem>
-                        <SelectItem value="ADMIN">{ROLE_LABELS.ADMIN}</SelectItem>
+                        <SelectItem value="EMPLOYEE">{roleLabel(t, 'EMPLOYEE')}</SelectItem>
+                        <SelectItem value="ADMIN">{roleLabel(t, 'ADMIN')}</SelectItem>
                       </SelectContent>
                     </Select>
                   ) : (
@@ -325,7 +326,7 @@ export function UserManagementSettings() {
                       data-value={user.role}
                       variant={user.role === 'EMPLOYEE' ? 'secondary' : 'default'}
                     >
-                      {ROLE_LABELS[user.role]}
+                      {roleLabel(t, user.role)}
                     </Badge>
                   )}
                 </TableCell>

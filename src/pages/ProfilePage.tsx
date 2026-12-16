@@ -15,7 +15,7 @@ import {
 } from '../queries/userQueries'
 import { useWording } from '../i18n/useWording'
 import { formatDateNumeric } from '../lib/formatDate'
-import { ROLE_LABELS } from '../lib/roleLabels'
+import { roleLabel } from '../lib/roleLabels'
 import type { UserRow } from '../services/userService'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -137,6 +137,7 @@ function LanguageRow({ user }: { user: UserRow }) {
  * name, email, role badge, and the change/remove picture actions.
  */
 function IdentityCard({ user }: { user: UserRow }) {
+  const { t } = useWording()
   const { showError } = useToast()
   const updateAvatar = useUpdateOwnAvatar()
   const removeAvatar = useRemoveOwnAvatar()
@@ -183,7 +184,7 @@ function IdentityCard({ user }: { user: UserRow }) {
       </div>
       <div className="w-full truncate text-sm text-neutral-500 desktop:text-base">{user.email}</div>
       <Badge variant={user.role === 'EMPLOYEE' ? 'secondary' : 'default'} className="mt-3">
-        {ROLE_LABELS[user.role]}
+        {roleLabel(t, user.role)}
       </Badge>
       <div className="mt-4 flex gap-3 text-sm">
         <button
@@ -219,7 +220,7 @@ function IdentityCard({ user }: { user: UserRow }) {
  * Full-width like the stock pages: identity card beside the account details.
  */
 export function ProfilePage() {
-  const { language } = useWording()
+  const { t, language } = useWording()
   const { session, loading: sessionLoading } = useSupabaseSession()
   const { data: user, isLoading: userLoading } = useCurrentUser()
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
@@ -248,7 +249,7 @@ export function ProfilePage() {
             <EditableNameRow user={user} />
             <LanguageRow user={user} />
             <ProfileRow label="Email" value={user.email} />
-            <ProfileRow label="Role" value={ROLE_LABELS[user.role]} />
+            <ProfileRow label="Role" value={roleLabel(t, user.role)} />
             <ProfileRow
               label="Member since"
               value={formatDateNumeric(user.created_at, language)}
