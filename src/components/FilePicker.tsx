@@ -19,6 +19,7 @@ import { FileText, Plus, Upload } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { FileRow } from '../services/fileService'
 import { useFileLinking } from '../hooks/useFileLinking'
+import { useWording } from '../i18n/useWording'
 import { Button } from './ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { TEST_IDS } from '@e2e/support/testIds'
@@ -59,6 +60,7 @@ export function FilePicker({
   /** Files picked: linked artwork (one call per drop or browse) or one order file. */
   onPick: (fileIds: string[]) => void
 }) {
+  const { t } = useWording()
   const { pickAndLink, linkDropped } = useFileLinking(orderId)
   const [expanded, setExpanded] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
@@ -94,10 +96,12 @@ export function FilePicker({
     <Tabs defaultValue="drop" data-testid={IDS.root} className="gap-0 overflow-hidden rounded-md border">
       <TabsList className="w-full rounded-none border-b">
         <TabsTrigger value="drop" data-testid={IDS.dropTab} className="text-sm">
-          Add artwork
+          {t('files.picker.addArtwork')}
         </TabsTrigger>
         <TabsTrigger value="files" data-testid={IDS.filesTab} className="text-sm">
-          Order files{orderFiles.length > 0 ? ` (${orderFiles.length})` : ''}
+          {orderFiles.length > 0
+            ? t('files.picker.orderFilesCount', { count: orderFiles.length })
+            : t('files.picker.orderFiles')}
         </TabsTrigger>
         {extraTabs.map(tab => (
           <TabsTrigger key={tab.value} value={tab.value} data-testid={tab.triggerTestId} className="text-sm">
@@ -109,7 +113,7 @@ export function FilePicker({
         <button
           type="button"
           data-testid={IDS.dropZone}
-          title="Click to browse, or drop files here"
+          title={t('files.link.browseOrDrop')}
           onClick={() => void pickAndLink().then(pickLinked)}
           onDragEnter={event => {
             event.preventDefault()
@@ -130,15 +134,15 @@ export function FilePicker({
           )}
         >
           <Upload className="size-5" aria-hidden />
-          Drop artwork here or click to browse
+          {t('files.picker.dropArtwork')}
         </button>
       </TabsContent>
       <TabsContent value="files">
         {orderFiles.length === 0 ? (
           <div className="flex min-h-28 flex-col items-center justify-center gap-1 px-4 text-center text-sm text-muted-foreground">
             <FileText className="size-5" aria-hidden />
-            <p>No files are linked to this order yet.</p>
-            <p className="text-xs">Drop the artwork on the first tab to link it.</p>
+            <p>{t('files.picker.empty')}</p>
+            <p className="text-xs">{t('files.picker.emptyHint')}</p>
           </div>
         ) : (
           <ul className="min-h-28 divide-y">
@@ -151,7 +155,7 @@ export function FilePicker({
                     data-testid={IDS.file}
                     data-file-id={file.id}
                     disabled={picked}
-                    title={picked ? file.display_name : `Apply ${file.display_name}`}
+                    title={picked ? file.display_name : t('files.picker.apply', { fileName: file.display_name })}
                     onClick={() => {
                       onPick([file.id])
                       fold()
