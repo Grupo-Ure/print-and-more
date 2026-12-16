@@ -7,9 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TEST_IDS } from '@e2e/support/testIds'
 import logo from '../assets/pam-logo-full.svg'
+import { useWording } from '../i18n/useWording'
 import { failureMessage } from '../lib/failureMessage'
-
-const GOOGLE_SIGN_IN_FAILED = 'Sign-in with Google failed. Please try again.'
 
 // Brand mark — the fixed Google colours are required by their branding rules,
 // so this is a deliberate exception to the CSS-variable colour system.
@@ -37,6 +36,7 @@ function GoogleIcon({ className }: { className?: string }) {
 }
 
 export function Login() {
+  const { t } = useWording()
   const queryClient = useQueryClient()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -55,7 +55,7 @@ export function Login() {
       // everything to refetch under the new session.
       void queryClient.invalidateQueries()
     } catch (err) {
-      setLoginError(failureMessage(err, 'Sign-in failed. Please try again.'))
+      setLoginError(failureMessage(err, t('account.signIn.failed')))
       setSubmitting(false)
     }
   }
@@ -68,7 +68,7 @@ export function Login() {
 
     return bridge.deepLinks.onAuthCallback(result => {
       if (!result.ok) {
-        setLoginError(failureMessage(new Error(result.error), GOOGLE_SIGN_IN_FAILED))
+        setLoginError(failureMessage(new Error(result.error), t('account.signIn.googleFailed')))
         setRedirecting(false)
         return
       }
@@ -77,12 +77,12 @@ export function Login() {
           await authService.completeOAuthSignIn(result.code)
           void queryClient.invalidateQueries()
         } catch (err) {
-          setLoginError(failureMessage(err, GOOGLE_SIGN_IN_FAILED))
+          setLoginError(failureMessage(err, t('account.signIn.googleFailed')))
           setRedirecting(false)
         }
       })()
     })
-  }, [queryClient])
+  }, [queryClient, t])
 
   async function handleGoogleLogin() {
     setLoginError('')
@@ -92,7 +92,7 @@ export function Login() {
       // cleared on failure.
       await authService.signInWithGoogle()
     } catch (err) {
-      setLoginError(failureMessage(err, GOOGLE_SIGN_IN_FAILED))
+      setLoginError(failureMessage(err, t('account.signIn.googleFailed')))
       setRedirecting(false)
     }
   }
@@ -115,9 +115,9 @@ export function Login() {
         </div>
 
         <div className="text-center">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Welcome back</h1>
+          <h1 className="text-xl font-bold tracking-tight text-foreground">{t('account.signIn.title')}</h1>
           <p className="text-sm font-normal text-muted-foreground">
-            Sign in to your workspace to continue
+            {t('account.signIn.text')}
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export function Login() {
           className="flex flex-col gap-4 rounded-md border border-neutral-200 bg-white p-6 shadow-sm"
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="login-email">Email</Label>
+            <Label htmlFor="login-email">{t('shared.field.email')}</Label>
             <Input
               id="login-email"
               data-testid={TEST_IDS.login.email}
@@ -135,7 +135,7 @@ export function Login() {
               autoComplete="email"
               autoFocus
               required
-              placeholder="you@example.com"
+              placeholder={t('account.signIn.emailExample')}
               value={email}
               onChange={e => setEmail(e.target.value)}
               aria-invalid={loginError ? true : undefined}
@@ -143,7 +143,7 @@ export function Login() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="login-password">Password</Label>
+            <Label htmlFor="login-password">{t('account.signIn.password')}</Label>
             <Input
               id="login-password"
               data-testid={TEST_IDS.login.password}
@@ -174,12 +174,12 @@ export function Login() {
             disabled={submitting || redirecting}
             className="mt-1"
           >
-            {submitting ? 'Signing in…' : 'Sign in'}
+            {submitting ? t('account.signIn.submitting') : t('account.signIn.submit')}
           </Button>
 
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-neutral-200" />
-            <span className="text-xs text-muted-foreground">or</span>
+            <span className="text-xs text-muted-foreground">{t('account.signIn.or')}</span>
             <span className="h-px flex-1 bg-neutral-200" />
           </div>
 
@@ -193,7 +193,7 @@ export function Login() {
             onClick={handleGoogleLogin}
           >
             <GoogleIcon className="size-4" />
-            {redirecting ? 'Redirecting…' : 'Sign in with Google'}
+            {redirecting ? t('account.signIn.redirecting') : t('account.signIn.google')}
           </Button>
         </form>
       </div>

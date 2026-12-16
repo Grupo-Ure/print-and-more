@@ -7,6 +7,9 @@ export const shared = {
     close: 'Schließen',
     confirm: 'Bestätigen',
   },
+  field: {
+    email: 'E-Mail',
+  },
   loading: 'Wird geladen…',
   date: {
     today: 'Heute',

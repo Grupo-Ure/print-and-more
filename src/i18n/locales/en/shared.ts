@@ -5,6 +5,9 @@ export const shared = {
     close: 'Close',
     confirm: 'Confirm',
   },
+  field: {
+    email: 'Email',
+  },
   loading: 'Loading…',
   date: {
     today: 'Today',
