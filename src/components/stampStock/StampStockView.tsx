@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Archive, ArchiveRestore, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useToast } from '../Toast'
 import { useConfirm } from '../ConfirmDialog'
-import { REFILL_INK_COLORS, STAMP_COLOR_LABELS } from '../../types/stamp'
+import { glossaryLabel } from '../../i18n/glossary'
+import { useWording } from '../../i18n/useWording'
+import { REFILL_INK_COLORS } from '../../types/stamp'
 import {
   useBookStampStock,
   useSaveStampMinimumStock,
@@ -39,7 +42,7 @@ import {
 } from './stampStockShared'
 import { describeFailure, failureMessage } from '../../lib/failureMessage'
 
-const REORDER_COLUMNS: StockColumn<OrderListRow>[] = [
+const reorderColumns = (t: TFunction): StockColumn<OrderListRow>[] => [
   { key: 'name', header: 'Name', render: row => row.name, cellClassName: 'font-semibold' },
   {
     key: 'article_number',
@@ -48,7 +51,7 @@ const REORDER_COLUMNS: StockColumn<OrderListRow>[] = [
     cellClassName: 'text-muted-foreground',
   },
   { key: 'type', header: 'Type', render: row => typeLabel(row.type) },
-  { key: 'color', header: 'Colour', render: row => colorLabel(row.color) },
+  { key: 'color', header: 'Colour', render: row => colorLabel(t, row.color) },
   { key: 'stock', header: 'Stock', align: 'right', render: row => row.stock },
   { key: 'open', header: 'Open orders', align: 'right', render: row => row.openQuantity },
   { key: 'min_stock', header: 'Min. stock', align: 'right', render: row => row.min_stock },
@@ -67,6 +70,7 @@ const REORDER_COLUMNS: StockColumn<OrderListRow>[] = [
  * movement history in dialogs.
  */
 export function StampStockView() {
+  const { t } = useWording()
   const { showError } = useToast()
   const confirm = useConfirm()
   const {
@@ -153,10 +157,10 @@ export function StampStockView() {
   const clipboardText = useMemo(() => {
     const header = 'Article number | Name | Colour | Quantity'
     const body = reorderRows
-      .map(row => `${row.article_number ?? '—'} | ${row.name} | ${colorLabel(row.color)} | ${row.orderQuantity}`)
+      .map(row => `${row.article_number ?? '—'} | ${row.name} | ${colorLabel(t, row.color)} | ${row.orderQuantity}`)
       .join('\n')
     return body ? `${header}\n${body}` : header
-  }, [reorderRows])
+  }, [reorderRows, t])
 
   const columns: StockColumn<StampModelRow>[] = [
     {
@@ -185,7 +189,7 @@ export function StampStockView() {
       key: 'color',
       header: 'Colour',
       sortValue: model => model.color ?? '',
-      render: model => colorLabel(model.color),
+      render: model => colorLabel(t, model.color),
     },
     {
       key: 'print_area',
@@ -321,7 +325,7 @@ export function StampStockView() {
             <option value="ALL">All colours</option>
             {REFILL_INK_COLORS.map(colorCode => (
               <option key={colorCode} value={colorCode}>
-                {STAMP_COLOR_LABELS[colorCode]}
+                {glossaryLabel(t, 'stampColor', colorCode)}
               </option>
             ))}
           </select>
@@ -371,7 +375,7 @@ export function StampStockView() {
         rows={reorderRows}
         isLoading={reorderQuery.isLoading}
         error={reorderQuery.isError ? describeFailure(reorderQuery.error, 'The reorder list could not be loaded.') : null}
-        columns={REORDER_COLUMNS}
+        columns={reorderColumns(t)}
         rowKey={row => row.id}
         clipboardText={clipboardText}
       />

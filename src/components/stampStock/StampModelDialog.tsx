@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { useToast } from '../Toast'
-import { REFILL_INK_COLORS, STAMP_COLOR_LABELS } from '../../types/stamp'
+import { glossaryLabel } from '../../i18n/glossary'
+import { useWording } from '../../i18n/useWording'
+import { REFILL_INK_COLORS } from '../../types/stamp'
 import {
   useCreateStampModel,
   usePadArticleNumbers,
@@ -100,6 +102,7 @@ function StampModelForm({
   model?: StampModelRow | null
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useWording()
   const { showError } = useToast()
   const createModel = useCreateStampModel()
   const updateModel = useUpdateStampModel()
@@ -303,7 +306,7 @@ function StampModelForm({
               <option value="">—</option>
               {REFILL_INK_COLORS.map(colorCode => (
                 <option key={colorCode} value={colorCode}>
-                  {STAMP_COLOR_LABELS[colorCode]}
+                  {glossaryLabel(t, 'stampColor', colorCode)}
                 </option>
               ))}
             </select>

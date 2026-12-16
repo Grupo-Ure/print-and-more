@@ -1,5 +1,6 @@
+import type { TFunction } from 'i18next'
+import { glossaryLabel } from '../../i18n/glossary'
 import type { Database } from '../../types/supabase'
-import { STAMP_COLOR_LABELS } from '../../types/stamp'
 import { stockStatus, type StockStatus } from '../stock/stockShared'
 
 export type StampModelRow = Database['public']['Tables']['stamp_models']['Row']
@@ -35,9 +36,9 @@ export const STAMP_TYPE_FILTER_OPTIONS: { value: StampType; label: string }[] = 
 ]
 
 /** Display label for a stored ink-colour code; unknown codes pass through. */
-export function colorLabel(colorCode: string | null | undefined): string {
+export function colorLabel(t: TFunction, colorCode: string | null | undefined): string {
   if (colorCode == null || colorCode === '') return '—'
-  return (STAMP_COLOR_LABELS as Record<string, string>)[colorCode] ?? colorCode
+  return glossaryLabel(t, 'stampColor', colorCode)
 }
 
 export function formatNetRetailPrice(value: number | null | undefined): string {
