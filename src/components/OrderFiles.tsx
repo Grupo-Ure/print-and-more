@@ -5,7 +5,8 @@ import { fileService } from '../services/fileService'
 import type { FileRow, FileRole } from '../services/fileService'
 import type { StockShortage } from '../services/productionReleaseService'
 import type { LoadedProduct } from '../types/product'
-import { FILE_ROLE_LABELS } from '../lib/fileRoleLabels'
+import { useWording } from '../i18n/useWording'
+import { FILE_ROLES, fileRoleLabel } from '../lib/fileRoleLabels'
 import { useApprovalRequests } from '../queries/approvalQueries'
 import { useFileLinking } from '../hooks/useFileLinking'
 import { useRevealFile } from '../hooks/useRevealFile'
@@ -36,8 +37,6 @@ const FOREIGN_KEY_VIOLATION = '23503'
 function isForeignKeyViolation(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === FOREIGN_KEY_VIOLATION
 }
-
-const ROLES = (Object.entries(FILE_ROLE_LABELS) as [FileRole, string][]).map(([value, label]) => ({ value, label }))
 
 // The blue edit accent the product's other tabs use, so the Files tab reads
 // the same as the rest of the detail view.
@@ -78,6 +77,7 @@ type Props = {
  * Mount it per product (`key`), so the ticks never carry over to another one.
  */
 export function OrderFiles({ orderId, product, files, productFileIds, shortages, customerEmail, locked, onFileChanged }: Props) {
+  const { t } = useWording()
   const [error, setError] = useState<string | null>(null)
   // A released product's files are part of what was produced: the database
   // refuses to remove them (the link, or the file row that would take the
@@ -333,7 +333,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                       <TableCell className="px-3 py-2 align-middle">
                         {locked ? (
                           <span data-testid={IDS.itemRole} data-value={file.role} className="text-sm">
-                            {ROLES.find(roleOption => roleOption.value === file.role)?.label ?? file.role}
+                            {fileRoleLabel(t, file.role)}
                           </span>
                         ) : (
                           <Select
@@ -349,9 +349,9 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {ROLES.map(roleOption => (
-                                <SelectItem key={roleOption.value} value={roleOption.value}>
-                                  {roleOption.label}
+                              {FILE_ROLES.map(role => (
+                                <SelectItem key={role} value={role}>
+                                  {fileRoleLabel(t, role)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
