@@ -509,7 +509,7 @@ lookups that both hosts read —
 its form (`FORM_BY_TYPE`), and
 [`productTypeLabels.ts`](src/lib/productTypeLabels.ts) holds the types each
 department offers and their labels (`PRODUCT_TYPES_BY_DEPARTMENT`,
-`PRODUCT_TYPE_LABELS`, shared with the PDF sheet). The two hosts are
+`productTypeLabel`, shared with the PDF sheet). The two hosts are
 [`ProductDraftPanel`](src/components/products/ProductDraftPanel.tsx) (the form
 of the type being added, on create) and
 [`ProductBasicInfo`](src/components/products/ProductBasicInfo.tsx) (the same
