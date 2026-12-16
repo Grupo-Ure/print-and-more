@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useWording } from '../i18n/useWording'
 
 type NextPageSentinelProps = {
   hasNextPage: boolean
@@ -12,6 +13,7 @@ type NextPageSentinelProps = {
  * while that page is on its way. Renders nothing once the last page is in.
  */
 export function NextPageSentinel({ hasNextPage, isFetchingNextPage, fetchNextPage }: NextPageSentinelProps) {
+  const { t } = useWording()
   const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export function NextPageSentinel({ hasNextPage, isFetchingNextPage, fetchNextPag
 
   return (
     <>
-      {isFetchingNextPage && <p className="py-1.5 text-sm text-muted-foreground">Loading…</p>}
+      {isFetchingNextPage && <p className="py-1.5 text-sm text-muted-foreground">{t('shared.loading')}</p>}
       {hasNextPage && <div ref={setSentinel} aria-hidden className="h-px" />}
     </>
   )

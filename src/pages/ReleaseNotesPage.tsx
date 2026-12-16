@@ -4,6 +4,7 @@ import { Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarProvider }
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Login } from '../components/Login'
 import { ReleaseHighlights, ReleaseMarkdown } from '../components/ReleaseHighlights'
+import { useWording } from '../i18n/useWording'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
 import { useReleaseNotes } from '../queries/releaseNotesQueries'
 import { formatDateDe } from '../lib/formatDate'
@@ -42,6 +43,7 @@ function ReleaseRow({ releaseLine, isActive, onSelect }: { releaseLine: ReleaseL
 
 /** The selected line's full detail, from its newest release: highlights, "Other changes" (if any), and a link to GitHub. */
 function ReleaseDetail({ releaseLine }: { releaseLine: ReleaseLine }) {
+  const { t } = useWording()
   const release = releaseLine.latest
   const body = release.body ?? ''
   const otherChangesIndex = body.indexOf(OTHER_CHANGES_MARKER)
@@ -52,7 +54,7 @@ function ReleaseDetail({ releaseLine }: { releaseLine: ReleaseLine }) {
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">{releaseLine.line}</h2>
         <span className="text-sm text-muted-foreground">
-          Latest: {release.tag_name}, {formatDateDe(release.published_at)}
+          {t('shared.releaseNotes.latest', { version: release.tag_name, date: formatDateDe(release.published_at) })}
         </span>
       </div>
 
@@ -70,13 +72,14 @@ function ReleaseDetail({ releaseLine }: { releaseLine: ReleaseLine }) {
         rel="noopener noreferrer"
         className="self-start text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
       >
-        View on GitHub
+        {t('shared.releaseNotes.viewOnGitHub')}
       </a>
     </div>
   )
 }
 
 export function ReleaseNotesPage() {
+  const { t } = useWording()
   const { session, loading: sessionLoading } = useSupabaseSession()
   const { data: releases, isLoading, isError } = useReleaseNotes()
   const [selectedLine, setSelectedLine] = useState<string | null>(null)
@@ -98,14 +101,14 @@ export function ReleaseNotesPage() {
     >
       <Sidebar collapsible="none" side="left" className="shrink-0 border-r! border-gray-200">
         <SidebarHeader className="border-b border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
-          <h1 className="font-bold uppercase text-neutral-500">Release notes</h1>
+          <h1 className="font-bold uppercase text-neutral-500">{t('shared.releaseNotes.title')}</h1>
         </SidebarHeader>
         <SidebarContent className="p-0">
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {isLoading && <div className="p-4 text-[13px] text-neutral-500">Loading…</div>}
-            {isError && <div className="p-4 text-[13px] text-neutral-500">Could not be loaded.</div>}
+            {isLoading && <div className="p-4 text-[13px] text-neutral-500">{t('shared.loading')}</div>}
+            {isError && <div className="p-4 text-[13px] text-neutral-500">{t('shared.releaseNotes.notLoaded')}</div>}
             {!isLoading && !isError && releaseLines.length === 0 && (
-              <div className="p-4 text-[13px] text-neutral-500">No releases yet.</div>
+              <div className="p-4 text-[13px] text-neutral-500">{t('shared.releaseNotes.empty')}</div>
             )}
             {releaseLines.map(releaseLine => (
               <ReleaseRow

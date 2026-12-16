@@ -7,6 +7,7 @@ export const shared = {
     close: 'Schließen',
     confirm: 'Bestätigen',
   },
+  loading: 'Wird geladen…',
   date: {
     today: 'Heute',
     tomorrow: 'Morgen',
@@ -84,5 +85,12 @@ export const shared = {
     errorId: 'Fehler-ID: {id}',
     tryAgain: 'Erneut versuchen',
     reload: 'Neu laden',
+  },
+  releaseNotes: {
+    title: 'Versionshinweise',
+    latest: 'Aktuell: {version}, {date}',
+    empty: 'Noch keine Versionen.',
+    notLoaded: 'Konnte nicht geladen werden.',
+    viewOnGitHub: 'Auf GitHub ansehen',
   },
 } satisfies Translated<typeof english>

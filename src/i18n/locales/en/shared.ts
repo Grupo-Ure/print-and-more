@@ -5,6 +5,7 @@ export const shared = {
     close: 'Close',
     confirm: 'Confirm',
   },
+  loading: 'Loading…',
   date: {
     today: 'Today',
     tomorrow: 'Tomorrow',
@@ -82,5 +83,12 @@ export const shared = {
     errorId: 'Error ID: {id}',
     tryAgain: 'Try again',
     reload: 'Reload',
+  },
+  releaseNotes: {
+    title: 'Release notes',
+    latest: 'Latest: {version}, {date}',
+    empty: 'No releases yet.',
+    notLoaded: 'Could not be loaded.',
+    viewOnGitHub: 'View on GitHub',
   },
 } as const
