@@ -73,6 +73,10 @@ export const shared = {
   log: {
     openProduct: 'Open this product',
   },
+  navigation: {
+    stampStock: 'Stamp stock',
+    textileStock: 'Textile stock',
+  },
   accessDenied: {
     title: 'Access denied',
     backToOrders: 'Back to orders',

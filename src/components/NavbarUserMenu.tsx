@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, FileArchive, LogOut, Settings, Sparkles } from 'lucide-react'
 import { authService } from '../services/authService'
 import { useCurrentUser, useIsAdmin } from '../queries/userQueries'
+import { fillSlots } from '../i18n/slots'
 import { useWording } from '../i18n/useWording'
 import { formatDateNumeric } from '../lib/formatDate'
 import { roleLabel } from '../lib/roleLabels'
@@ -51,7 +52,13 @@ export function NavbarUserMenu() {
       >
         <UserAvatar name={user.name} avatarUrl={user.avatar_url} />
         <span>
-          Hi, <span className="font-medium">{firstNameOf(user.name)}</span>
+          {fillSlots(slots => t('account.menu.greeting', slots), {
+            name: (
+              <span key="name" className="font-medium">
+                {firstNameOf(user.name)}
+              </span>
+            ),
+          })}
         </span>
         <ChevronDown className="size-3 text-neutral-400 transition-transform group-aria-expanded:rotate-180" />
       </DropdownMenuTrigger>
@@ -77,26 +84,26 @@ export function NavbarUserMenu() {
             {roleLabel(t, user.role)}
           </Badge>
           <span className="text-xs text-muted-foreground">
-            Since {formatDateNumeric(user.created_at, language)}
+            {t('account.menu.since', { date: formatDateNumeric(user.created_at, language) })}
           </span>
         </div>
 
         <DropdownMenuSeparator />
         <DropdownMenuItem data-testid={TEST_IDS.navbar.userMenu.profile} onSelect={() => navigate('profile')}>
           <Settings className="text-neutral-400" />
-          Profile settings
+          {t('account.menu.profileSettings')}
         </DropdownMenuItem>
         <DropdownMenuItem
           data-testid={TEST_IDS.navbar.userMenu.releaseNotes}
           onSelect={() => navigate('releaseNotes')}
         >
           <Sparkles className="text-neutral-400" />
-          Release notes
+          {t('shared.releaseNotes.title')}
         </DropdownMenuItem>
         {isAdmin && (
           <DropdownMenuItem data-testid={TEST_IDS.navbar.userMenu.auditExport} onSelect={() => navigate('auditExport')}>
             <FileArchive className="text-neutral-400" />
-            Business Audit Export
+            {t('glossary.term.businessAuditExport')}
           </DropdownMenuItem>
         )}
 
@@ -107,7 +114,7 @@ export function NavbarUserMenu() {
           onSelect={() => void signOut()}
         >
           <LogOut />
-          Sign out
+          {t('account.menu.signOut')}
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />

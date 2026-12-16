@@ -75,6 +75,10 @@ export const shared = {
   log: {
     openProduct: 'Dieses Produkt öffnen',
   },
+  navigation: {
+    stampStock: 'Stempelbestand',
+    textileStock: 'Textilbestand',
+  },
   accessDenied: {
     title: 'Zugriff verweigert',
     backToOrders: 'Zurück zu den Aufträgen',

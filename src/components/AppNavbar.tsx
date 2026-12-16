@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import type { TFunction } from 'i18next'
 import type { LucideIcon } from 'lucide-react'
 import { ClipboardList, Factory, History, Settings, Shirt, Stamp } from 'lucide-react'
 import { authService } from '../services/authService'
 import { useIsAdmin } from '../queries/userQueries'
+import { useWording } from '../i18n/useWording'
 import { NavbarUserMenu } from './NavbarUserMenu'
 import { useNavigation, type AppView } from '../context/navigation.context'
 import { cn } from '@/lib/utils'
@@ -12,26 +14,27 @@ import logo from '../assets/pam-logo-full.png'
 
 type NavItem = {
   view: AppView
-  label: string
+  label: (t: TFunction) => string
   icon: LucideIcon
 }
 
 /** Every role: the desk's orders view and the production feed. */
 const EVERYONE_ITEMS: NavItem[] = [
-  { view: 'orders', label: 'Orders', icon: ClipboardList },
-  { view: 'production', label: 'Production', icon: Factory },
+  { view: 'orders', label: t => t('glossary.term.orders'), icon: ClipboardList },
+  { view: 'production', label: t => t('glossary.term.production'), icon: Factory },
 ]
 
 /** Admins (super admins included): stock, the whole history and the settings page. */
 const ADMIN_ITEMS: NavItem[] = [
-  { view: 'stampStock', label: 'Stamp stock', icon: Stamp },
-  { view: 'textileStock', label: 'Textile stock', icon: Shirt },
-  { view: 'history', label: 'History', icon: History },
-  { view: 'settings', label: 'Settings', icon: Settings },
+  { view: 'stampStock', label: t => t('shared.navigation.stampStock'), icon: Stamp },
+  { view: 'textileStock', label: t => t('shared.navigation.textileStock'), icon: Shirt },
+  { view: 'history', label: t => t('glossary.term.history'), icon: History },
+  { view: 'settings', label: t => t('glossary.term.settings'), icon: Settings },
 ]
 
 function NavbarLink({ item }: { item: NavItem }) {
   const { view, navigate } = useNavigation()
+  const { t } = useWording()
   const isActive = view === item.view
   const Icon = item.icon
   return (
@@ -54,7 +57,7 @@ function NavbarLink({ item }: { item: NavItem }) {
           isActive ? 'text-primary' : 'text-neutral-400 group-hover:text-primary',
         )}
       />
-      {item.label}
+      {item.label(t)}
     </button>
   )
 }
