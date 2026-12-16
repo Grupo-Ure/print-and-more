@@ -11,7 +11,10 @@ import {
   inkPadToChild,
   trodatPadToChild,
 } from '../../../lib/products/schemas/stamp'
-import { INK_TYPE_OPTIONS, PAD_SIZE_OPTIONS, REFILL_COLOR_OPTIONS, STAMP_COLOR_OPTIONS } from '../../../lib/products/specOptions'
+import { glossaryOptions } from '../../../i18n/glossary'
+import { useWording } from '../../../i18n/useWording'
+import { INK_TYPE_OPTIONS, PAD_SIZE_OPTIONS } from '../../../lib/products/specOptions'
+import { REFILL_INK_COLORS, STAMP_COLORS } from '../../../types/stamp'
 import { stampService } from '../../../services/stampService'
 import { useProductSubmit, valuesFromProduct, type FormValues, type ProductFormProps } from './shared'
 import { DimensionFields, FilePickerField, FormActions, FormShell, QuantityField, SelectField, TextareaField, TextField } from './fields'
@@ -47,6 +50,7 @@ function CushionVariantSelect({ field, articleNumber, error }: { field: AnyField
 // ---------------------------------------------------------------------------
 
 function ModelStampForm(props: ProductFormProps & { type: 'TRODAT_PRINTY' | 'WOODEN_STAMP' }) {
+  const { t } = useWording()
   const { fileIds, setFileIds, submit, submitting } = useProductSubmit(props, props.type, modelStampToChild)
   const form = useForm({
     defaultValues: { model_id: '', color: '', color_other: '', description: '', quantity: '', ...valuesFromProduct(props.product) } as FormValues,
@@ -60,7 +64,7 @@ function ModelStampForm(props: ProductFormProps & { type: 'TRODAT_PRINTY' | 'WOO
           return (
             <>
               <form.Field name="model_id">{field => <ModelSelect field={field} type={props.type} error={errors.model_id} />}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={STAMP_COLOR_OPTIONS} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', STAMP_COLORS)} error={errors.color} />}</form.Field>
               {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label="Colour (other)" error={errors.color_other} />}</form.Field>}
               <form.Field name="description">{field => <TextareaField field={field} label="Description" rows={3} error={errors.description} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
@@ -82,6 +86,7 @@ export const WoodenStampForm = (props: ProductFormProps) => <ModelStampForm {...
 // ---------------------------------------------------------------------------
 
 function ClassicStampForm(props: ProductFormProps & { type: 'STAND_STAMP' | 'DATE_STAMP' | 'OTHER_STAMP' }) {
+  const { t } = useWording()
   const { fileIds, setFileIds, submit, submitting } = useProductSubmit(props, props.type, classicStampToChild)
   const form = useForm({
     defaultValues: { width: '', height: '', color: '', color_other: '', description: '', quantity: '', ...valuesFromProduct(props.product) } as FormValues,
@@ -95,7 +100,7 @@ function ClassicStampForm(props: ProductFormProps & { type: 'STAND_STAMP' | 'DAT
           return (
             <>
               <form.Field name="width">{widthField => <form.Field name="height">{heightField => <DimensionFields widthField={widthField} heightField={heightField} formatError={errors.format ?? errors.width ?? errors.height} />}</form.Field>}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={STAMP_COLOR_OPTIONS} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', STAMP_COLORS)} error={errors.color} />}</form.Field>
               {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label="Colour (other)" error={errors.color_other} />}</form.Field>}
               <form.Field name="description">{field => <TextareaField field={field} label="Description" rows={3} error={errors.description} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
@@ -147,6 +152,7 @@ export function StampPlateForm(props: ProductFormProps) {
 // ---------------------------------------------------------------------------
 
 export function RefillInkForm(props: ProductFormProps) {
+  const { t } = useWording()
   const { fileIds, setFileIds, submit, submitting } = useProductSubmit(props, 'REFILL_INK', refillInkToChild)
   const form = useForm({
     defaultValues: { color: '', ink_type: '', quantity: '', ...valuesFromProduct(props.product) } as FormValues,
@@ -159,7 +165,7 @@ export function RefillInkForm(props: ProductFormProps) {
           const errors = validateProduct('REFILL_INK', values) as FieldErrors
           return (
             <>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={REFILL_COLOR_OPTIONS} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
               <form.Field name="ink_type">{field => <SelectField field={field} label="Ink type" options={INK_TYPE_OPTIONS} error={errors.ink_type} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
@@ -173,6 +179,7 @@ export function RefillInkForm(props: ProductFormProps) {
 }
 
 export function InkPadForm(props: ProductFormProps) {
+  const { t } = useWording()
   const { fileIds, setFileIds, submit, submitting } = useProductSubmit(props, 'INK_PAD', inkPadToChild)
   const form = useForm({
     defaultValues: { pad_size: '', color: '', quantity: '', ...valuesFromProduct(props.product) } as FormValues,
@@ -186,7 +193,7 @@ export function InkPadForm(props: ProductFormProps) {
           return (
             <>
               <form.Field name="pad_size">{field => <SelectField field={field} label="Pad size" options={PAD_SIZE_OPTIONS} error={errors.pad_size} />}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={REFILL_COLOR_OPTIONS} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
               <FormActions submitting={submitting} editing={!!props.product} onCancel={props.onCancel} />
@@ -203,6 +210,7 @@ export function InkPadForm(props: ProductFormProps) {
 // ---------------------------------------------------------------------------
 
 export function TrodatPadForm(props: ProductFormProps) {
+  const { t } = useWording()
   const { fileIds, setFileIds, submit, submitting } = useProductSubmit(props, 'TRODAT_PAD', trodatPadToChild)
   const form = useForm({
     defaultValues: { pad_article_number: '', pad_variant_id: '', color: '', quantity: '', ...valuesFromProduct(props.product) } as FormValues,
@@ -217,7 +225,7 @@ export function TrodatPadForm(props: ProductFormProps) {
             <>
               <form.Field name="pad_article_number">{field => <TextField field={field} label="Article number" error={errors.pad_article_number} />}</form.Field>
               <form.Field name="pad_variant_id">{field => <CushionVariantSelect field={field} articleNumber={String(values.pad_article_number ?? '')} error={errors.pad_variant_id} />}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={REFILL_COLOR_OPTIONS} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
               <FormActions submitting={submitting} editing={!!props.product} onCancel={props.onCancel} />

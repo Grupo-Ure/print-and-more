@@ -48,13 +48,3 @@ export type StampColor = (typeof STAMP_COLORS)[number]
 export const REFILL_INK_COLORS = ['BLACK', 'RED', 'BLUE', 'GREEN'] as const
 
 export type RefillInkColor = (typeof REFILL_INK_COLORS)[number]
-
-/** Display labels for {@link StampColor}. */
-export const STAMP_COLOR_LABELS: Record<StampColor, string> = {
-  BLACK: 'Black',
-  RED: 'Red',
-  BLUE: 'Blue',
-  GREEN: 'Green',
-  OTHER: 'Other',
-}
-

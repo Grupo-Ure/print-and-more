@@ -1,14 +1,16 @@
 /**
- * The option lists of the list-picked spec columns of copy shop, LFP, stamp
- * and laser products, and the labels their stored values display under.
+ * The option lists of the list-picked spec columns of copy shop, LFP and stamp
+ * products, and the labels the stored values of every type's columns display under.
  *
  * Shared by the per-type forms, which offer them, and the PDF production
  * sheet, which names a stored value — so the sheet prints the word the form
  * shows. The values are the stored codes (still German in part, see
  * CLAUDE.md "Known remaining German"); only the labels are for reading.
- * Textile has its own lists in `src/lib/textileOptions.ts`.
+ * Stamp colours and the laser lists are the glossary's; textile has its own
+ * lists in `src/lib/textileOptions.ts`.
  */
 
+import type { TFunction } from 'i18next'
 import {
   POSTER_MATERIALIEN,
   CC_GRAMMATUREN,
@@ -27,8 +29,7 @@ import {
   LFP_3551_VARIANTEN,
   LFP_FOLIENPLOTT_MATERIALIEN,
 } from '../../config/materialien'
-import { LASER_ORIGINS, LASER_ORIGIN_LABELS, LASER_SIGN_MATERIALS, LASER_SIGN_MATERIAL_LABELS } from '../../types/laser'
-import { REFILL_INK_COLORS, STAMP_COLORS, STAMP_COLOR_LABELS } from '../../types/stamp'
+import { glossaryLabel, type GlossaryGroup } from '../../i18n/glossary'
 import type { SingleChildProductType } from '../../types/product'
 
 export type SpecOption = { value: string; label: string }
@@ -125,23 +126,17 @@ export const INSTALLATION_OPTIONS = fromPairs([['MIT', 'With installation'], ['O
 // Stamp
 // ---------------------------------------------------------------------------
 
-export const STAMP_COLOR_OPTIONS: SpecOption[] = STAMP_COLORS.map(color => ({ value: color, label: STAMP_COLOR_LABELS[color] }))
-export const REFILL_COLOR_OPTIONS: SpecOption[] = REFILL_INK_COLORS.map(color => ({ value: color, label: STAMP_COLOR_LABELS[color] }))
 export const INK_TYPE_OPTIONS = fromPairs([['NORMAL', 'Normal'], ['HAUTVERTRAEGLICH', 'Skin-friendly'], ['TEXTIL', 'Textile']])
 export const PAD_SIZE_OPTIONS = fromPairs([['SMALL', 'Small'], ['MEDIUM', 'Medium'], ['LARGE', 'Large']])
-
-// ---------------------------------------------------------------------------
-// Laser
-// ---------------------------------------------------------------------------
-
-export const LASER_SIGN_MATERIAL_OPTIONS: SpecOption[] = LASER_SIGN_MATERIALS.map(material => ({ value: material, label: LASER_SIGN_MATERIAL_LABELS[material] }))
-export const LASER_ORIGIN_OPTIONS: SpecOption[] = LASER_ORIGINS.map(origin => ({ value: origin, label: LASER_ORIGIN_LABELS[origin] }))
 
 // ---------------------------------------------------------------------------
 // Which list a type's column is picked from
 // ---------------------------------------------------------------------------
 
-const CARD_FOLD_COLUMNS: Record<string, SpecOption[]> = {
+/** The options themselves, or the glossary's list whose values the column holds. */
+type SpecColumns = Record<string, SpecOption[] | GlossaryGroup>
+
+const CARD_FOLD_COLUMNS: SpecColumns = {
   production_path: PRODUCTION_PATH_OPTIONS,
   color_mode: colorModeOptions(),
   cc_material: CC_MATERIAL_OPTIONS,
@@ -155,21 +150,21 @@ const CARD_FOLD_COLUMNS: Record<string, SpecOption[]> = {
   recycling_weight: RECYCLING_WEIGHT_OPTIONS,
 }
 
-const BOARD_SIGN_COLUMNS: Record<string, SpecOption[]> = {
+const BOARD_SIGN_COLUMNS: SpecColumns = {
   material: BOARD_MATERIAL_OPTIONS,
   print_side: PRINT_SIDE_OPTIONS,
 }
 
-const STAMP_COLUMNS: Record<string, SpecOption[]> = { color: STAMP_COLOR_OPTIONS }
-const LASER_SIGN_COLUMNS: Record<string, SpecOption[]> = { material: LASER_SIGN_MATERIAL_OPTIONS }
-const LASER_ORIGIN_COLUMNS: Record<string, SpecOption[]> = { origin: LASER_ORIGIN_OPTIONS }
+const STAMP_COLUMNS: SpecColumns = { color: 'stampColor' }
+const LASER_SIGN_COLUMNS: SpecColumns = { material: 'laserSignMaterial' }
+const LASER_ORIGIN_COLUMNS: SpecColumns = { origin: 'laserOrigin' }
 
 /**
  * Per product type, the list each list-picked column of its child table is
  * picked from. A column that is not here is free input (a text, a number, a
  * yes/no, a date) or a reference to another table.
  */
-const SPEC_OPTIONS_BY_TYPE: Partial<Record<SingleChildProductType, Record<string, SpecOption[]>>> = {
+const SPEC_OPTIONS_BY_TYPE: Partial<Record<SingleChildProductType, SpecColumns>> = {
   // Copy shop
   POSTER: { format: POSTER_FORMAT_OPTIONS, material: POSTER_MATERIAL_OPTIONS, laminate: COPY_SHOP_LAMINATE_OPTIONS },
   CARD_FLYER: { ...CARD_FOLD_COLUMNS, format: CARD_FORMAT_OPTIONS },
@@ -228,9 +223,9 @@ const SPEC_OPTIONS_BY_TYPE: Partial<Record<SingleChildProductType, Record<string
   STAND_STAMP: STAMP_COLUMNS,
   DATE_STAMP: STAMP_COLUMNS,
   OTHER_STAMP: STAMP_COLUMNS,
-  REFILL_INK: { color: REFILL_COLOR_OPTIONS, ink_type: INK_TYPE_OPTIONS },
-  INK_PAD: { color: REFILL_COLOR_OPTIONS, pad_size: PAD_SIZE_OPTIONS },
-  TRODAT_PAD: { color: REFILL_COLOR_OPTIONS },
+  REFILL_INK: { color: 'stampColor', ink_type: INK_TYPE_OPTIONS },
+  INK_PAD: { color: 'stampColor', pad_size: PAD_SIZE_OPTIONS },
+  TRODAT_PAD: { color: 'stampColor' },
   // Laser
   SIGN: LASER_SIGN_COLUMNS,
   TROPHY_PLATE: LASER_SIGN_COLUMNS,
@@ -244,8 +239,9 @@ const SPEC_OPTIONS_BY_TYPE: Partial<Record<SingleChildProductType, Record<string
  * `null` when the column is not picked from a list, or holds a value its list
  * does not know — the caller then prints the value as it is.
  */
-export function specOptionLabel(type: SingleChildProductType, column: string, value: unknown): string | null {
+export function specOptionLabel(t: TFunction, type: SingleChildProductType, column: string, value: unknown): string | null {
   const options = SPEC_OPTIONS_BY_TYPE[type]?.[column]
   if (!options) return null
+  if (typeof options === 'string') return glossaryLabel(t, options, String(value))
   return options.find(option => option.value === String(value))?.label ?? null
 }
