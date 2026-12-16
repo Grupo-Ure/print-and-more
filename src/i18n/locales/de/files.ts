@@ -2,6 +2,7 @@ import type { Translated } from '../../catalog'
 import type { files as english } from '../en/files'
 
 export const files = {
+  title: 'Dateien',
   scope: {
     label: 'Dateien anzeigen von',
     product: 'Dieses Produkt',
@@ -56,11 +57,39 @@ export const files = {
     emptyHint: 'Legen Sie die Druckdaten im ersten Tab ab, um sie zu verknüpfen.',
   },
   approval: {
+    title: 'Freigabeanfragen',
     request: 'Freigabe anfragen',
     linkProofFirst: 'Verknüpfen Sie zuerst den Korrekturabzug mit diesem Produkt',
     onlyInPrepress: 'Eine Freigabe kann angefragt werden, solange das Produkt in PrePress ist',
+    empty: 'Der Kunde wurde noch nicht um die Freigabe dieses Produkts gebeten.',
+    sent: 'Gesendet',
+    requestedBy: 'Angefragt von',
+    status: 'Status',
+    show: 'Anfrage anzeigen',
     approve: 'Freigabe erteilen',
     requestChanges: 'Änderungswunsch erfassen',
+    withdraw: 'Zurückziehen',
+    withdrawTitle: 'Runde {round} zurückziehen?',
+    withdrawText: 'Das Produkt geht zurück in PrePress.',
+    withdrawMailedText:
+      'Das Produkt geht zurück in PrePress, und der Kunde erhält eine E-Mail, dass der Link nicht mehr funktioniert.',
+    withdrawFailed: 'Die Anfrage konnte nicht zurückgezogen werden.',
+  },
+  approvalDetails: {
+    title: 'Freigabeanfrage · Runde {round}',
+    mailed: 'Per E-Mail an den Kunden gesendet',
+    notMailed: 'Nicht per E-Mail gesendet — der Kunde wurde auf anderem Weg gefragt',
+    expires: 'Läuft ab',
+    answered: 'Beantwortet',
+    closed: 'Geschlossen',
+    byUser: 'von {user}',
+    byCustomer: 'vom Kunden',
+    noAnswer: 'keine Antwort',
+    purged: '{fileName} — Kopie nicht mehr vorhanden: am {datetime} nach Ablauf der Aufbewahrungsfrist entfernt',
+    message: 'Nachricht',
+    noMessage: 'Keine Nachricht',
+    note: 'Notiz des Kunden',
+    noNote: 'Keine Notiz',
   },
   approvalAnswer: {
     approveTitle: 'Freigabe erfassen? (Runde {round})',
