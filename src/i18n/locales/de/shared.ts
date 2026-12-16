@@ -6,6 +6,7 @@ export const shared = {
     cancel: 'Abbrechen',
     close: 'Schließen',
     confirm: 'Bestätigen',
+    saving: 'Wird gespeichert…',
   },
   field: {
     email: 'E-Mail',

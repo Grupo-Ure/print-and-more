@@ -4,6 +4,7 @@ export const shared = {
     cancel: 'Cancel',
     close: 'Close',
     confirm: 'Confirm',
+    saving: 'Saving…',
   },
   field: {
     email: 'Email',
