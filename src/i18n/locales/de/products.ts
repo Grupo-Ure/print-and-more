@@ -14,6 +14,16 @@ export const products = {
     text: 'Füllen Sie das Produkt aus und klicken Sie auf „Produkt hinzufügen“. Die Nummer wird beim Speichern vergeben.',
   },
   unknownType: 'Unbekannter Produkttyp „{type}“ — diese Version hat dafür kein Formular.',
+  header: {
+    assignedTo: 'Zugewiesen an',
+    assignHint: 'Dieses Produkt zuweisen',
+    assigneeFailed: 'Bearbeiter konnte nicht geändert werden',
+    moreActions: 'Weitere Produktaktionen',
+    downloadPdf: 'PDF herunterladen',
+    pdfFailed: 'PDF konnte nicht erstellt werden',
+    tabs: 'Produktbereiche',
+    basicInfo: 'Basisdaten',
+  },
   release: {
     title: 'Dieses Produkt für die Produktion freigeben?',
     stockNotice: 'Bestandsabgänge werden bei der Freigabe automatisch gebucht.',

@@ -12,6 +12,16 @@ export const products = {
     text: 'Fill the product in and press Add product. It gets its number once saved.',
   },
   unknownType: 'Unknown product type “{type}” — this build has no form for it.',
+  header: {
+    assignedTo: 'Assigned to',
+    assignHint: 'Assign this product',
+    assigneeFailed: 'Assignee could not be changed',
+    moreActions: 'More product actions',
+    downloadPdf: 'Download PDF',
+    pdfFailed: 'PDF could not be generated',
+    tabs: 'Product sections',
+    basicInfo: 'Basic info',
+  },
   release: {
     title: 'Release this product to production?',
     stockNotice: 'Stock deductions are booked automatically on release.',
