@@ -76,7 +76,7 @@ export function HistoryEntryLine({
             )
           return (
             <span key={i} className={cn('font-medium', segment.meta.textColor)}>
-              {segment.meta.label}
+              {segment.text}
             </span>
           )
         })}

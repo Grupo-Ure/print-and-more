@@ -12,4 +12,7 @@ export const shared = {
     search: 'Produkt suchen…',
     notFound: 'Keine Produkte gefunden',
   },
+  log: {
+    openProduct: 'Dieses Produkt öffnen',
+  },
 } satisfies Translated<typeof english>

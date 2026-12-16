@@ -10,4 +10,7 @@ export const shared = {
     search: 'Search product…',
     notFound: 'No products found',
   },
+  log: {
+    openProduct: 'Open this product',
+  },
 } as const

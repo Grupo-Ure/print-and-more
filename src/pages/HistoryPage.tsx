@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { RotateCcw } from 'lucide-react'
 import type { HistoryFeedFilter, HistoryFeedRow } from '../services/historyService'
+import { useWording } from '../i18n/useWording'
 import { useHistoryFeed } from '../queries/historyQueries'
 import { useIsAdmin, useUsers } from '../queries/userQueries'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
@@ -151,6 +152,7 @@ function HistoryFeed() {
  * sentence names the product.
  */
 function EntryRecord({ entry, onOpenOrder }: { entry: HistoryFeedRow; onOpenOrder: (orderId: string) => void }) {
+  const { t } = useWording()
   const orderId = entry.order_id
   if (orderId && entry.orders) {
     return (
@@ -167,7 +169,7 @@ function EntryRecord({ entry, onOpenOrder }: { entry: HistoryFeedRow; onOpenOrde
     )
   }
   if (entry.customers) return <RecordText kind="customer">{entry.customers.name}</RecordText>
-  if (entry.stamp_model_id || entry.textile_variant_id) return <RecordText kind="stockItem">{stockItemLabel(entry)}</RecordText>
+  if (entry.stamp_model_id || entry.textile_variant_id) return <RecordText kind="stockItem">{stockItemLabel(t, entry)}</RecordText>
   if (entry.file_id) {
     return <RecordText kind="file">{entry.files?.display_name ?? historyFileName(historyMeta(entry))}</RecordText>
   }

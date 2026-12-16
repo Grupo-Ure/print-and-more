@@ -1,11 +1,12 @@
+import type { TFunction } from 'i18next'
 import type { Wording } from '../i18n'
-import type { AppLanguage } from '../types/database'
+import { glossaryLabel, type GlossaryGroup } from '../i18n/glossary'
+import type { OrderStatus, ProductStatus } from '../types/database'
 import type { HistoryRow } from '../services/historyService'
-import { STAMP_COLOR_LABELS } from '../types/stamp'
-import { PRODUCT_STATUS_META, ORDER_STATUS_META, type StatusMeta } from './statusLabels'
-import { PRODUCT_TYPE_LABELS } from './productTypeLabels'
+import { PRODUCT_STATUS_META, ORDER_STATUS_META, orderStatusLabel, productStatusLabel, type StatusMeta } from './statusLabels'
+import { productTypeLabel } from './productTypeLabels'
 import { emailTemplateLabel } from './emailTemplateLabels'
-import { FILE_ROLE_LABELS } from './fileRoleLabels'
+import { fileRoleLabel } from './fileRoleLabels'
 import { formatDateShort } from './formatDate'
 import { shortProductNumber } from './productShared'
 
@@ -24,13 +25,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * The sentence names the product by its number; this says what it is, which is
  * the only record left once the row itself is deleted.
  */
-function productKind(meta: Record<string, unknown> | null): string {
+function productKind(t: TFunction, meta: Record<string, unknown> | null): string {
   // The database's entries keep the product's full content under `after`
   // (created, updated) or `before` (cancelled); entries written before that
   // keep type and quantity at the top.
   const content = isRecord(meta?.after) ? meta.after : isRecord(meta?.before) ? meta.before : meta
   const type = typeof content?.type === 'string' ? content.type : null
-  const kind = (type && PRODUCT_TYPE_LABELS[type]) ?? 'product'
+  const kind = type ? productTypeLabel(t, type) : 'product'
   const quantity = typeof content?.quantity === 'number' ? `${content.quantity}× ` : ''
   return `${quantity}${kind}`
 }
@@ -43,23 +44,23 @@ const SETTING_FIELD_LABELS: Record<string, string> = {
   payment_method: 'payment method',
 }
 
+/** SETTINGS_CHANGED meta.field → the glossary list its values are words of. */
+const SETTING_FIELD_VALUES: Record<string, GlossaryGroup> = {
+  delivery: 'delivery',
+  priority: 'priority',
+  payment_method: 'paymentMethod',
+}
+
 /** SETTINGS_CHANGED meta value → display text (dates formatted, enums labelled). */
-function settingValueText(field: string, value: unknown, language: AppLanguage): string | null {
+function settingValueText(field: string, value: unknown, wording: Wording): string | null {
   if (value == null || value === '') return null
   const raw = String(value)
   if (field === 'deadline') {
-    const text = formatDateShort(raw, language)
+    const text = formatDateShort(raw, wording.language)
     return text === '—' ? raw : text
   }
-  const labels: Record<string, string> = {
-    PICKUP: 'Pickup',
-    SHIPPING: 'Shipping',
-    HIGH: 'High',
-    NORMAL: 'Normal',
-    INVOICE: 'Invoice',
-    CASH: 'Cash',
-  }
-  return labels[raw] ?? raw
+  const values = SETTING_FIELD_VALUES[field]
+  return values ? glossaryLabel(wording.t, values, raw) : raw
 }
 
 /** CUSTOMER_UPDATED meta.field → the word used in the sentence. */
@@ -82,19 +83,19 @@ export function historyFileName(meta: Record<string, unknown> | null): string {
   return 'a file'
 }
 
-function fileRoleText(value: unknown): string {
-  return typeof value === 'string' ? (FILE_ROLE_LABELS[value as keyof typeof FILE_ROLE_LABELS] ?? value) : 'none'
+function fileRoleText(t: TFunction, value: unknown): string {
+  return typeof value === 'string' ? fileRoleLabel(t, value) : 'none'
 }
 
 /** A stamp model's name with its ink colour: pads of one name differ only by colour. */
-export function stampModelLabel(model: { name: string; color: string | null }): string {
-  const color = model.color ? ((STAMP_COLOR_LABELS as Record<string, string>)[model.color] ?? model.color) : null
+export function stampModelLabel(t: TFunction, model: { name: string; color: string | null }): string {
+  const color = model.color ? glossaryLabel(t, 'stampColor', model.color) : null
   return [model.name, color].filter(Boolean).join(' · ')
 }
 
 /** The stock item a stock entry concerns: "Model · Ink colour" for a stamp model, "Model · Colour · Size" for a textile variant. */
-export function stockItemLabel(entry: HistoryRow): string {
-  if (entry.stamp_models) return stampModelLabel(entry.stamp_models)
+export function stockItemLabel(t: TFunction, entry: HistoryRow): string {
+  if (entry.stamp_models) return stampModelLabel(t, entry.stamp_models)
   const variant = entry.textile_variants
   if (variant) return [variant.textile_models?.name, variant.color, variant.size].filter(Boolean).join(' · ')
   return 'stock item'
@@ -131,11 +132,10 @@ export type Segment =
   | { kind: 'product'; text: string; productId: string | null }
   | { kind: 'duration'; text: string }
   | { kind: 'quote'; text: string }
-  | { kind: 'status'; meta: StatusMeta }
+  | { kind: 'status'; text: string; meta: StatusMeta }
 
 export function segmentText(segment: Segment): string {
   if (typeof segment === 'string') return segment
-  if (segment.kind === 'status') return segment.meta.label
   return segment.kind === 'quote' ? `“${segment.text}”` : segment.text
 }
 
@@ -159,42 +159,52 @@ export function historySegments(
   }
   const product: Segment = productLabel ? { kind: 'product', text: productLabel, productId } : 'a product'
   const meta = historyMeta(entry)
+  const orderStatus = (status: OrderStatus): Segment => ({
+    kind: 'status',
+    text: orderStatusLabel(wording.t, status),
+    meta: ORDER_STATUS_META[status],
+  })
+  const productStatus = (status: ProductStatus): Segment => ({
+    kind: 'status',
+    text: productStatusLabel(wording.t, status),
+    meta: PRODUCT_STATUS_META[status],
+  })
 
   switch (entry.event_type) {
     case 'ORDER_CREATED':
       return [actor, ' created the order']
     case 'PROCESSING_STARTED':
-      return [actor, ' moved the order to ', { kind: 'status', meta: ORDER_STATUS_META.IN_PROGRESS }]
+      return [actor, ' moved the order to ', orderStatus('IN_PROGRESS')]
     case 'PREPRESS_READY':
       // Only ever automatic: the database moves a ready product, in the write
       // of whoever's change made it ready.
-      return [product, ' moved to ', { kind: 'status', meta: PRODUCT_STATUS_META.PREPRESS }]
+      return [product, ' moved to ', productStatus('PREPRESS')]
     case 'RETURNED_TO_PREPRESS':
-      return [actor, ' sent ', product, ' back to ', { kind: 'status', meta: PRODUCT_STATUS_META.PREPRESS }]
+      return [actor, ' sent ', product, ' back to ', productStatus('PREPRESS')]
     case 'PRODUCTION_READY_SET':
       // Written by the database when a customer approval lands — nobody clicked.
       if (meta?.automatic === true) {
-        return [product, ' went to ', { kind: 'status', meta: PRODUCT_STATUS_META.IN_PRODUCTION }, ' on the customer approval']
+        return [product, ' went to ', productStatus('IN_PRODUCTION'), ' on the customer approval']
       }
-      return [actor, ' released ', product, ' to ', { kind: 'status', meta: PRODUCT_STATUS_META.IN_PRODUCTION }]
+      return [actor, ' released ', product, ' to ', productStatus('IN_PRODUCTION')]
     case 'MARKED_DONE':
-      return [actor, ' marked ', product, ' as ', { kind: 'status', meta: PRODUCT_STATUS_META.DONE }]
+      return [actor, ' marked ', product, ' as ', productStatus('DONE')]
     case 'ORDER_FINISHED':
       // The order's button or the last open product being done — either way the actor's change.
-      return [actor, ' moved the order to ', { kind: 'status', meta: ORDER_STATUS_META.FINISHED }]
+      return [actor, ' moved the order to ', orderStatus('FINISHED')]
     case 'ORDER_REOPENED':
       return [actor, ' reopened the order']
     case 'ORDER_BILLED':
-      return [actor, ' marked the order as ', { kind: 'status', meta: ORDER_STATUS_META.BILLED }]
+      return [actor, ' marked the order as ', orderStatus('BILLED')]
     case 'ORDER_CLOSED_CASH':
-      return [actor, ' finished and closed the order as ', { kind: 'status', meta: ORDER_STATUS_META.BILLED }, ' (paid in cash)']
+      return [actor, ' finished and closed the order as ', orderStatus('BILLED'), ' (paid in cash)']
     case 'EMERGENCY_TRIGGERED':
-      return [actor, ' force-released ', product, ' to ', { kind: 'status', meta: PRODUCT_STATUS_META.IN_PRODUCTION }]
+      return [actor, ' force-released ', product, ' to ', productStatus('IN_PRODUCTION')]
     case 'STOCK_AUTO_DEDUCTED': {
       // Written by the release (or the approval) it shares its action with,
       // one entry per stock item.
       const quantity = typeof meta?.quantity === 'number' ? `${meta.quantity} × ` : ''
-      return [`${quantity}${stockItemLabel(entry)} taken from stock for `, product]
+      return [`${quantity}${stockItemLabel(wording.t, entry)} taken from stock for `, product]
     }
     case 'STOCK_BOOKED': {
       // A booking by hand on a stock page; the item is named beside the sentence.
@@ -258,7 +268,7 @@ export function historySegments(
         'A content change moved ',
         product,
         ' back to ',
-        { kind: 'status', meta: PRODUCT_STATUS_META.IN_SETUP },
+        productStatus('IN_SETUP'),
       ]
     case 'CANCELLED':
       return [actor, ' cancelled the order']
@@ -273,14 +283,14 @@ export function historySegments(
     case 'SETTINGS_CHANGED': {
       const field = typeof meta?.field === 'string' ? meta.field : null
       const fieldLabel = (field && SETTING_FIELD_LABELS[field]) ?? 'settings'
-      const next = field ? settingValueText(field, meta?.next, wording.language) : null
+      const next = field ? settingValueText(field, meta?.next, wording) : null
       if (productLabel) {
         // Product override: next null = the override was cleared back to the order's value.
         if (!next) return [actor, ` reset the ${fieldLabel} of `, product, " to the order's"]
         return [actor, ` set the ${fieldLabel} of `, product, ` to ${next}`]
       }
       if (!next) return [actor, ` cleared the order's ${fieldLabel}`]
-      const previous = field ? settingValueText(field, meta?.previous, wording.language) : null
+      const previous = field ? settingValueText(field, meta?.previous, wording) : null
       return [actor, ` changed the order's ${fieldLabel}${previous ? ` from ${previous}` : ''} to ${next}`]
     }
     case 'PRODUCT_CREATED':
@@ -289,7 +299,7 @@ export function historySegments(
         actor,
         entry.event_type === 'PRODUCT_CREATED' ? ' added ' : ' updated ',
         product,
-        ` (${productKind(meta)})`,
+        ` (${productKind(wording.t, meta)})`,
       ]
     case 'PRODUCT_DELETED': {
       // The product row is gone (product_id is null); its number was
@@ -299,7 +309,7 @@ export function historySegments(
         actor,
         ' deleted ',
         number ? { kind: 'product', text: number, productId: null } : 'a product',
-        ` (${productKind(meta)})`,
+        ` (${productKind(wording.t, meta)})`,
       ]
     }
     case 'FILE_ADDED':
@@ -317,7 +327,7 @@ export function historySegments(
     case 'FILE_ROLE_CHANGED':
       return [
         actor,
-        ` changed the role of file ${historyFileName(meta)} from ${fileRoleText(meta?.previous)} to ${fileRoleText(meta?.next)}`,
+        ` changed the role of file ${historyFileName(meta)} from ${fileRoleText(wording.t, meta?.previous)} to ${fileRoleText(wording.t, meta?.next)}`,
       ]
     case 'ASSIGNEE_CHANGED': {
       // By hand or the stage's default — the database writes both the same

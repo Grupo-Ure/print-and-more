@@ -89,10 +89,10 @@ function historyRowOf(entry: AuditExportEntry, lookups: Lookups): HistoryRow {
 }
 
 /** What the entry concerns, as the History page names it: the order, else the customer, the stock item or the file. */
-function recordText(entry: AuditExportEntry, row: HistoryRow, lookups: Lookups): string {
+function recordText(entry: AuditExportEntry, row: HistoryRow, lookups: Lookups, wording: Wording): string {
   if (entry.order_id) return `Order ${lookups.orderNumbers.get(entry.order_id) ?? entry.order_id}`
   if (entry.customer_id) return lookups.customerNames.get(entry.customer_id) ?? entry.customer_id
-  if (entry.stamp_model_id || entry.textile_variant_id) return stockItemLabel(row)
+  if (entry.stamp_model_id || entry.textile_variant_id) return stockItemLabel(wording.t, row)
   if (entry.file_id) return lookups.fileNames.get(entry.file_id) ?? historyFileName(historyMeta(row))
   return ''
 }
@@ -105,7 +105,7 @@ function entryLine(entry: AuditExportEntry, lookups: Lookups, wording: Wording):
   return [
     formatDateTimeDe(entry.created_at),
     entry.transaction_name,
-    recordText(entry, row, lookups),
+    recordText(entry, row, lookups, wording),
     entry.user_id ? (lookups.userNames.get(entry.user_id) ?? entry.user_id) : 'The system',
     entry.reason ? `${sentence} — ${entry.reason}` : sentence,
   ]
