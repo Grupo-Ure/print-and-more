@@ -46,6 +46,19 @@ export const products = {
     withdrawFailed: 'The approval request could not be withdrawn — the product was not cancelled',
     failed: 'Product could not be cancelled',
   },
+  banner: {
+    done: 'This product is done and can no longer be modified.',
+    inProduction: 'This product is in production and cannot be modified.',
+    awaitingApproval:
+      "Waiting for the customer's approval — the product is locked until they answer. Withdraw the request on the Files tab to change it.",
+    changesRequested:
+      'Round {round}: the customer asked for changes. Send a new round from the Files tab, or an admin forces the release.',
+    approvalExpired:
+      'Round {round}: the customer did not answer before the link expired. Send a new round from the Files tab, or an admin forces the release.',
+    approvalWithdrawn:
+      'Round {round} was withdrawn. Send a new round from the Files tab, or an admin forces the release.',
+    outOfStock: 'This product cannot be released to production — not enough stock for: {items}.',
+  },
   settings: {
     intro: "These settings override the order's settings for this product only.",
     separateDeadline: 'Separate deadline',

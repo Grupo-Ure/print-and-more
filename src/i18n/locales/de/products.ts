@@ -48,6 +48,20 @@ export const products = {
     withdrawFailed: 'Die Freigabeanfrage konnte nicht zurückgezogen werden — das Produkt wurde nicht storniert',
     failed: 'Produkt konnte nicht storniert werden',
   },
+  banner: {
+    done: 'Dieses Produkt ist fertig und kann nicht mehr geändert werden.',
+    inProduction: 'Dieses Produkt ist in Produktion und kann nicht geändert werden.',
+    awaitingApproval:
+      'Wartet auf die Freigabe des Kunden — das Produkt ist gesperrt, bis er antwortet. Um es zu ändern, ziehen Sie die Anfrage im Tab „Dateien“ zurück.',
+    changesRequested:
+      'Runde {round}: Der Kunde hat Änderungen gewünscht. Senden Sie im Tab „Dateien“ eine neue Runde, oder ein Admin erteilt die Notfallfreigabe.',
+    approvalExpired:
+      'Runde {round}: Der Kunde hat nicht geantwortet, bevor der Link abgelaufen ist. Senden Sie im Tab „Dateien“ eine neue Runde, oder ein Admin erteilt die Notfallfreigabe.',
+    approvalWithdrawn:
+      'Runde {round} wurde zurückgezogen. Senden Sie im Tab „Dateien“ eine neue Runde, oder ein Admin erteilt die Notfallfreigabe.',
+    outOfStock:
+      'Dieses Produkt kann nicht für die Produktion freigegeben werden — der Bestand reicht nicht für: {items}.',
+  },
   settings: {
     intro: 'Diese Einstellungen überschreiben die Einstellungen des Auftrags nur für dieses Produkt.',
     separateDeadline: 'Abweichender Termin',

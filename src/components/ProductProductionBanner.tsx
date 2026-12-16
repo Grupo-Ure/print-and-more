@@ -2,6 +2,7 @@ import { CheckCircle2, Hourglass, Lock, MessageSquareWarning, TriangleAlert } fr
 import { useNewestApprovalRequest } from '../queries/approvalQueries'
 import { useSetProductStatus } from '../queries/productQueries'
 import { useStockAvailability } from '../queries/stockQueries'
+import { useWording } from '../i18n/useWording'
 import type { LoadedProduct } from '../types/product'
 import { useToast } from './Toast'
 import { Button } from './ui/button'
@@ -21,6 +22,7 @@ type Props = {
  * only for its order to be started.
  */
 export function ProductProductionBanner({ product }: Props) {
+  const { t } = useWording()
   const setProductStatus = useSetProductStatus()
   const { showError } = useToast()
   // Only fetches for STAMP/TEXTILE products in pre-press; empty otherwise.
@@ -38,7 +40,7 @@ export function ProductProductionBanner({ product }: Props) {
       >
         <CheckCircle2 />
         <p className="text-sm font-medium">
-          This product is done and can no longer be modified.
+          {t('products.banner.done')}
         </p>
       </div>
     )
@@ -56,8 +58,7 @@ export function ProductProductionBanner({ product }: Props) {
       >
         <Hourglass />
         <p className="text-sm font-medium">
-          Waiting for the customer's approval — the product is locked until they answer. Withdraw the request on
-          the Files tab to change it.
+          {t('products.banner.awaitingApproval')}
         </p>
       </div>
     )
@@ -78,14 +79,16 @@ export function ProductProductionBanner({ product }: Props) {
         {/* The note follows the message on its line and wraps below only when the pane is too narrow. */}
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm font-medium">
           <p>
-            {newestRequest.status === 'CHANGES_REQUESTED' && `Round ${newestRequest.round}: the customer asked for changes.`}
-            {newestRequest.status === 'EXPIRED' && `Round ${newestRequest.round}: the customer did not answer before the link expired.`}
-            {newestRequest.status === 'WITHDRAWN' && `Round ${newestRequest.round} was withdrawn.`}
-            {' '}Send a new round from the Files tab, or an admin forces the release.
+            {newestRequest.status === 'CHANGES_REQUESTED' &&
+              t('products.banner.changesRequested', { round: newestRequest.round })}
+            {newestRequest.status === 'EXPIRED' &&
+              t('products.banner.approvalExpired', { round: newestRequest.round })}
+            {newestRequest.status === 'WITHDRAWN' &&
+              t('products.banner.approvalWithdrawn', { round: newestRequest.round })}
           </p>
           {newestRequest.note && (
             <p data-testid={IDS.approvalNote} className="font-normal whitespace-pre-line">
-              “{newestRequest.note}”
+              {t('shared.log.quote', { text: newestRequest.note })}
             </p>
           )}
         </div>
@@ -105,7 +108,7 @@ export function ProductProductionBanner({ product }: Props) {
       >
         <TriangleAlert />
         <p className="text-sm font-medium">
-          This product cannot be released to production — not enough stock for: {labels.join(', ')}.
+          {t('products.banner.outOfStock', { items: labels.join(', ') })}
         </p>
       </div>
     )
@@ -119,7 +122,7 @@ export function ProductProductionBanner({ product }: Props) {
     try {
       await setProductStatus.mutateAsync({ id: product.id, orderId: product.order_id, status: 'PREPRESS' })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be updated'))
+      showError(failureMessage(error, t('products.statusFailed')))
     }
   }
 
@@ -131,7 +134,7 @@ export function ProductProductionBanner({ product }: Props) {
     >
       <Lock/>
       <p className="text-sm font-medium">
-        This product is in production and cannot be modified.
+        {t('products.banner.inProduction')}
       </p>
       <Button
         type="button"
@@ -141,7 +144,7 @@ export function ProductProductionBanner({ product }: Props) {
         disabled={setProductStatus.isPending}
         onClick={() => void handleGoBackToPrePress()}
       >
-        {setProductStatus.isPending ? '…' : 'Go back to Pre-Press'}
+        {setProductStatus.isPending ? '…' : t('glossary.term.goBackToPrepress')}
       </Button>
     </div>
   )

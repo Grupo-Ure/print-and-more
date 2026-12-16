@@ -23,6 +23,7 @@ export const glossary = {
     approvalRequest: 'Freigabeanfrage',
     required: 'Pflichtfeld',
     releaseToProduction: 'Für Produktion freigeben',
+    goBackToPrepress: 'Zurück in PrePress',
     markProductAsDone: 'Produkt fertig melden',
   },
   orderStatus: {
