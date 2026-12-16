@@ -39,7 +39,7 @@ export function ProductionProductPanel() {
         data-testid={TEST_IDS.production.placeholder}
         className="flex flex-1 items-center justify-center p-6 text-center text-neutral-500"
       >
-        <p>Select a product on the left to work on it.</p>
+        <p>{t('production.product.select')}</p>
       </div>
     )
   }
@@ -47,7 +47,7 @@ export function ProductionProductPanel() {
   if (orderLoading || productsQuery.isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <h2>Loading product…</h2>
+        <h2>{t('production.product.loading')}</h2>
       </div>
     )
   }
@@ -56,7 +56,7 @@ export function ProductionProductPanel() {
   if (isError || !order || !product) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <h2>Product could not be loaded.</h2>
+        <h2>{t('production.product.notLoaded')}</h2>
       </div>
     )
   }
@@ -70,17 +70,19 @@ export function ProductionProductPanel() {
     >
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
-          <h2 data-testid={IDS.customerName} className="text-foreground" title="Customer">
+          <h2 data-testid={IDS.customerName} className="text-foreground" title={t('glossary.term.customer')}>
             {order.customers?.name?.trim() || '—'}
           </h2>
           <span className="flex items-center gap-1 text-sm desktop:text-base">
-            Order:
+            {t('shared.field.orderNumber')}
             <span data-testid={IDS.orderNumber} className="font-medium text-foreground">
               {order.order_number}
             </span>
           </span>
           <span className="text-sm desktop:text-base">
-            Deadline: {order.deadline ? formatDateDe(order.deadline) : 'none'}
+            {order.deadline
+              ? t('shared.deadline.exact', { date: formatDateDe(order.deadline) })
+              : t('production.product.noDeadline')}
           </span>
           <StatusBadge label={orderStatusLabel(t, order.status)} meta={ORDER_STATUS_META[order.status]} />
         </div>
@@ -89,11 +91,11 @@ export function ProductionProductPanel() {
           variant="ghost"
           size="sm"
           data-testid={IDS.openInOrders}
-          title="Open this order in the orders view"
+          title={t('production.product.openInOrdersHint')}
           onClick={() => openProductInOrders(order.id, product.id)}
         >
           <ExternalLink />
-          Open in orders
+          {t('production.product.openInOrders')}
         </Button>
       </header>
 
