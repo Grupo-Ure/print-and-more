@@ -4,6 +4,7 @@ export const shared = {
     cancel: 'Cancel',
     close: 'Close',
     confirm: 'Confirm',
+    edit: 'Edit',
     save: 'Save',
     saving: 'Saving…',
   },
