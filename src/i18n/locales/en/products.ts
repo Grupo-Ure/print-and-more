@@ -12,4 +12,11 @@ export const products = {
     text: 'Fill the product in and press Add product. It gets its number once saved.',
   },
   unknownType: 'Unknown product type “{type}” — this build has no form for it.',
+  settings: {
+    intro: "These settings override the order's settings for this product only.",
+    separateDeadline: 'Separate deadline',
+    separateDelivery: 'Separate delivery type',
+    separatePriority: 'Separate priority',
+    failed: 'Save failed',
+  },
 } as const

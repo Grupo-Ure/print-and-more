@@ -7,7 +7,7 @@
  *
  * Key exports:
  * - {@link resolveEffectiveProduct}: resolve inherited fields against the order.
- * - {@link validateProductCommonFields}: per-field error map for the settings tab.
+ * - {@link invalidProductFields}: the settings that are not valid, for the settings tab.
  * - {@link isProductComplete}: are the effective settings valid?
  *
  * Stored enum values (`'STAMP'`, statuses, …) mirror the Postgres enums.
@@ -22,7 +22,7 @@ import { toDateOnly } from './formatDate'
  * `priority` / `deadline` column means "inherit from the order"; this returns a
  * copy with those three resolved to their effective values (delivery falling
  * back to `PICKUP` when the order has none). Use it before
- * `validateProductCommonFields` / `isProductComplete` so completeness judges
+ * `invalidProductFields` / `isProductComplete` so completeness judges
  * the *effective* fields, not the raw (often-null, inheriting) columns.
  */
 export function resolveEffectiveProduct<
@@ -42,26 +42,24 @@ export function resolveEffectiveProduct<
 const UUID_LOOSE = /^[0-9a-fA-F-]{30,40}$/
 
 /**
- * Validate the settings fields a product carries (delivery, deadline,
- * priority, assignee UUID).
- *
- * Returns a map of field-key → error message; empty map means valid. While the
+ * The settings a product carries (delivery, deadline, priority, assignee UUID)
+ * that are missing or not valid; empty means all of them are. While the
  * parent order is still a QUOTE nothing is required — the quote relaxation is
  * an *order*-level rule, so callers pass `orderIsQuote` from the order.
  */
-export function validateProductCommonFields(
+export function invalidProductFields(
   product: Pick<ProductRow, 'deadline' | 'delivery' | 'priority' | 'assignee_id'>,
   orderIsQuote: boolean,
-): Record<string, string> {
-  const errors: Record<string, string> = {}
-  if (orderIsQuote) return errors
-  if (product.delivery !== 'PICKUP' && product.delivery !== 'SHIPPING') errors.delivery = 'Required'
-  if (!product.deadline) errors.deadline = 'Required'
-  if (product.priority !== 'NORMAL' && product.priority !== 'HIGH') errors.priority = 'Required'
+): ReadonlySet<'deadline' | 'delivery' | 'priority' | 'assignee_id'> {
+  const invalid = new Set<'deadline' | 'delivery' | 'priority' | 'assignee_id'>()
+  if (orderIsQuote) return invalid
+  if (product.delivery !== 'PICKUP' && product.delivery !== 'SHIPPING') invalid.add('delivery')
+  if (!product.deadline) invalid.add('deadline')
+  if (product.priority !== 'NORMAL' && product.priority !== 'HIGH') invalid.add('priority')
   const rawAssigneeId = product.assignee_id
   const assigneeId = typeof rawAssigneeId === 'string' ? rawAssigneeId.trim() : ''
-  if (assigneeId && !UUID_LOOSE.test(assigneeId)) errors.assignee_id = 'Valid UUID'
-  return errors
+  if (assigneeId && !UUID_LOOSE.test(assigneeId)) invalid.add('assignee_id')
+  return invalid
 }
 
 /** The product fields the completeness check reads — a full `ProductRow` always qualifies. */
@@ -80,7 +78,7 @@ export type ProductCompletenessFields = Pick<
  */
 export function isProductComplete(product: ProductCompletenessFields, orderIsQuote: boolean): boolean {
   if (orderIsQuote) return true
-  return Object.keys(validateProductCommonFields(product, orderIsQuote)).length === 0
+  return invalidProductFields(product, orderIsQuote).size === 0
 }
 
 /**

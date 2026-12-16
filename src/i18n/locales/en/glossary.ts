@@ -19,6 +19,7 @@ export const glossary = {
     deadlineMissed: 'Deadline missed',
     department: 'Department',
     approvalRequest: 'Approval request',
+    required: 'Required',
   },
   orderStatus: {
     QUOTE: 'Quote',

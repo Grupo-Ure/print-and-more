@@ -246,7 +246,7 @@ export function ProductDetail({
 
         <TabsContent value="settings" className="flex flex-col gap-3">
           <p className="text-xs text-muted-foreground">
-            These settings override the order's settings for this product only.
+            {t('products.settings.intro')}
           </p>
           <ProductSettingsSection
             order={order}

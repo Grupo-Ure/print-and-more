@@ -21,6 +21,7 @@ export const glossary = {
     deadlineMissed: 'Termin überschritten',
     department: 'Bereich',
     approvalRequest: 'Freigabeanfrage',
+    required: 'Pflichtfeld',
   },
   orderStatus: {
     QUOTE: 'Angebot',
