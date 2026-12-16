@@ -173,7 +173,7 @@ export function ProductDetail({
                   onSelect={() => void removal.requestDelete()}
                 >
                   <Trash2 />
-                  Delete product
+                  {t('products.delete.confirm')}
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem
@@ -183,7 +183,7 @@ export function ProductDetail({
                   onSelect={() => void removal.requestCancel()}
                 >
                   <Ban />
-                  Cancel product
+                  {t('products.cancel.confirm')}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
