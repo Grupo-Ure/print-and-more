@@ -14,6 +14,7 @@ import { type OrderDetailRow } from '../types/database'
 import type { LoadedProduct } from '../types/product'
 import { defaultOrderDeadline } from '../lib/formatDate'
 import { shortProductNumber } from '../lib/productShared'
+import { fillSlots } from '../i18n/slots'
 import { useWording } from '../i18n/useWording'
 import { productTypeLabel } from '../lib/productTypeLabels'
 import { DateInput } from './DateInput'
@@ -89,17 +90,17 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
       })
 
       if (!newOrderId.trim()) {
-        showError('The order could not be duplicated.')
+        showError(t('orders.duplicate.failed'))
         return
       }
 
       const newOrderData = await orderService.getOrderById(newOrderId)
       if (!newOrderData) throw new Error('Duplicated order not found')
 
-      showSuccess('Order duplicated')
+      showSuccess(t('orders.duplicate.done'))
       onSuccess(newOrderData)
     } catch (duplicationError) {
-      const message = failureMessage(duplicationError, 'The order could not be duplicated.')
+      const message = failureMessage(duplicationError, t('orders.duplicate.failed'))
       showError(message)
       setError(message)
     } finally {
@@ -116,17 +117,23 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
     >
       <DialogContent className="sm:max-w-md" data-testid={IDS.root}>
         <DialogHeader>
-          <DialogTitle>Duplicate Order</DialogTitle>
+          <DialogTitle>{t('orders.duplicate.title')}</DialogTitle>
         </DialogHeader>
 
         <p className="text-sm text-muted-foreground">
-          Customer: <strong className="text-foreground font-medium">{customerLabel}</strong>
+          {fillSlots(slots => t('orders.duplicate.customer', slots), {
+            customer: (
+              <strong key="customer" className="text-foreground font-medium">
+                {customerLabel}
+              </strong>
+            ),
+          })}
         </p>
 
         {activeProducts.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="uppercase tracking-[0.06em] text-xs text-muted-foreground">
-              Products
+              {t('products.title')}
             </h2>
             <label className="flex items-center gap-2.5 rounded-md border bg-muted/40 px-3 py-2 cursor-pointer">
               <Checkbox
@@ -135,7 +142,7 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
                 onCheckedChange={toggleAll}
               />
               <span className="text-sm font-medium">
-                Select all ({selectedProducts.length}/{activeProducts.length})
+                {t('orders.duplicate.selectAll', { selected: selectedProducts.length, total: activeProducts.length })}
               </span>
             </label>
             <div className="flex flex-col gap-1 rounded-md border p-1">
@@ -160,7 +167,7 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
 
         <section className="flex flex-col gap-2">
           <h2 className="uppercase tracking-[0.06em] text-xs text-muted-foreground">
-            New deadline
+            {t('orders.duplicate.newDeadline')}
           </h2>
           <DateInput
             className="w-full h-12 min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50"
@@ -181,7 +188,7 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
             onClick={onCancel}
             disabled={busy}
           >
-            Cancel
+            {t('shared.action.cancel')}
           </Button>
           <Button
             type="button"
@@ -189,7 +196,7 @@ export function DuplicateDialog({ order, products, onSuccess, onCancel }: Props)
             onClick={() => void handleDuplicate()}
             disabled={busy || blocksDuplicate}
           >
-            {busy ? 'Duplicating…' : 'Duplicate'}
+            {busy ? t('orders.duplicate.submitting') : t('glossary.term.duplicate')}
           </Button>
         </DialogFooter>
       </DialogContent>

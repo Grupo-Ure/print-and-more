@@ -110,14 +110,14 @@ export function OrderSidebar() {
         setDuplicateProducts(productData)
         setDuplicateDialogOpen(true)
       } catch (e) {
-        const message = failureMessage(e, 'The order could not be duplicated.')
+        const message = failureMessage(e, t('orders.duplicate.failed'))
         showError(message)
         setDuplicateError(message)
       } finally {
         setDuplicateBusy(false)
       }
     },
-    [duplicateBusy, queryClient, showError]
+    [duplicateBusy, queryClient, showError, t]
   )
 
   const handleDeleteOrder = useCallback(

@@ -56,4 +56,13 @@ export const orders = {
     city: 'City',
     failed: 'The customer could not be saved.',
   },
+  duplicate: {
+    title: 'Duplicate Order',
+    customer: 'Customer: {customer}',
+    selectAll: 'Select all ({selected}/{total})',
+    newDeadline: 'New deadline',
+    submitting: 'Duplicating…',
+    done: 'Order duplicated',
+    failed: 'The order could not be duplicated.',
+  },
 } as const

@@ -59,4 +59,13 @@ export const orders = {
     city: 'Ort',
     failed: 'Der Kunde konnte nicht gespeichert werden.',
   },
+  duplicate: {
+    title: 'Auftrag duplizieren',
+    customer: 'Kunde: {customer}',
+    selectAll: 'Alle auswählen ({selected}/{total})',
+    newDeadline: 'Neuer Termin',
+    submitting: 'Wird dupliziert…',
+    done: 'Auftrag dupliziert',
+    failed: 'Der Auftrag konnte nicht dupliziert werden.',
+  },
 } satisfies Translated<typeof english>
