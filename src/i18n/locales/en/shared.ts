@@ -82,6 +82,7 @@ export const shared = {
     approvalExpired: 'Approval expired',
   },
   log: {
+    quote: '“{text}”',
     openProduct: 'Open this product',
   },
   navigation: {

@@ -84,6 +84,7 @@ export const shared = {
     approvalExpired: 'Freigabeanfrage abgelaufen',
   },
   log: {
+    quote: '„{text}“',
     openProduct: 'Dieses Produkt öffnen',
   },
   navigation: {

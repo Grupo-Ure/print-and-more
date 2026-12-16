@@ -70,7 +70,12 @@ export function QuoteBlock({ children, placeholder }: { children: string | null;
   )
 }
 
-/** Quoted text in a log line — a subject, the customer's note — in dark yellow, inside curly quotes. */
-export function Quote({ children }: { children: ReactNode }) {
-  return <span className="font-medium text-yellow-700 dark:text-yellow-400">“{children}”</span>
+/** Quoted text in a log line — a subject, the customer's note — in dark yellow, inside the language's quotation marks. */
+export function Quote({ children }: { children: string }) {
+  const { t } = useWording()
+  return (
+    <span className="font-medium text-yellow-700 dark:text-yellow-400">
+      {t('shared.log.quote', { text: children })}
+    </span>
+  )
 }
