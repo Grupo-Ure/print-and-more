@@ -144,15 +144,15 @@ export function OrderDetails() {
   const handleStartProcessing = async () => {
     if (!order || order.status !== 'QUOTE') return
     const confirmed = await confirm({
-      title: 'Start processing this order?',
-      description: 'The order moves to In Progress.',
-      confirmLabel: 'Start processing',
+      title: t('orders.start.title'),
+      description: t('orders.start.text'),
+      confirmLabel: t('glossary.term.startProcessing'),
     })
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'IN_PROGRESS' })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be changed'))
+      showError(failureMessage(error, t('orders.statusFailed')))
     }
   }
 
@@ -162,80 +162,80 @@ export function OrderDetails() {
     // step) and close terminally (BILLED + archived) in this single action.
     if (order.payment_method === 'CASH') {
       const confirmed = await confirm({
-        title: 'Finish and close this cash order?',
-        description: 'Paid in cash — no invoice step. The order is closed and becomes read-only.',
-        confirmLabel: 'Finish & close',
+        title: t('orders.closeCash.title'),
+        description: t('orders.closeCash.text'),
+        confirmLabel: t('glossary.term.finishAndClose'),
       })
       if (!confirmed) return
       try {
         await markBilled.mutateAsync({ id: order.id })
       } catch (error) {
-        showError(failureMessage(error, 'Order could not be closed'))
+        showError(failureMessage(error, t('orders.closeCash.failed')))
       }
       return
     }
     const confirmed = await confirm({
-      title: 'Mark this order as finished?',
-      confirmLabel: 'Mark finished',
+      title: t('orders.finish.title'),
+      confirmLabel: t('glossary.term.markFinished'),
     })
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'FINISHED' })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be changed'))
+      showError(failureMessage(error, t('orders.statusFailed')))
     }
   }
 
   const handleReopenOrder = async () => {
     if (!order || order.status !== 'FINISHED') return
     const confirmed = await confirm({
-      title: 'Reopen this order?',
-      description: 'The order goes back to In Progress.',
-      confirmLabel: 'Reopen',
+      title: t('orders.reopen.title'),
+      description: t('orders.reopen.text'),
+      confirmLabel: t('glossary.term.reopen'),
     })
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'IN_PROGRESS' })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be changed'))
+      showError(failureMessage(error, t('orders.statusFailed')))
     }
   }
 
   const handleMarkInvoiced = async () => {
     if (!order || order.status !== 'FINISHED') return
     const confirmed = await confirm({
-      title: 'Mark this order as invoiced?',
-      description: 'The order is closed and becomes read-only.',
-      confirmLabel: 'Mark invoiced',
+      title: t('orders.invoice.title'),
+      description: t('orders.invoice.text'),
+      confirmLabel: t('orders.invoice.confirm'),
     })
     if (!confirmed) return
     try {
       await markBilled.mutateAsync({ id: order.id })
     } catch (error) {
-      showError(failureMessage(error, 'Order could not be marked as invoiced'))
+      showError(failureMessage(error, t('orders.invoice.failed')))
     }
   }
 
   const handleArchive = async () => {
     const confirmed = await confirm({
-      title: 'Archive this order?',
-      description: 'It will be hidden from the main list.',
-      confirmLabel: 'Archive',
+      title: t('orders.archive.title'),
+      description: t('orders.archive.text'),
+      confirmLabel: t('glossary.term.archive'),
     })
     if (!confirmed) return
     try {
       await archiveOrder.mutateAsync({ id: order!.id })
       clearActive()
     } catch (error) {
-      showError(failureMessage(error, 'Order could not be archived'))
+      showError(failureMessage(error, t('orders.archive.failed')))
     }
   }
 
   const handleCancelOrder = async () => {
     const confirmed = await confirm({
-      title: 'Cancel this order?',
-      description: 'All products will be cancelled and the order hidden.',
-      confirmLabel: 'Cancel order',
+      title: t('orders.cancel.title'),
+      description: t('orders.cancel.text'),
+      confirmLabel: t('glossary.term.cancelOrder'),
       destructive: true,
     })
     if (!confirmed) return
@@ -243,7 +243,7 @@ export function OrderDetails() {
       await cancelOrder.mutateAsync({ id: order!.id })
       clearActive()
     } catch (error) {
-      showError(failureMessage(error, 'Order could not be cancelled'))
+      showError(failureMessage(error, t('orders.cancel.failed')))
     }
   }
 
@@ -587,13 +587,13 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               variant="ghost"
               size="lg"
               className="text-blue-500 hover:text-blue-500"
-              title="Admin-only action"
+              title={t('orders.header.adminOnly')}
               data-testid={HEADER_IDS.reopen}
               disabled={statusPending}
               onClick={onReopenOrder}
             >
               <ShieldCheck className="shrink-0" />
-              Reopen order
+              {t('orders.header.reopen')}
             </Button>
           )}
           <OrderLifecycleButton
@@ -609,8 +609,8 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               type="button"
               variant="ghost"
               size="icon-sm"
-              title="Archive order"
-              aria-label="Archive order"
+              title={t('orders.header.archive')}
+              aria-label={t('orders.header.archive')}
               data-testid={HEADER_IDS.archive}
               disabled={archivePending || cancelPending}
               onClick={onArchive}
@@ -623,8 +623,8 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               type="button"
               variant="ghost"
               size="icon-sm"
-              title="Cancel order"
-              aria-label="Cancel order"
+              title={t('glossary.term.cancelOrder')}
+              aria-label={t('glossary.term.cancelOrder')}
               data-testid={HEADER_IDS.cancel}
               disabled={archivePending || cancelPending}
               onClick={onCancelOrder}
@@ -666,6 +666,7 @@ type LifecycleAction = {
 }
 
 function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending, onMarkFinished, onMarkInvoiced }: OrderLifecycleButtonProps) {
+  const { t } = useWording()
   let action: LifecycleAction | null = null
   switch (status) {
     case 'QUOTE':
@@ -674,13 +675,13 @@ function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending,
       if (allProductsDone) {
         action =
           paymentMethod === 'CASH'
-            ? { label: 'Finish & close (cash)', target: 'BILLED', onClick: onMarkFinished }
-            : { label: 'Mark finished', target: 'FINISHED', onClick: onMarkFinished }
+            ? { label: t('orders.header.finishAndCloseCash'), target: 'BILLED', onClick: onMarkFinished }
+            : { label: t('glossary.term.markFinished'), target: 'FINISHED', onClick: onMarkFinished }
       }
       break
     case 'FINISHED':
       if (allProductsDone) {
-        action = { label: 'Mark as invoiced', target: 'BILLED', onClick: onMarkInvoiced }
+        action = { label: t('glossary.term.markAsInvoiced'), target: 'BILLED', onClick: onMarkInvoiced }
       }
       break
     case 'BILLED':

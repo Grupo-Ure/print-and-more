@@ -87,6 +87,10 @@ export const orders = {
     totalTime: 'Total time logged across all products',
     quoteNotice: 'Products cannot move to pre-press until you start processing the order.',
     doneNotice: 'This order is done and can no longer be modified.',
+    adminOnly: 'Admin-only action',
+    reopen: 'Reopen order',
+    archive: 'Archive order',
+    finishAndCloseCash: 'Finish & close (cash)',
   },
   copy: {
     orderId: 'Copy order ID',
@@ -104,5 +108,38 @@ export const orders = {
     address: 'Copy address',
     addressDone: 'Address copied to clipboard',
     addressFailed: 'Address could not be copied',
+  },
+  statusFailed: 'Status could not be changed',
+  start: {
+    title: 'Start processing this order?',
+    text: 'The order moves to In Progress.',
+  },
+  finish: {
+    title: 'Mark this order as finished?',
+  },
+  closeCash: {
+    title: 'Finish and close this cash order?',
+    text: 'Paid in cash — no invoice step. The order is closed and becomes read-only.',
+    failed: 'Order could not be closed',
+  },
+  invoice: {
+    title: 'Mark this order as invoiced?',
+    text: 'The order is closed and becomes read-only.',
+    confirm: 'Mark invoiced',
+    failed: 'Order could not be marked as invoiced',
+  },
+  reopen: {
+    title: 'Reopen this order?',
+    text: 'The order goes back to In Progress.',
+  },
+  archive: {
+    title: 'Archive this order?',
+    text: 'It will be hidden from the main list.',
+    failed: 'Order could not be archived',
+  },
+  cancel: {
+    title: 'Cancel this order?',
+    text: 'All products will be cancelled and the order hidden.',
+    failed: 'Order could not be cancelled',
   },
 } as const

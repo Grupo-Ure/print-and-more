@@ -90,6 +90,10 @@ export const orders = {
     totalTime: 'Insgesamt erfasste Zeit über alle Produkte',
     quoteNotice: 'Produkte können erst in PrePress wechseln, wenn Sie die Bearbeitung des Auftrags starten.',
     doneNotice: 'Dieser Auftrag ist abgeschlossen und kann nicht mehr geändert werden.',
+    adminOnly: 'Nur für Admins',
+    reopen: 'Auftrag wieder öffnen',
+    archive: 'Auftrag archivieren',
+    finishAndCloseCash: 'Abschließen & schließen (bar)',
   },
   copy: {
     orderId: 'Auftrags-ID kopieren',
@@ -107,5 +111,38 @@ export const orders = {
     address: 'Adresse kopieren',
     addressDone: 'Adresse in die Zwischenablage kopiert',
     addressFailed: 'Adresse konnte nicht kopiert werden',
+  },
+  statusFailed: 'Status konnte nicht geändert werden',
+  start: {
+    title: 'Bearbeitung dieses Auftrags starten?',
+    text: 'Der Auftrag wechselt in den Status „In Bearbeitung“.',
+  },
+  finish: {
+    title: 'Diesen Auftrag abschließen?',
+  },
+  closeCash: {
+    title: 'Diesen Barauftrag abschließen und schließen?',
+    text: 'Bar bezahlt — kein Rechnungsschritt. Der Auftrag wird geschlossen und kann nicht mehr bearbeitet werden.',
+    failed: 'Auftrag konnte nicht geschlossen werden',
+  },
+  invoice: {
+    title: 'Diesen Auftrag als abgerechnet markieren?',
+    text: 'Der Auftrag wird geschlossen und kann nicht mehr bearbeitet werden.',
+    confirm: 'Als abgerechnet markieren',
+    failed: 'Auftrag konnte nicht als abgerechnet markiert werden',
+  },
+  reopen: {
+    title: 'Diesen Auftrag wieder öffnen?',
+    text: 'Der Auftrag geht zurück in den Status „In Bearbeitung“.',
+  },
+  archive: {
+    title: 'Diesen Auftrag archivieren?',
+    text: 'Er wird aus der normalen Liste ausgeblendet.',
+    failed: 'Auftrag konnte nicht archiviert werden',
+  },
+  cancel: {
+    title: 'Diesen Auftrag stornieren?',
+    text: 'Alle Produkte werden storniert und der Auftrag wird ausgeblendet.',
+    failed: 'Auftrag konnte nicht storniert werden',
   },
 } satisfies Translated<typeof english>
