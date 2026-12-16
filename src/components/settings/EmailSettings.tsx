@@ -4,6 +4,7 @@ import { emailTemplateLabel } from '../../lib/emailTemplateLabels'
 import { checkWording, wordingProblemMessage } from '../../lib/emailWording'
 import { useEmailSettings, useUpdateEmailSetting } from '../../queries/emailSettingsQueries'
 import type { EmailSetting, EmailSettingPatch } from '../../services/emailSettingsService'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import { WholeNumberField } from '../fields/WholeNumberField'
 import { Button } from '@/components/ui/button'
@@ -136,7 +137,8 @@ function EmailSettingRow({
   onSave: (patch: EmailSettingPatch) => Promise<unknown>
   onEditWording: () => void
 }) {
-  const label = emailTemplateLabel(setting.template)
+  const { t } = useWording()
+  const label = emailTemplateLabel(t, setting.template)
   const repeats = setting.repeat_days !== null
 
   return (
@@ -220,7 +222,8 @@ function WordingDialog({
   onClose: () => void
   onSave: (patch: EmailSettingPatch) => Promise<unknown>
 }) {
-  const label = emailTemplateLabel(setting.template)
+  const { t } = useWording()
+  const label = emailTemplateLabel(t, setting.template)
   const [subject, setSubject] = useState(setting.subject)
   const [body, setBody] = useState(setting.body)
   const [target, setTarget] = useState<WordingField>('body')

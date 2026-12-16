@@ -19,6 +19,7 @@ export const glossary = {
     paymentMethod: 'Zahlungsart',
     missingInformation: 'Fehlende Angaben',
     deadlineMissed: 'Termin überschritten',
+    approvalRequest: 'Freigabeanfrage',
   },
   orderStatus: {
     QUOTE: 'Angebot',

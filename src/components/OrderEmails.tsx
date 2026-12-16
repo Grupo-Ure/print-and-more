@@ -204,7 +204,8 @@ type EmailLineProps = EmailProductProps & {
  * quote, the recipient highlighted, and the detail last. Truncates with the full line in the tooltip.
  */
 function EmailLine({ time, template, product, onOpenProduct, subject, recipient, detail, alert = false }: EmailLineProps) {
-  const label = emailTemplateLabel(template)
+  const { t } = useWording()
+  const label = emailTemplateLabel(t, template)
   const plain = [
     `${time} — ${label}`,
     product && ` (${product.label})`,

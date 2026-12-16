@@ -359,7 +359,7 @@ export function historySegments(
     case 'EMAIL_FAILED':
     case 'EMAIL_BOUNCED': {
       // Written by the sender or the webhook, never by a person; the details are the meta snapshot.
-      const template = typeof meta?.template === 'string' ? emailTemplateLabel(meta.template) : 'An email'
+      const template = typeof meta?.template === 'string' ? emailTemplateLabel(wording.t, meta.template) : 'An email'
       const recipient = typeof meta?.recipient === 'string' ? ` to ${meta.recipient}` : ''
       const about: Segment[] = productLabel ? [' about ', product] : []
       if (entry.event_type === 'EMAIL_SENT') {

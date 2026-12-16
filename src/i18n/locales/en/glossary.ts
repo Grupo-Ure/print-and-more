@@ -17,6 +17,7 @@ export const glossary = {
     paymentMethod: 'Payment method',
     missingInformation: 'Missing information',
     deadlineMissed: 'Deadline missed',
+    approvalRequest: 'Approval request',
   },
   orderStatus: {
     QUOTE: 'Quote',

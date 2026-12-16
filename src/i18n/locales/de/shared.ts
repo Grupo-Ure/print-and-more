@@ -77,6 +77,12 @@ export const shared = {
     range: 'Geben Sie eine ganze Zahl von {min} bis {max} ein',
     rangeOrEmpty: 'Geben Sie eine ganze Zahl von {min} bis {max} ein oder lassen Sie das Feld leer',
   },
+  emailTemplate: {
+    testMessage: 'Testnachricht',
+    approvalDecided: 'Freigabe entschieden',
+    approvalWithdrawn: 'Freigabeanfrage zurückgezogen',
+    approvalExpired: 'Freigabeanfrage abgelaufen',
+  },
   log: {
     openProduct: 'Dieses Produkt öffnen',
   },

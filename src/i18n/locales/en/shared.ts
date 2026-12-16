@@ -75,6 +75,12 @@ export const shared = {
     range: 'Enter a whole number from {min} to {max}',
     rangeOrEmpty: 'Enter a whole number from {min} to {max}, or leave it empty',
   },
+  emailTemplate: {
+    testMessage: 'Test message',
+    approvalDecided: 'Approval decided',
+    approvalWithdrawn: 'Approval withdrawn',
+    approvalExpired: 'Approval expired',
+  },
   log: {
     openProduct: 'Open this product',
   },
