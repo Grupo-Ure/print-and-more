@@ -207,4 +207,12 @@ export const productForms = {
     selectModel: 'Select a model…',
     padInStock: '{color} (stock {stock})',
   },
+  pickList: {
+    empty: 'Nothing to choose from.',
+    filter: 'Filter…',
+    filterLabel: 'Filter the list',
+    noMatch: 'No match',
+    failed: 'The catalog could not be loaded.',
+    change: 'Change',
+  },
 } as const

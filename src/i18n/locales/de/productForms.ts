@@ -206,4 +206,12 @@ export const productForms = {
     selectModel: 'Modell wählen…',
     padInStock: '{color} (Bestand {stock})',
   },
+  pickList: {
+    empty: 'Keine Auswahl vorhanden.',
+    filter: 'Filtern…',
+    filterLabel: 'Liste filtern',
+    noMatch: 'Kein Treffer',
+    failed: 'Die Stammdaten konnten nicht geladen werden.',
+    change: 'Ändern',
+  },
 } satisfies Translated<typeof english>

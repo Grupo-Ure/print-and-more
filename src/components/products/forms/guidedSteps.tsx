@@ -13,6 +13,7 @@ import { ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useWording } from '@/i18n/useWording'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { ProductViewContext } from './formContexts'
 
@@ -37,7 +38,7 @@ export function OptionStep({
   options,
   loading = false,
   failed = false,
-  emptyText = 'Nothing to choose from.',
+  emptyText,
   onPick,
 }: {
   step: string
@@ -48,6 +49,7 @@ export function OptionStep({
   emptyText?: string
   onPick: (option: StepOption) => void
 }) {
+  const { t } = useWording()
   const [filter, setFilter] = useState('')
   const needle = filter.trim().toLowerCase()
   const shown = needle === '' ? options : options.filter(option => option.label.toLowerCase().includes(needle))
@@ -58,8 +60,8 @@ export function OptionStep({
       {options.length > FILTERABLE_FROM && (
         <Input
           type="search"
-          placeholder="Filter…"
-          aria-label={`Filter ${title.toLowerCase()}`}
+          placeholder={t('productForms.pickList.filter')}
+          aria-label={t('productForms.pickList.filterLabel')}
           className="h-8"
           value={filter}
           onChange={event => setFilter(event.target.value)}
@@ -67,11 +69,11 @@ export function OptionStep({
       )}
       <div className="max-h-64 overflow-y-auto rounded-md border">
         {loading ? (
-          <p className="px-3 py-2 text-xs text-muted-foreground">Loading…</p>
+          <p className="px-3 py-2 text-xs text-muted-foreground">{t('shared.loading')}</p>
         ) : failed ? (
-          <p className="px-3 py-2 text-xs text-destructive">The catalog could not be loaded.</p>
+          <p className="px-3 py-2 text-xs text-destructive">{t('productForms.pickList.failed')}</p>
         ) : shown.length === 0 ? (
-          <p className="px-3 py-2 text-xs text-muted-foreground">{options.length === 0 ? emptyText : 'No match'}</p>
+          <p className="px-3 py-2 text-xs text-muted-foreground">{options.length === 0 ? (emptyText ?? t('productForms.pickList.empty')) : t('productForms.pickList.noMatch')}</p>
         ) : (
           shown.map(option => (
             <button
@@ -114,6 +116,7 @@ export function StepPick({
   colorHex?: string | null
   onChange?: () => void
 }) {
+  const { t } = useWording()
   const readOnly = useContext(ProductViewContext)
   if (readOnly || !onChange) {
     return (
@@ -130,7 +133,7 @@ export function StepPick({
       size="xs"
       data-testid={IDS.stepPick}
       data-step={step}
-      title="Change"
+      title={t('productForms.pickList.change')}
       onClick={onChange}
     >
       {colorHex && <ColorSwatch hex={colorHex} />}
