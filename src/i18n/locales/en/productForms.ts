@@ -9,6 +9,8 @@ export const productForms = {
     material: 'Material',
     materialOther: 'Material (other)',
     laminate: 'Laminate',
+    roundCorners: 'Round corners',
+    description: 'Description',
     // The free text beside a picker set to "Other".
     otherOf: '{field} (other)',
     // Copy shop
@@ -42,6 +44,28 @@ export const productForms = {
     hardcoverCover: 'Hardcover cover',
     punching: 'Punching',
     staple: 'Staple',
+    // LFP
+    materialVariant: '3551 variant',
+    contourCut: 'Contour cut',
+    output: 'Output',
+    printSide: 'Print side',
+    acrylicPrintDirection: 'Acrylic print direction',
+    drillHoles: 'Drill holes',
+    drillHoleDiameter: 'Drill hole diameter (mm)',
+    drillHolePosition: 'Drill hole position',
+    hem: 'Hem',
+    hemSides: 'Hem sides',
+    eyelets: 'Eyelets',
+    eyeletDetail: 'Eyelet detail',
+    rollupSystem: 'System',
+    vehicleMake: 'Vehicle make',
+    vehicleModel: 'Vehicle model',
+    areaSides: 'Sides',
+    areaFront: 'Front',
+    areaRear: 'Rear',
+    installation: 'Installation',
+    existingWrap: 'Existing wrap',
+    installationDate: 'Installation date',
   },
   // A label without a word in it ("A4", "80g") is not here: it stands with its value in `specOptions.ts`.
   option: {
