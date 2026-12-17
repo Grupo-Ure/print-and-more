@@ -38,17 +38,19 @@ const NO_FILTER: PageFilter = { from: '', to: '', userId: null, event: null, rec
  * an order to admins; the gate here only spares an employee an empty page.
  */
 export function HistoryPage() {
+  const { t } = useWording()
   const { session, loading } = useSupabaseSession()
   const { isAdmin, isLoading: roleLoading } = useIsAdmin()
 
   if (loading) return null
   if (!session) return <Login />
   if (roleLoading) return null
-  if (!isAdmin) return <AccessDenied description="The history of every record requires an admin account." />
+  if (!isAdmin) return <AccessDenied description={t('history.adminOnly')} />
   return <HistoryFeed />
 }
 
 function HistoryFeed() {
+  const { t } = useWording()
   const [filter, setFilter] = useState<PageFilter>(NO_FILTER)
   const feed = useHistoryFeed(filter)
   const { data: users } = useUsers()
@@ -65,8 +67,8 @@ function HistoryFeed() {
   }
 
   return (
-    <main data-testid={IDS.root} aria-label="History" className="flex h-full flex-col gap-3 p-3">
-      <FilterBar label="Filter the history">
+    <main data-testid={IDS.root} aria-label={t('glossary.term.history')} className="flex h-full flex-col gap-3 p-3">
+      <FilterBar label={t('history.filter')}>
         <DateRangeFilter
           from={filter.from}
           to={filter.to}
@@ -77,7 +79,7 @@ function HistoryFeed() {
         <EmployeeCombobox
           value={filter.userId}
           onChange={user => setFilter(prev => ({ ...prev, userId: user?.id ?? null }))}
-          emptyLabel="Everyone"
+          emptyLabel={t('history.everyone')}
           testId={FILTER_IDS.user}
           emptyOptionTestId={FILTER_IDS.userAll}
           userOptionTestId={FILTER_IDS.userOption}
@@ -108,19 +110,19 @@ function HistoryFeed() {
             onClick={() => setFilter(NO_FILTER)}
           >
             <RotateCcw />
-            Clear
+            {t('shared.action.clearFilter')}
           </Button>
         )}
       </FilterBar>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {feed.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-        {feed.isError && <p className="text-sm text-destructive">History could not be loaded</p>}
+        {feed.isLoading && <p className="text-sm text-muted-foreground">{t('shared.loading')}</p>}
+        {feed.isError && <p className="text-sm text-destructive">{t('history.notLoaded')}</p>}
         {feed.isSuccess && entries.length === 0 && !isFiltered && (
-          <p data-testid={IDS.empty} className="text-sm text-muted-foreground">No history entries yet</p>
+          <p data-testid={IDS.empty} className="text-sm text-muted-foreground">{t('history.empty')}</p>
         )}
         {feed.isSuccess && entries.length === 0 && isFiltered && (
-          <p data-testid={IDS.noMatch} className="text-sm text-muted-foreground">No entries match the filters</p>
+          <p data-testid={IDS.noMatch} className="text-sm text-muted-foreground">{t('history.noMatch')}</p>
         )}
         {entries.length > 0 && (
           <ul data-testid={IDS.list} className="divide-y divide-border">

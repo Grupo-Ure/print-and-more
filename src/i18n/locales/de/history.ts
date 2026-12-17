@@ -2,6 +2,13 @@ import type { Translated } from '../../catalog'
 import type { history as english } from '../en/history'
 
 export const history = {
+  orderHistory: 'Auftragsverlauf',
+  filter: 'Verlauf filtern',
+  everyone: 'Alle',
+  notLoaded: 'Verlauf konnte nicht geladen werden',
+  empty: 'Noch keine Einträge im Verlauf',
+  noMatch: 'Keine Einträge passen zu den Filtern',
+  adminOnly: 'Der Verlauf aller Datensätze erfordert ein Admin-Konto.',
   openOrder: 'Diesen Auftrag öffnen',
   record: {
     order: 'Auftrag {number}',

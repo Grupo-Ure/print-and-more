@@ -1,5 +1,12 @@
 /** The History page and the order's History tab: their filters, the names of the events, and one sentence per event. */
 export const history = {
+  orderHistory: 'Order history',
+  filter: 'Filter the history',
+  everyone: 'Everyone',
+  notLoaded: 'History could not be loaded',
+  empty: 'No history entries yet',
+  noMatch: 'No entries match the filters',
+  adminOnly: 'The history of every record requires an admin account.',
   openOrder: 'Open this order',
   /** What an entry is about, named beside its sentence and in the record search. */
   record: {
