@@ -11,19 +11,31 @@
  *
  *   z.object(loose([...keys]))            // lenient base — fields never error,
  *     .transform((d, ctx) => {            //   so this pass ALWAYS runs
- *       // imperative validation: ctx.addIssue({ path:['field'], message })
+ *       // imperative validation: addError(ctx, 'field', 'productForms.invalid.…')
  *       return { …typed child columns + quantity }   // drives z.infer (drift)
  *     })
  *
  * A lenient base is required because Zod skips a `.superRefine`/`.transform`
- * refinement pass when a *field-level* schema (one that uses `.transform`, like
- * our Stage-1 primitives) fails — which would drop independent errors the old
+ * refinement pass when a *field-level* schema (one that uses
+ * `.transform`) fails — which would drop independent errors the old
  * validators emit together. With every field typed `z.unknown().optional()` the
  * base never fails, so the single validation pass always runs and accumulates
  * every issue exactly like the imperative code.
  */
 
 import { z } from 'zod'
+import type { en } from '../../../i18n/locales/en'
+
+/**
+ * What is wrong with a field: the key of its message. The schemas are built
+ * once, at module load, before a language is known, so they name the text and
+ * the form's error line translates it.
+ */
+export type FieldErrorKey = 'glossary.term.required' | `productForms.invalid.${keyof typeof en.productForms.invalid}`
+
+/** Reports a field as wrong. */
+export const addError = (ctx: z.RefinementCtx, field: string, error: FieldErrorKey) =>
+  ctx.addIssue({ code: 'custom', path: [field], message: error })
 
 /** Lenient base object: every key present but never erroring. */
 export function loose<const K extends readonly string[]>(keys: K) {

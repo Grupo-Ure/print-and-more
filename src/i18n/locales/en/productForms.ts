@@ -1,0 +1,33 @@
+/** The product forms: their fields, the options of their pickers, what is wrong with an entry, and the textile batch editor. */
+export const productForms = {
+  // A schema states one of these by its key; the form's error line shows the text.
+  invalid: {
+    quantity: 'Integer ≥ 1',
+    millimetres: 'Integer (mm) ≥ 1',
+    stampDimension: 'Integer > 0',
+    widthOrHeight: 'Provide at least width or height',
+    foldPageCountMax: 'Max. 100',
+    foldPageCountEven: 'Even numbers only (2–100)',
+    brochurePageCountMax: 'Max. 152',
+    brochurePageCountByFour: 'Page count must be divisible by 4',
+    brochureLandscape: 'Landscape only for Offset or Open',
+    bindingA3Orientation: 'A3 is landscape only',
+    bindingHeight: 'Height max. 300 mm (binding edge)',
+    bindingCoverFormat: 'A4 portrait, 210×297 mm',
+    rollupWidth: 'Select width 85 or 100 cm',
+    installationDate: 'Valid date',
+    stampModel: 'Please select a stamp model',
+    padVariant: 'Select colour variant',
+    noGarment: 'Add at least one garment',
+    garmentQuantity: 'Every garment needs a quantity of 1 or more',
+    garmentOrigin: 'Every garment needs an origin',
+    garmentUndescribed: 'Describe the garment: brand, model, colour and size',
+    customerGarment: 'A customer-supplied garment needs a type and a colour',
+    noDesign: 'Apply at least one design',
+    designPlacement: 'Each design needs a placement and size',
+    designPlacementShared: 'Two designs share a placement',
+    designType: 'Each design must be a file or text',
+    designFile: 'Pick the artwork file for this design',
+    designText: 'A text design needs its text, a colour and a font',
+  },
+} as const
