@@ -16,13 +16,14 @@ import { SectionHeader } from '@/components/ui/section-title'
 import { glossaryLabel, glossaryOptions } from '@/i18n/glossary'
 import { useWording } from '@/i18n/useWording'
 import { useRevealFile } from '@/hooks/useRevealFile'
+import type { FieldErrorKey } from '@/lib/products/schemas/_shared'
 import { emptyDesign, type DesignDraft } from '@/lib/products/textileBatchDraft'
 import { TEXTILE_APPLICATION_SIZES, TEXTILE_FONT_CLASSES, TEXTILE_PLACEMENTS } from '@/lib/textileOptions'
 import type { FileRow } from '@/services/fileService'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { OptionStep, PickSeparator, StepPick } from './guidedSteps'
 import { ProductViewContext, useSubmitAttempted } from './formContexts'
-import { RequestApprovalShortcut } from './fields'
+import { FieldError, RequestApprovalShortcut } from './fields'
 
 const IDS = TEST_IDS.orders.productDetail.basicInfo.textile
 
@@ -195,7 +196,7 @@ export function DesignsEditor({
   orderId: string
   designs: DesignDraft[]
   orderFiles: FileRow[]
-  error?: string
+  error?: FieldErrorKey
   onChange: (next: DesignDraft[]) => void
 }) {
   const readOnly = useContext(ProductViewContext)
@@ -253,7 +254,7 @@ export function DesignsEditor({
           onPick={fileIds => onChange([...designs, ...fileIds.map(file_id => ({ ...emptyDesign('FILE'), file_id }))])}
         />
       )}
-      {shownError && <p className="text-xs text-destructive">{shownError}</p>}
+      <FieldError error={shownError} />
     </section>
   )
 }

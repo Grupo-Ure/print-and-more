@@ -2,8 +2,9 @@
  * Shared form-field components on TanStack Form + Shadcn primitives.
  *
  * Each widget binds a Shadcn input to a TanStack `field` (for value state) and
- * shows an explicit `error` string. The error map comes from the form calling
+ * shows an explicit `error`. The error map comes from the form calling
  * `validateProduct(...)` directly — the widgets do no validation themselves.
+ * An error is the key of its message; `FieldError` is where it becomes text.
  */
 
 import { type AnyFieldApi } from '@tanstack/react-form'
@@ -25,6 +26,8 @@ import {
 import type { FileRow } from '../../../services/fileService'
 import { FilePicker } from '../../FilePicker'
 import { useRevealFile } from '../../../hooks/useRevealFile'
+import { useWording } from '../../../i18n/useWording'
+import type { FieldErrorKey } from '../../../lib/products/schemas/_shared'
 import { cn } from '@/lib/utils'
 import { TEST_IDS } from '@e2e/support/testIds'
 
@@ -33,6 +36,13 @@ const FILE_IDS = IDS.files
 
 /** Marks an input for the e2e suite: one shared test ID, the field name as the instance key. */
 const fieldTestAttrs = (field: AnyFieldApi) => ({ 'data-testid': IDS.field, 'data-field': field.name })
+
+/** The error line under a field, in the language the app is shown in. Nothing while there is no error. */
+export function FieldError({ error }: { error?: FieldErrorKey }) {
+  const { t } = useWording()
+  if (!error) return null
+  return <p className="text-xs text-destructive">{t(error)}</p>
+}
 
 export function FieldRow({
   label,
@@ -44,7 +54,7 @@ export function FieldRow({
 }: {
   label: string
   htmlFor?: string
-  error?: string
+  error?: FieldErrorKey
   hint?: string
   /** `col-span-full` for a field that takes a whole row of the form grid. */
   className?: string
@@ -54,7 +64,7 @@ export function FieldRow({
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      <FieldError error={error} />
       {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   )
@@ -101,13 +111,13 @@ export function FormShell({ children, onSubmit, className = 'grid grid-cols-[rep
  * required-field error up front. The raw error map still blocks the save, so
  * nothing invalid is written regardless.
  */
-function useShownError(field: AnyFieldApi, error?: string): string | undefined {
+function useShownError(field: AnyFieldApi, error?: FieldErrorKey): FieldErrorKey | undefined {
   const attempted = useSubmitAttempted()
   return field.state.meta.isBlurred || attempted ? error : undefined
 }
 
 /** Single-line text (or numeric-as-text, to allow comma decimals). */
-export function TextField({ field, label, error, hint, autoFocus }: { field: AnyFieldApi; label: string; error?: string; hint?: string; autoFocus?: boolean }) {
+export function TextField({ field, label, error, hint, autoFocus }: { field: AnyFieldApi; label: string; error?: FieldErrorKey; hint?: string; autoFocus?: boolean }) {
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
@@ -125,7 +135,7 @@ export function TextField({ field, label, error, hint, autoFocus }: { field: Any
   )
 }
 
-export function TextareaField({ field, label, error, rows = 6, hint }: { field: AnyFieldApi; label: string; error?: string; rows?: number; hint?: string }) {
+export function TextareaField({ field, label, error, rows = 6, hint }: { field: AnyFieldApi; label: string; error?: FieldErrorKey; rows?: number; hint?: string }) {
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint} className="col-span-full">
@@ -144,7 +154,7 @@ export function TextareaField({ field, label, error, rows = 6, hint }: { field: 
 }
 
 /** Optional integer input (e.g. quantity). Stores the raw string; the schema coerces. */
-export function QuantityField({ field, label = 'Quantity', error, hint }: { field: AnyFieldApi; label?: string; error?: string; hint?: string }) {
+export function QuantityField({ field, label = 'Quantity', error, hint }: { field: AnyFieldApi; label?: string; error?: FieldErrorKey; hint?: string }) {
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
@@ -164,7 +174,7 @@ export function QuantityField({ field, label = 'Quantity', error, hint }: { fiel
   )
 }
 
-export function DateField({ field, label, error }: { field: AnyFieldApi; label: string; error?: string }) {
+export function DateField({ field, label, error }: { field: AnyFieldApi; label: string; error?: FieldErrorKey }) {
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown}>
@@ -185,7 +195,7 @@ export function DateField({ field, label, error }: { field: AnyFieldApi; label: 
 export type Option = { value: string; label: string }
 
 /** Shadcn Select bound to a string field. */
-export function SelectField({ field, label, options, error, placeholder = '—' }: { field: AnyFieldApi; label: string; options: Option[]; error?: string; placeholder?: string }) {
+export function SelectField({ field, label, options, error, placeholder = '—' }: { field: AnyFieldApi; label: string; options: Option[]; error?: FieldErrorKey; placeholder?: string }) {
   const current = asString(field.state.value)
   const shown = useShownError(field, error)
   return (
@@ -207,7 +217,7 @@ export function SelectField({ field, label, options, error, placeholder = '—' 
 }
 
 /** Tri-state boolean (— / Yes / No) — preserves the explicit-unset semantics. */
-export function BooleanField({ field, label, error }: { field: AnyFieldApi; label: string; error?: string }) {
+export function BooleanField({ field, label, error }: { field: AnyFieldApi; label: string; error?: FieldErrorKey }) {
   const v = field.state.value
   const current = v === true ? 'true' : v === false ? 'false' : undefined
   const shown = useShownError(field, error)
@@ -236,7 +246,7 @@ export function DimensionFields({
 }: {
   widthField: AnyFieldApi
   heightField: AnyFieldApi
-  formatError?: string
+  formatError?: FieldErrorKey
   unit?: string
 }) {
   // The dimension error is a synthetic OR-required message spanning both inputs;

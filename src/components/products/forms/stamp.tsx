@@ -13,16 +13,15 @@ import {
 } from '../../../lib/products/schemas/stamp'
 import { glossaryOptions } from '../../../i18n/glossary'
 import { useWording } from '../../../i18n/useWording'
+import type { FieldErrorKey } from '../../../lib/products/schemas/_shared'
 import { INK_TYPE_OPTIONS, PAD_SIZE_OPTIONS } from '../../../lib/products/specOptions'
 import { REFILL_INK_COLORS, STAMP_COLORS } from '../../../types/stamp'
 import { stampService } from '../../../services/stampService'
 import { useProductSubmit, valuesFromProduct, type FormValues, type ProductFormProps } from './shared'
 import { DimensionFields, FilePickerField, FormActions, FormShell, QuantityField, SelectField, TextareaField, TextField } from './fields'
 
-type FieldErrors = Record<string, string>
-
 /** Async model picker for TRODAT_PRINTY / WOODEN_STAMP (binds `model_id`). */
-function ModelSelect({ field, type, error }: { field: AnyFieldApi; type: string; error?: string }) {
+function ModelSelect({ field, type, error }: { field: AnyFieldApi; type: string; error?: FieldErrorKey }) {
   const [models, setModels] = useState<{ id: string; name: string }[]>([])
   useEffect(() => {
     let alive = true
@@ -33,7 +32,7 @@ function ModelSelect({ field, type, error }: { field: AnyFieldApi; type: string;
 }
 
 /** Async cushion-variant picker for TRODAT_PAD (binds `pad_variant_id`). */
-function CushionVariantSelect({ field, articleNumber, error }: { field: AnyFieldApi; articleNumber: string; error?: string }) {
+function CushionVariantSelect({ field, articleNumber, error }: { field: AnyFieldApi; articleNumber: string; error?: FieldErrorKey }) {
   const [cushions, setCushions] = useState<{ id: string; color: string | null; stock: number | null }[]>([])
   useEffect(() => {
     if (!articleNumber) return
@@ -60,7 +59,7 @@ function ModelStampForm(props: ProductFormProps & { type: 'TRODAT_PRINTY' | 'WOO
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={state => state.values}>
         {values => {
-          const errors = validateProduct(props.type, values) as FieldErrors
+          const errors = validateProduct(props.type, values)
           return (
             <>
               <form.Field name="model_id">{field => <ModelSelect field={field} type={props.type} error={errors.model_id} />}</form.Field>
@@ -96,7 +95,7 @@ function ClassicStampForm(props: ProductFormProps & { type: 'STAND_STAMP' | 'DAT
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={state => state.values}>
         {values => {
-          const errors = validateProduct(props.type, values) as FieldErrors
+          const errors = validateProduct(props.type, values)
           return (
             <>
               <form.Field name="width">{widthField => <form.Field name="height">{heightField => <DimensionFields widthField={widthField} heightField={heightField} formatError={errors.format ?? errors.width ?? errors.height} />}</form.Field>}</form.Field>
@@ -132,7 +131,7 @@ export function StampPlateForm(props: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={state => state.values}>
         {values => {
-          const errors = validateProduct('STAMP_PLATE', values) as FieldErrors
+          const errors = validateProduct('STAMP_PLATE', values)
           return (
             <>
               <form.Field name="width">{widthField => <form.Field name="height">{heightField => <DimensionFields widthField={widthField} heightField={heightField} formatError={errors.format ?? errors.width ?? errors.height} />}</form.Field>}</form.Field>
@@ -162,7 +161,7 @@ export function RefillInkForm(props: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={state => state.values}>
         {values => {
-          const errors = validateProduct('REFILL_INK', values) as FieldErrors
+          const errors = validateProduct('REFILL_INK', values)
           return (
             <>
               <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
@@ -189,7 +188,7 @@ export function InkPadForm(props: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={state => state.values}>
         {values => {
-          const errors = validateProduct('INK_PAD', values) as FieldErrors
+          const errors = validateProduct('INK_PAD', values)
           return (
             <>
               <form.Field name="pad_size">{field => <SelectField field={field} label="Pad size" options={PAD_SIZE_OPTIONS} error={errors.pad_size} />}</form.Field>
@@ -220,7 +219,7 @@ export function TrodatPadForm(props: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={state => state.values}>
         {values => {
-          const errors = validateProduct('TRODAT_PAD', values) as FieldErrors
+          const errors = validateProduct('TRODAT_PAD', values)
           return (
             <>
               <form.Field name="pad_article_number">{field => <TextField field={field} label="Article number" error={errors.pad_article_number} />}</form.Field>

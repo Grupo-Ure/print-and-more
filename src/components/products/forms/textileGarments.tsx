@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SectionHeader } from '@/components/ui/section-title'
 import { glossaryOptions } from '@/i18n/glossary'
 import { useWording } from '@/i18n/useWording'
+import type { FieldErrorKey } from '@/lib/products/schemas/_shared'
 import { emptyCatalogRow, emptyFreeTextRow, type GarmentRowDraft } from '@/lib/products/textileBatchDraft'
 import { TEXTILE_GARMENT_TYPES, TEXTILE_ORIGINS } from '@/lib/textileOptions'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ import {
   useTextileSizes,
 } from '@/queries/textileCatalogQueries'
 import { TEST_IDS } from '@e2e/support/testIds'
+import { FieldError } from './fields'
 import { OptionStep, PickSeparator, StepPick } from './guidedSteps'
 import { ProductViewContext, useSubmitAttempted } from './formContexts'
 
@@ -239,7 +241,7 @@ export function GarmentsEditor({
   /** Stored rows whose variant could not be read back from the catalog. */
   unresolvedRowKeys: Set<string>
   shortVariantIds: Set<string>
-  error?: string
+  error?: FieldErrorKey
   total: number
   onChange: (next: GarmentRowDraft[]) => void
 }) {
@@ -316,7 +318,7 @@ export function GarmentsEditor({
           )}
         </div>
       ))}
-      {shownError && <p className="text-xs text-destructive">{shownError}</p>}
+      <FieldError error={shownError} />
       {!readOnly && canAddAnother && (
         <Button
           type="button"

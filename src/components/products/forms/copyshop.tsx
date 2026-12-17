@@ -50,7 +50,6 @@ import { CARD_DIN, FOLD_DIN, BROCHURE_DIN } from '../../../lib/copyshop/dinCfbFo
 import { useProductSubmit, valuesFromProduct, type FormValues, type ProductFormProps } from './shared'
 import { BooleanField, DimensionFields, FilePickerField, FormActions, FormShell, QuantityField, SelectField, TextField } from './fields'
 
-type Errs = Record<string, string>
 type DinTable = Record<string, { b: number; h: number }>
 
 const POSTER_DIN: DinTable = { A4: { b: 210, h: 297 }, A3: { b: 297, h: 420 }, A2: { b: 420, h: 594 }, A1: { b: 594, h: 841 }, A0: { b: 841, h: 1189 } }
@@ -86,7 +85,7 @@ export function PosterForm(p: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={s => s.values}>
         {values => {
-          const errors = validateProduct('POSTER', values) as Errs
+          const errors = validateProduct('POSTER', values)
           return (
             <>
               <form.Field name="format" listeners={{ onChange: dinFill(form, POSTER_DIN) }}>{f => <SelectField field={f} label="Format" options={POSTER_FORMAT_OPTIONS} error={errors.format} />}</form.Field>
@@ -124,7 +123,7 @@ function CardFoldForm(p: ProductFormProps & { type: 'CARD_FLYER' | 'FOLDED_FLYER
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={s => s.values}>
         {values => {
-          const errors = validateProduct(p.type, values) as Errs
+          const errors = validateProduct(p.type, values)
           const pp = values.production_path
           const cc = (matKey: string, otherKey: string, label: string) => (
             <>
@@ -202,7 +201,7 @@ export function BrochureForm(p: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={s => s.values}>
         {values => {
-          const errors = validateProduct('BROCHURE', values) as Errs
+          const errors = validateProduct('BROCHURE', values)
           const pp = values.production_path
           const cc = (matKey: string, otherKey: string, label: string) => (
             <>
@@ -258,7 +257,7 @@ export function BusinessCardForm(p: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={s => s.values}>
         {values => {
-          const errors = validateProduct('BUSINESS_CARD', values) as Errs
+          const errors = validateProduct('BUSINESS_CARD', values)
           return (
             <>
               <form.Field name="material">{f => <SelectField field={f} label="Material" options={BUSINESS_CARD_MATERIAL_OPTIONS} error={errors.material} />}</form.Field>
@@ -294,7 +293,7 @@ export function BindingForm(p: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={s => s.values}>
         {values => {
-          const errors = validateProduct('BINDING', values) as Errs
+          const errors = validateProduct('BINDING', values)
           const bt = String(values.binding_type ?? '')
           const isWire = bt === 'WIRE_O' || bt === 'KUNSTSTOFFSPIRALE'
           const isCover = bt === 'SOFTCOVER' || bt === 'HARDCOVER'
@@ -347,7 +346,7 @@ export function PrintoutForm(p: ProductFormProps) {
     <FormShell onSubmit={() => void form.handleSubmit()}>
       <form.Subscribe selector={s => s.values}>
         {values => {
-          const errors = validateProduct('PRINTOUT', values) as Errs
+          const errors = validateProduct('PRINTOUT', values)
           return (
             <>
               <form.Field name="format">{f => <SelectField field={f} label="Format" options={PRINTOUT_FORMAT_OPTIONS} error={errors.format} />}</form.Field>
