@@ -117,6 +117,12 @@ export const productForms = {
     designFile: 'Pick the artwork file for this design',
     designText: 'A text design needs its text, a colour and a font',
   },
+  failed: {
+    save: 'Product could not be saved',
+    add: 'Product could not be added',
+    saveBatch: 'Batch could not be saved',
+    addBatch: 'Batch could not be added',
+  },
   attachedFiles: {
     attachAnother: 'Attach another file',
     attached: 'Attached',

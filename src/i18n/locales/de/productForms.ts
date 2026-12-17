@@ -116,6 +116,12 @@ export const productForms = {
     designFile: 'Bitte die Datei für dieses Motiv wählen',
     designText: 'Ein Textmotiv braucht Text, Farbe und Schriftklasse',
   },
+  failed: {
+    save: 'Produkt konnte nicht gespeichert werden',
+    add: 'Produkt konnte nicht hinzugefügt werden',
+    saveBatch: 'Textilposten konnte nicht gespeichert werden',
+    addBatch: 'Textilposten konnte nicht hinzugefügt werden',
+  },
   attachedFiles: {
     attachAnother: 'Weitere Datei anhängen',
     attached: 'Angehängt',

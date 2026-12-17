@@ -57,6 +57,7 @@ import { FormActions, FormShell } from './fields'
 import type { ProductFormProps } from './shared'
 import { DesignsEditor } from './textileDesigns'
 import { GarmentsEditor } from './textileGarments'
+import { useWording } from '../../../i18n/useWording'
 import { failureMessage } from '../../../lib/failureMessage'
 
 /** Nothing to report while the walk is still out. */
@@ -115,6 +116,7 @@ function useResolvePrefilledRows(
 }
 
 export function TextileBatchForm(props: ProductFormProps) {
+  const { t } = useWording()
   const saveProduct = useSaveProduct()
   const { showError } = useToast()
 
@@ -153,7 +155,7 @@ export function TextileBatchForm(props: ProductFormProps) {
       {
         onSuccess: ({ products, productId }) => props.onSaved(products, productId),
         onError: error =>
-          showError(failureMessage(error, props.product ? 'Batch could not be saved' : 'Batch could not be added')),
+          showError(failureMessage(error, t(props.product ? 'productForms.failed.saveBatch' : 'productForms.failed.addBatch'))),
       },
     )
   }
