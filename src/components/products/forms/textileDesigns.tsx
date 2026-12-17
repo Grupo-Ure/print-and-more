@@ -33,6 +33,7 @@ const IDS = TEST_IDS.orders.productDetail.basicInfo.textile
  * picker. `fold` collapses the picker again, as applying a file does.
  */
 function TextDesignTab({ onAddText, fold }: { onAddText: (content: string) => void; fold: () => void }) {
+  const { t } = useWording()
   const [text, setText] = useState('')
 
   const addText = () => {
@@ -45,12 +46,12 @@ function TextDesignTab({ onAddText, fold }: { onAddText: (content: string) => vo
 
   return (
     <div className="flex min-h-28 flex-col justify-center gap-2 px-4 py-3">
-      <p className="text-xs font-medium text-muted-foreground">What should it say?</p>
+      <p className="text-xs font-medium text-muted-foreground">{t('productForms.designs.textQuestion')}</p>
       <div className="flex gap-2">
         <Input
           className="h-8 flex-1"
-          placeholder="Text"
-          aria-label="Text"
+          placeholder={t('productForms.designs.text')}
+          aria-label={t('productForms.designs.text')}
           data-testid={IDS.pickerText}
           value={text}
           onChange={event => setText(event.target.value)}
@@ -62,10 +63,10 @@ function TextDesignTab({ onAddText, fold }: { onAddText: (content: string) => vo
           }}
         />
         <Button type="button" size="sm" data-testid={IDS.addDesign} disabled={text.trim() === ''} onClick={addText}>
-          <Plus /> Add
+          <Plus /> {t('shared.action.add')}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">Colour and font follow on the design once it is added.</p>
+      <p className="text-xs text-muted-foreground">{t('productForms.designs.textHint')}</p>
     </div>
   )
 }
@@ -101,27 +102,27 @@ function DesignRow({
             {file ? (
               <button
                 type="button"
-                title={`Open in file manager\n${file.path}`}
+                title={`${t('files.table.open')}\n${file.path}`}
                 onClick={() => void revealFile(file.path)}
                 className="min-w-0 cursor-pointer truncate rounded-sm text-left font-medium hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 {file.display_name}
               </button>
             ) : (
-              <span className="min-w-0 truncate font-medium text-destructive">This file is no longer linked to the order</span>
+              <span className="min-w-0 truncate font-medium text-destructive">{t('productForms.designs.fileGone')}</span>
             )}
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Input className="h-8 w-56" placeholder="Text" aria-label="Text" value={design.content} onChange={event => onChange({ content: event.target.value })} />
-            <Input className="h-8 w-28" placeholder="#FFFFFF" aria-label="Colour" value={design.color} onChange={event => onChange({ color: event.target.value })} />
+            <Input className="h-8 w-56" placeholder={t('productForms.designs.text')} aria-label={t('productForms.designs.text')} value={design.content} onChange={event => onChange({ content: event.target.value })} />
+            <Input className="h-8 w-28" placeholder="#FFFFFF" aria-label={t('productForms.field.color')} value={design.color} onChange={event => onChange({ color: event.target.value })} />
             <Select value={design.font_class || undefined} onValueChange={font_class => onChange({ font_class })}>
-              <SelectTrigger size="sm" className="w-36" aria-label="Font"><SelectValue placeholder="Font…" /></SelectTrigger>
+              <SelectTrigger size="sm" className="w-36" aria-label={t('productForms.designs.font')}><SelectValue placeholder={t('productForms.designs.chooseFont')} /></SelectTrigger>
               <SelectContent>
                 {glossaryOptions(t, 'fontClass', TEXTILE_FONT_CLASSES).map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Input className="h-8 w-40" placeholder="Font name (optional)" aria-label="Font name" value={design.font_name} onChange={event => onChange({ font_name: event.target.value })} />
+            <Input className="h-8 w-40" placeholder={t('productForms.designs.fontNameOptional')} aria-label={t('productForms.designs.fontName')} value={design.font_name} onChange={event => onChange({ font_name: event.target.value })} />
           </div>
         )}
 
@@ -146,16 +147,16 @@ function DesignRow({
         )}
 
         {step === 'placement' && (
-          <OptionStep step="placement" title="Where does it go?" options={glossaryOptions(t, 'designPlacement', TEXTILE_PLACEMENTS)} onPick={option => onChange({ placement: option.value })} />
+          <OptionStep step="placement" title={t('productForms.designs.choosePlacement')} options={glossaryOptions(t, 'designPlacement', TEXTILE_PLACEMENTS)} onPick={option => onChange({ placement: option.value })} />
         )}
         {step === 'size' && (
-          <OptionStep step="size" title="How large?" options={glossaryOptions(t, 'designSize', TEXTILE_APPLICATION_SIZES)} onPick={option => onChange({ size: option.value })} />
+          <OptionStep step="size" title={t('productForms.designs.chooseSize')} options={glossaryOptions(t, 'designSize', TEXTILE_APPLICATION_SIZES)} onPick={option => onChange({ size: option.value })} />
         )}
         {step === 'done' && (!readOnly || design.print_method !== '') && (
           <Input
             className="h-8 w-56"
-            placeholder="Print method (optional)"
-            aria-label="Print method"
+            placeholder={t('productForms.designs.printMethodOptional')}
+            aria-label={t('productForms.designs.printMethod')}
             value={design.print_method}
             onChange={event => onChange({ print_method: event.target.value })}
           />
@@ -167,8 +168,8 @@ function DesignRow({
           variant="ghost"
           size="icon-sm"
           data-testid={IDS.removeDesign}
-          title="Remove this design"
-          aria-label="Remove this design"
+          title={t('productForms.designs.remove')}
+          aria-label={t('productForms.designs.remove')}
           className="shrink-0 text-muted-foreground hover:text-destructive"
           onClick={onRemove}
         >
@@ -199,6 +200,7 @@ export function DesignsEditor({
   error?: FieldErrorKey
   onChange: (next: DesignDraft[]) => void
 }) {
+  const { t } = useWording()
   const readOnly = useContext(ProductViewContext)
   // The batch error waits for a save attempt, like every field error does.
   const shownError = useSubmitAttempted() ? error : undefined
@@ -213,7 +215,7 @@ export function DesignsEditor({
 
   return (
     <section data-testid={IDS.designs} className="flex flex-col gap-2">
-      <SectionHeader title="Designs" />
+      <SectionHeader title={t('productForms.designs.title')} />
       {readOnly && designs.some(design => design.type === 'FILE') && (
         <div>
           <RequestApprovalShortcut />
@@ -233,18 +235,18 @@ export function DesignsEditor({
           orderId={orderId}
           orderFiles={orderFiles}
           hasPicks={designs.length > 0}
-          collapsedLabel="Add another design"
+          collapsedLabel={t('productForms.designs.addAnother')}
           // A design may take several placements, so an applied file stays
           // pickable; the badge says how often it is already in.
           fileBadge={file => {
             const applied = usage.get(file.id) ?? 0
             if (applied === 0) return null
-            return <Badge variant="secondary">{applied === 1 ? 'Applied once' : `Applied ${applied}×`}</Badge>
+            return <Badge variant="secondary">{t('productForms.designs.applied', { count: applied })}</Badge>
           }}
           extraTabs={[
             {
               value: 'text',
-              label: 'Text',
+              label: t('productForms.designs.text'),
               triggerTestId: IDS.pickerTextTab,
               render: fold => (
                 <TextDesignTab onAddText={content => onChange([...designs, { ...emptyDesign('TEXT'), content }])} fold={fold} />

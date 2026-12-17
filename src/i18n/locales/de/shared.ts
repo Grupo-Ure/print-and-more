@@ -3,6 +3,7 @@ import type { shared as english } from '../en/shared'
 
 export const shared = {
   action: {
+    add: 'Hinzufügen',
     cancel: 'Abbrechen',
     close: 'Schließen',
     confirm: 'Bestätigen',
