@@ -983,8 +983,8 @@ The rules live in one place each:
   garment lines and designs as two tables, headed by the product's
   **effective** deadline, delivery and priority. Fetching is split from
   layout — `renderProductionSheet(data)` is pure and takes every lookup
-  pre-resolved. The labels are English; only the dates are German
-  (`formatDateDe`).
+  pre-resolved. It prints in the language of the person who prints it; the
+  dates are German in both (`formatDateDe`).
 
 ## Key Files (selection)
 
