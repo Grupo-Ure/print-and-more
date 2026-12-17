@@ -2,6 +2,11 @@ import type { Translated } from '../../catalog'
 import type { history as english } from '../en/history'
 
 export const history = {
+  openOrder: 'Diesen Auftrag öffnen',
+  record: {
+    order: 'Auftrag {number}',
+    fileOfOrder: '{file} · Auftrag {number}',
+  },
   event: {
     ORDER_CREATED: 'Auftrag erstellt',
     PROCESSING_STARTED: 'Bearbeitung gestartet',

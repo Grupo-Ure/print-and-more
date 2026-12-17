@@ -90,7 +90,9 @@ function historyRowOf(entry: AuditExportEntry, lookups: Lookups): HistoryRow {
 
 /** What the entry concerns, as the History page names it: the order, else the customer, the stock item or the file. */
 function recordText(entry: AuditExportEntry, row: HistoryRow, lookups: Lookups, wording: Wording): string {
-  if (entry.order_id) return `Order ${lookups.orderNumbers.get(entry.order_id) ?? entry.order_id}`
+  if (entry.order_id) {
+    return wording.t('history.record.order', { number: lookups.orderNumbers.get(entry.order_id) ?? entry.order_id })
+  }
   if (entry.customer_id) return lookups.customerNames.get(entry.customer_id) ?? entry.customer_id
   if (entry.stamp_model_id || entry.textile_variant_id) return stockItemLabel(wording.t, row)
   if (entry.file_id) return lookups.fileNames.get(entry.file_id) ?? historyFileName(wording.t, historyMeta(row))

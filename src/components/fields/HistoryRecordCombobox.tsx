@@ -17,14 +17,15 @@ function kindLabel(t: TFunction, kind: HistoryRecord['kind']): string {
 
 /** The record by the name the shop knows it under; an order or a file says which order it is, or belongs to. */
 function recordLabel(t: TFunction, record: HistoryRecord): string {
-  const orderLabel = (orderNumber: string) => `${t('glossary.term.order')} ${orderNumber}`
   switch (record.kind) {
     case 'order':
-      return [orderLabel(record.orderNumber), record.customerName].filter(Boolean).join(' · ')
+      return [t('history.record.order', { number: record.orderNumber }), record.customerName].filter(Boolean).join(' · ')
     case 'stampModel':
       return stampModelLabel(t, record)
     case 'file':
-      return [record.name, record.orderNumber && orderLabel(record.orderNumber)].filter(Boolean).join(' · ')
+      return record.orderNumber
+        ? t('history.record.fileOfOrder', { file: record.name, number: record.orderNumber })
+        : record.name
     default:
       return record.name
   }

@@ -1,5 +1,11 @@
 /** The History page and the order's History tab: their filters, the names of the events, and one sentence per event. */
 export const history = {
+  openOrder: 'Open this order',
+  /** What an entry is about, named beside its sentence and in the record search. */
+  record: {
+    order: 'Order {number}',
+    fileOfOrder: '{file} · order {number}',
+  },
   /** A short name per event, for picking one in the filter. Keyed by the event. */
   event: {
     ORDER_CREATED: 'Order created',

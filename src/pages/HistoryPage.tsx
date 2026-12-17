@@ -161,13 +161,13 @@ function EntryRecord({ entry, onOpenOrder }: { entry: HistoryFeedRow; onOpenOrde
     return (
       <button
         type="button"
-        title="Open this order"
+        title={t('history.openOrder')}
         data-testid={IDS.record}
         data-record-kind="order"
         className="cursor-pointer font-medium text-sky-600 hover:underline dark:text-sky-400"
         onClick={() => onOpenOrder(orderId)}
       >
-        Order {entry.orders.order_number}
+        {t('history.record.order', { number: entry.orders.order_number })}
       </button>
     )
   }
