@@ -5,8 +5,13 @@ export const shared = {
     close: 'Close',
     confirm: 'Confirm',
     edit: 'Edit',
+    remove: 'Remove',
     save: 'Save',
     saving: 'Saving…',
+  },
+  answer: {
+    yes: 'Yes',
+    no: 'No',
   },
   field: {
     name: 'Name',

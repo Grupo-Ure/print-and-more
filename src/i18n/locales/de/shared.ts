@@ -7,8 +7,13 @@ export const shared = {
     close: 'Schließen',
     confirm: 'Bestätigen',
     edit: 'Bearbeiten',
+    remove: 'Entfernen',
     save: 'Speichern',
     saving: 'Wird gespeichert…',
+  },
+  answer: {
+    yes: 'Ja',
+    no: 'Nein',
   },
   field: {
     name: 'Name',

@@ -155,10 +155,11 @@ export function TextareaField({ field, label, error, rows = 6, hint }: { field: 
 }
 
 /** Optional integer input (e.g. quantity). Stores the raw string; the schema coerces. */
-export function QuantityField({ field, label = 'Quantity', error, hint }: { field: AnyFieldApi; label?: string; error?: FieldErrorKey; hint?: string }) {
+export function QuantityField({ field, label, error, hint }: { field: AnyFieldApi; label?: string; error?: FieldErrorKey; hint?: string }) {
+  const { t } = useWording()
   const shown = useShownError(field, error)
   return (
-    <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
+    <FieldRow label={label ?? t('glossary.term.quantity')} htmlFor={field.name} error={shown} hint={hint}>
       <FieldInput
         id={field.name}
         name={field.name}
@@ -218,6 +219,7 @@ export function SelectField({ field, label, options, error, placeholder = '—' 
 
 /** Tri-state boolean (— / Yes / No) — preserves the explicit-unset semantics. */
 export function BooleanField({ field, label, error }: { field: AnyFieldApi; label: string; error?: FieldErrorKey }) {
+  const { t } = useWording()
   const v = field.state.value
   const current = v === true ? 'true' : v === false ? 'false' : undefined
   const shown = useShownError(field, error)
@@ -228,8 +230,8 @@ export function BooleanField({ field, label, error }: { field: AnyFieldApi; labe
           <SelectValue placeholder="—" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="true">Yes</SelectItem>
-          <SelectItem value="false">No</SelectItem>
+          <SelectItem value="true">{t('shared.answer.yes')}</SelectItem>
+          <SelectItem value="false">{t('shared.answer.no')}</SelectItem>
         </SelectContent>
       </Select>
     </FieldRow>
@@ -249,24 +251,25 @@ export function DimensionFields({
   formatError?: FieldErrorKey
   unit?: string
 }) {
+  const { t } = useWording()
   // The dimension error is a synthetic OR-required message spanning both inputs;
   // reveal it once either has been blurred, or once Save has been pressed.
   const attempted = useSubmitAttempted()
   const shown = attempted || widthField.state.meta.isBlurred || heightField.state.meta.isBlurred ? formatError : undefined
   return (
-    <FieldRow label={`Dimensions (${unit})`} error={shown}>
+    <FieldRow label={t('productForms.field.dimensions', { unit })} error={shown}>
       <div className="flex items-center gap-2">
         <FieldInput
-          aria-label="Width"
-          placeholder="Width"
+          aria-label={t('productForms.field.width')}
+          placeholder={t('productForms.field.width')}
           value={asString(widthField.state.value)}
           onChange={e => widthField.handleChange(e.target.value === '' ? null : e.target.value)}
           onBlur={widthField.handleBlur}
         />
         <span className="text-muted-foreground">×</span>
         <FieldInput
-          aria-label="Height"
-          placeholder="Height"
+          aria-label={t('productForms.field.height')}
+          placeholder={t('productForms.field.height')}
           value={asString(heightField.state.value)}
           onChange={e => heightField.handleChange(e.target.value === '' ? null : e.target.value)}
           onBlur={heightField.handleBlur}
@@ -284,11 +287,12 @@ export function DimensionFields({
  * In view mode only the chips remain (a dash while there are none).
  */
 export function FilePickerField({ orderId, value, onChange, orderFiles }: { orderId: string; value: string[]; onChange: (next: string[]) => void; orderFiles: FileRow[] }) {
+  const { t } = useWording()
   const viewing = useContext(ProductViewContext)
   const attached = new Set(value)
   const revealFile = useRevealFile()
   return (
-    <FieldRow label="Files" className="col-span-full">
+    <FieldRow label={t('files.title')} className="col-span-full">
       <div data-testid={FILE_IDS.root} className="flex flex-col gap-2">
         {(value.length > 0 || viewing) && (
           <div className="flex flex-wrap items-center gap-2">
@@ -301,7 +305,7 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
                 {file ? (
                   <button
                     type="button"
-                    title={`Open in file manager\n${file.path}`}
+                    title={`${t('files.table.open')}\n${file.path}`}
                     onClick={() => void revealFile(file.path)}
                     className="max-w-45 cursor-pointer truncate rounded-sm hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
@@ -311,7 +315,7 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
                   <span className="max-w-45 truncate">{fid}</span>
                 )}
                 {!viewing && (
-                  <button type="button" data-testid={FILE_IDS.chipRemove} className="cursor-pointer" title="Remove" onClick={() => onChange(value.filter(id => id !== fid))}>
+                  <button type="button" data-testid={FILE_IDS.chipRemove} className="cursor-pointer" title={t('shared.action.remove')} onClick={() => onChange(value.filter(id => id !== fid))}>
                     ×
                   </button>
                 )}
@@ -325,10 +329,10 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
             orderId={orderId}
             orderFiles={orderFiles}
             hasPicks={value.length > 0}
-            collapsedLabel="Attach another file"
+            collapsedLabel={t('productForms.attachedFiles.attachAnother')}
             // A product holds a file once, so an attached one is listed as taken.
             isFilePicked={file => attached.has(file.id)}
-            fileBadge={file => (attached.has(file.id) ? <Badge variant="outline">Attached</Badge> : null)}
+            fileBadge={file => (attached.has(file.id) ? <Badge variant="outline">{t('productForms.attachedFiles.attached')}</Badge> : null)}
             onPick={fileIds => onChange([...value, ...fileIds.filter(fid => !attached.has(fid))])}
           />
         )}
@@ -343,11 +347,12 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
  * is sent. Renders nothing where no switch is provided (`RequestApprovalContext`).
  */
 export function RequestApprovalShortcut() {
+  const { t } = useWording()
   const requestApproval = useContext(RequestApprovalContext)
   if (!requestApproval) return null
   return (
     <Button type="button" size="xs" variant="outline" data-testid={IDS.requestApproval} onClick={requestApproval}>
-      <Send /> Request approval
+      <Send /> {t('files.approval.request')}
     </Button>
   )
 }
@@ -357,15 +362,16 @@ export function RequestApprovalShortcut() {
  * is how the user asks which fields are missing (`FormShell` then reveals them).
  */
 export function FormActions({ submitting, editing, onCancel }: { submitting: boolean; editing: boolean; onCancel: () => void }) {
+  const { t } = useWording()
   const viewing = useContext(ProductViewContext)
   if (viewing) return null
   return (
     <div className="col-span-full flex gap-2 pt-1">
       <Button type="submit" data-testid={IDS.submit} disabled={submitting}>
-        {submitting ? 'Saving…' : editing ? 'Save' : 'Add product'}
+        {submitting ? t('shared.action.saving') : editing ? t('shared.action.save') : t('products.new.add')}
       </Button>
       <Button type="button" variant="outline" data-testid={IDS.cancel} onClick={onCancel} disabled={submitting}>
-        Cancel
+        {t('shared.action.cancel')}
       </Button>
     </div>
   )

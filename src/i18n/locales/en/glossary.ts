@@ -7,6 +7,7 @@ export const glossary = {
     product: 'Product',
     file: 'File',
     stampModel: 'Stamp model',
+    quantity: 'Quantity',
     production: 'Production',
     history: 'History',
     settings: 'Settings',

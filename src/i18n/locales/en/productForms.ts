@@ -1,5 +1,11 @@
 /** The product forms: their fields, the options of their pickers, what is wrong with an entry, and the textile batch editor. */
 export const productForms = {
+  // A field's name is its column's, shared by every form that has it.
+  field: {
+    dimensions: 'Dimensions ({unit})',
+    width: 'Width',
+    height: 'Height',
+  },
   // A label without a word in it ("A4", "80g") is not here: it stands with its value in `specOptions.ts`.
   option: {
     none: 'None',
@@ -110,5 +116,9 @@ export const productForms = {
     designType: 'Each design must be a file or text',
     designFile: 'Pick the artwork file for this design',
     designText: 'A text design needs its text, a colour and a font',
+  },
+  attachedFiles: {
+    attachAnother: 'Attach another file',
+    attached: 'Attached',
   },
 } as const

@@ -2,6 +2,11 @@ import type { Translated } from '../../catalog'
 import type { productForms as english } from '../en/productForms'
 
 export const productForms = {
+  field: {
+    dimensions: 'Maße ({unit})',
+    width: 'Breite',
+    height: 'Höhe',
+  },
   option: {
     none: 'Nein',
     other: 'Sonstige',
@@ -110,5 +115,9 @@ export const productForms = {
     designType: 'Jedes Motiv muss eine Datei oder ein Text sein',
     designFile: 'Bitte die Datei für dieses Motiv wählen',
     designText: 'Ein Textmotiv braucht Text, Farbe und Schriftklasse',
+  },
+  attachedFiles: {
+    attachAnother: 'Weitere Datei anhängen',
+    attached: 'Angehängt',
   },
 } satisfies Translated<typeof english>
