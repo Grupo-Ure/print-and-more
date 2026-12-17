@@ -13,6 +13,9 @@ export const productForms = {
     laminate: 'Laminat',
     roundCorners: 'Ecken runden',
     description: 'Beschreibung',
+    descriptionOrContent: 'Beschreibung / Inhalt',
+    quantityOptional: 'Menge (optional)',
+    quantityHint: 'Falls relevant, Menge hier oder in der Beschreibung angeben',
     color: 'Farbe',
     colorOther: 'Farbe (Sonstige)',
     // The free text beside a picker set to "Other".

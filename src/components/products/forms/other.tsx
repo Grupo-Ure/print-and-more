@@ -51,11 +51,11 @@ export function OtherForm({ orderId, department, product, orderFiles, initialFil
           return (
             <>
               <form.Field name="description">
-                {field => <TextareaField field={field} label="Description / Content" error={errors.description} />}
+                {field => <TextareaField field={field} label={t('productForms.field.descriptionOrContent')} error={errors.description} />}
               </form.Field>
 
               <form.Field name="quantity">
-                {field => <QuantityField field={field} label="Quantity (optional)" error={errors.quantity} hint="If relevant, enter quantity here or in the description" />}
+                {field => <QuantityField field={field} label={t('productForms.field.quantityOptional')} error={errors.quantity} hint={t('productForms.field.quantityHint')} />}
               </form.Field>
 
               <FilePickerField orderId={orderId} value={fileIds} onChange={setFileIds} orderFiles={orderFiles} />
