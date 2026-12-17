@@ -17,7 +17,7 @@
 
 import { z } from 'zod'
 import type { TablesInsert } from '../../../types/supabase'
-import { loose, parseEnum, parseRequiredString, isValidQuantity, qtyOut, strOut } from './_shared'
+import { addError, loose, parseEnum, parseRequiredString, isValidQuantity, qtyOut, strOut } from './_shared'
 
 type Vals = Record<string, unknown>
 
@@ -64,18 +64,18 @@ export function textileDesignToRow(d: Vals): DesignRow {
 /** At least one line; each needs an origin, a quantity and its garment identified. */
 function checkGarments(garments: unknown, ctx: z.RefinementCtx) {
   if (!Array.isArray(garments) || garments.length === 0) {
-    ctx.addIssue({ code: 'custom', path: ['garments'], message: 'Add at least one garment' })
+    addError(ctx, 'garments', 'productForms.invalid.noGarment')
     return
   }
   for (const raw of garments) {
     const g = (raw ?? {}) as Vals
     if (!isValidQuantity(g.quantity)) {
-      ctx.addIssue({ code: 'custom', path: ['garments'], message: 'Every garment needs a quantity of 1 or more' })
+      addError(ctx, 'garments', 'productForms.invalid.garmentQuantity')
       return
     }
     const origin = parseEnum(g.origin, TEXTILE_ORIGINS)
     if (!origin) {
-      ctx.addIssue({ code: 'custom', path: ['garments'], message: 'Every garment needs an origin' })
+      addError(ctx, 'garments', 'productForms.invalid.garmentOrigin')
       return
     }
     if (origin === 'SHOP_SUPPLIED') {
@@ -85,11 +85,11 @@ function checkGarments(garments: unknown, ctx: z.RefinementCtx) {
         !parseRequiredString(g.brand) || !parseRequiredString(g.model) ||
         !parseRequiredString(g.color) || !parseRequiredString(g.size)
       ) {
-        ctx.addIssue({ code: 'custom', path: ['garments'], message: 'Describe the garment: brand, model, colour and size' })
+        addError(ctx, 'garments', 'productForms.invalid.garmentUndescribed')
         return
       }
     } else if (!parseRequiredString(g.garment_type) || !parseRequiredString(g.color)) {
-      ctx.addIssue({ code: 'custom', path: ['garments'], message: 'A customer-supplied garment needs a type and a colour' })
+      addError(ctx, 'garments', 'productForms.invalid.customerGarment')
       return
     }
   }
@@ -98,7 +98,7 @@ function checkGarments(garments: unknown, ctx: z.RefinementCtx) {
 /** At least one design; each needs a placement, a size and its own content. */
 function checkDesigns(designs: unknown, ctx: z.RefinementCtx) {
   if (!Array.isArray(designs) || designs.length === 0) {
-    ctx.addIssue({ code: 'custom', path: ['designs'], message: 'Apply at least one design' })
+    addError(ctx, 'designs', 'productForms.invalid.noDesign')
     return
   }
   const placements = new Set<string>()
@@ -106,31 +106,31 @@ function checkDesigns(designs: unknown, ctx: z.RefinementCtx) {
     const d = (raw ?? {}) as Vals
     const placement = parseRequiredString(d.placement)
     if (!placement || !parseRequiredString(d.size)) {
-      ctx.addIssue({ code: 'custom', path: ['designs'], message: 'Each design needs a placement and size' })
+      addError(ctx, 'designs', 'productForms.invalid.designPlacement')
       return
     }
     // Mirrors UNIQUE (product_id, placement): one design per spot.
     if (placements.has(placement)) {
-      ctx.addIssue({ code: 'custom', path: ['designs'], message: 'Two designs share a placement' })
+      addError(ctx, 'designs', 'productForms.invalid.designPlacementShared')
       return
     }
     placements.add(placement)
 
     const type = parseEnum(d.type, DESIGN_TYPES)
     if (!type) {
-      ctx.addIssue({ code: 'custom', path: ['designs'], message: 'Each design must be a file or text' })
+      addError(ctx, 'designs', 'productForms.invalid.designType')
       return
     }
     if (type === 'FILE') {
       if (!parseRequiredString(d.file_id)) {
-        ctx.addIssue({ code: 'custom', path: ['designs'], message: 'Pick the artwork file for this design' })
+        addError(ctx, 'designs', 'productForms.invalid.designFile')
         return
       }
     } else if (
       !parseRequiredString(d.content) || !parseRequiredString(d.color) ||
       !parseEnum(d.font_class, FONT_CLASSES)
     ) {
-      ctx.addIssue({ code: 'custom', path: ['designs'], message: 'A text design needs its text, a colour and a font' })
+      addError(ctx, 'designs', 'productForms.invalid.designText')
       return
     }
   }

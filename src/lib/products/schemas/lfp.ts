@@ -10,6 +10,7 @@
 import { z } from 'zod'
 import type { TablesInsert } from '../../../types/supabase'
 import {
+  addError,
   loose,
   isValidQuantity,
   parseRequiredString,
@@ -23,7 +24,6 @@ import {
   intMmOut,
   boolOut,
   numOut,
-  MSG_FORMAT_MASSE,
 } from './_shared'
 
 type Vals = Record<string, unknown>
@@ -52,12 +52,12 @@ export function stickerToChild(d: Vals): Omit<TablesInsert<'sticker_products'>, 
 export const stickerSchema = loose([
   'quantity', 'material', 'material_variant', 'contour_cut', 'laminate', 'output', 'width', 'height',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!STICKER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!STICKER_CONTOUR.includes(parseRequiredString(d.contour_cut) ?? '')) ctx.addIssue({ code: 'custom', path: ['contour_cut'], message: 'Required' })
-  if (!STICKER_LAMINATE.includes(parseRequiredString(d.laminate) ?? '')) ctx.addIssue({ code: 'custom', path: ['laminate'], message: 'Required' })
-  if (!STICKER_OUTPUT.includes(parseRequiredString(d.output) ?? '')) ctx.addIssue({ code: 'custom', path: ['output'], message: 'Required' })
-  if (!hasDimensionFloat(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format'], message: MSG_FORMAT_MASSE })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!STICKER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (!STICKER_CONTOUR.includes(parseRequiredString(d.contour_cut) ?? '')) addError(ctx, 'contour_cut', 'glossary.term.required')
+  if (!STICKER_LAMINATE.includes(parseRequiredString(d.laminate) ?? '')) addError(ctx, 'laminate', 'glossary.term.required')
+  if (!STICKER_OUTPUT.includes(parseRequiredString(d.output) ?? '')) addError(ctx, 'output', 'glossary.term.required')
+  if (!hasDimensionFloat(d.width, d.height)) addError(ctx, 'format', 'productForms.invalid.widthOrHeight')
   return { quantity: qtyOut(d.quantity), ...stickerToChild(d as Vals) }
 })
 export type StickerFields = z.infer<typeof stickerSchema>
@@ -88,19 +88,19 @@ export function signUvToChild(d: Vals): Omit<TablesInsert<'sign_uv_products'>, '
 export const signUvSchema = loose([
   'quantity', 'material', 'print_side', 'acrylic_print_direction', 'round_corners', 'drill_holes', 'drill_hole_diameter', 'drill_hole_position', 'width', 'height',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!SIGN_BOARD_MATERIALS.includes(parseRequiredString(d.material) ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!PRINT_SIDE.includes(parseRequiredString(d.print_side) ?? '')) ctx.addIssue({ code: 'custom', path: ['print_side'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!SIGN_BOARD_MATERIALS.includes(parseRequiredString(d.material) ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (!PRINT_SIDE.includes(parseRequiredString(d.print_side) ?? '')) addError(ctx, 'print_side', 'glossary.term.required')
   if (d.material === 'ACRYLGLAS') {
-    if (!ACRYLIC_DIR.includes(parseRequiredString(d.acrylic_print_direction) ?? '')) ctx.addIssue({ code: 'custom', path: ['acrylic_print_direction'], message: 'Required' })
+    if (!ACRYLIC_DIR.includes(parseRequiredString(d.acrylic_print_direction) ?? '')) addError(ctx, 'acrylic_print_direction', 'glossary.term.required')
   }
-  if (requireBoolPresent(d.round_corners) === 'missing') ctx.addIssue({ code: 'custom', path: ['round_corners'], message: 'Required' })
-  if (requireBoolPresent(d.drill_holes) === 'missing') ctx.addIssue({ code: 'custom', path: ['drill_holes'], message: 'Required' })
+  if (requireBoolPresent(d.round_corners) === 'missing') addError(ctx, 'round_corners', 'glossary.term.required')
+  if (requireBoolPresent(d.drill_holes) === 'missing') addError(ctx, 'drill_holes', 'glossary.term.required')
   if (d.drill_holes === true) {
-    if (parsePositiveIntMm(d.drill_hole_diameter) == null) ctx.addIssue({ code: 'custom', path: ['drill_hole_diameter'], message: 'Integer (mm) ≥ 1' })
-    if (!parseRequiredString(d.drill_hole_position)) ctx.addIssue({ code: 'custom', path: ['drill_hole_position'], message: 'Required' })
+    if (parsePositiveIntMm(d.drill_hole_diameter) == null) addError(ctx, 'drill_hole_diameter', 'productForms.invalid.millimetres')
+    if (!parseRequiredString(d.drill_hole_position)) addError(ctx, 'drill_hole_position', 'glossary.term.required')
   }
-  if (!hasDimensionFloat(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format'], message: MSG_FORMAT_MASSE })
+  if (!hasDimensionFloat(d.width, d.height)) addError(ctx, 'format', 'productForms.invalid.widthOrHeight')
   return { quantity: qtyOut(d.quantity), ...signUvToChild(d as Vals) }
 })
 export type SignUvFields = z.infer<typeof signUvSchema>
@@ -129,17 +129,17 @@ export function signFoilToChild(d: Vals): Omit<TablesInsert<'sign_foil_products'
 export const signFoilSchema = loose([
   'quantity', 'material', 'print_side', 'laminate', 'round_corners', 'drill_holes', 'drill_hole_diameter', 'drill_hole_position', 'width', 'height',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!SIGN_BOARD_MATERIALS.includes(parseRequiredString(d.material) ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!PRINT_SIDE.includes(parseRequiredString(d.print_side) ?? '')) ctx.addIssue({ code: 'custom', path: ['print_side'], message: 'Required' })
-  if (!SIGN_FOIL_LAMINATE.includes(parseRequiredString(d.laminate) ?? '')) ctx.addIssue({ code: 'custom', path: ['laminate'], message: 'Required' })
-  if (requireBoolPresent(d.round_corners) === 'missing') ctx.addIssue({ code: 'custom', path: ['round_corners'], message: 'Required' })
-  if (requireBoolPresent(d.drill_holes) === 'missing') ctx.addIssue({ code: 'custom', path: ['drill_holes'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!SIGN_BOARD_MATERIALS.includes(parseRequiredString(d.material) ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (!PRINT_SIDE.includes(parseRequiredString(d.print_side) ?? '')) addError(ctx, 'print_side', 'glossary.term.required')
+  if (!SIGN_FOIL_LAMINATE.includes(parseRequiredString(d.laminate) ?? '')) addError(ctx, 'laminate', 'glossary.term.required')
+  if (requireBoolPresent(d.round_corners) === 'missing') addError(ctx, 'round_corners', 'glossary.term.required')
+  if (requireBoolPresent(d.drill_holes) === 'missing') addError(ctx, 'drill_holes', 'glossary.term.required')
   if (d.drill_holes === true) {
-    if (parsePositiveIntMm(d.drill_hole_diameter) == null) ctx.addIssue({ code: 'custom', path: ['drill_hole_diameter'], message: 'Integer (mm) ≥ 1' })
-    if (!parseRequiredString(d.drill_hole_position)) ctx.addIssue({ code: 'custom', path: ['drill_hole_position'], message: 'Required' })
+    if (parsePositiveIntMm(d.drill_hole_diameter) == null) addError(ctx, 'drill_hole_diameter', 'productForms.invalid.millimetres')
+    if (!parseRequiredString(d.drill_hole_position)) addError(ctx, 'drill_hole_position', 'glossary.term.required')
   }
-  if (!hasDimensionFloat(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format'], message: MSG_FORMAT_MASSE })
+  if (!hasDimensionFloat(d.width, d.height)) addError(ctx, 'format', 'productForms.invalid.widthOrHeight')
   return { quantity: qtyOut(d.quantity), ...signFoilToChild(d as Vals) }
 })
 export type SignFoilFields = z.infer<typeof signFoilSchema>
@@ -164,9 +164,9 @@ export function foilPlotterToChild(d: Vals): Omit<TablesInsert<'foil_plotter_pro
 export const foilPlotterSchema = loose([
   'quantity', 'material', 'output', 'width', 'height',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!FOIL_PLOTTER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!FOIL_PLOTTER_OUTPUT.includes(parseRequiredString(d.output) ?? '')) ctx.addIssue({ code: 'custom', path: ['output'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!FOIL_PLOTTER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (!FOIL_PLOTTER_OUTPUT.includes(parseRequiredString(d.output) ?? '')) addError(ctx, 'output', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...foilPlotterToChild(d as Vals) }
 })
 export type FoilPlotterFields = z.infer<typeof foilPlotterSchema>
@@ -193,13 +193,13 @@ export function bannerToChild(d: Vals): Omit<TablesInsert<'banner_products'>, 'p
 export const bannerSchema = loose([
   'quantity', 'material', 'width', 'height', 'hem', 'hem_sides', 'eyelets', 'eyelet_detail',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!BANNER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!hasDimensionFloat(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format'], message: MSG_FORMAT_MASSE })
-  if (requireBoolPresent(d.hem) === 'missing') ctx.addIssue({ code: 'custom', path: ['hem'], message: 'Required' })
-  if (requireBoolPresent(d.eyelets) === 'missing') ctx.addIssue({ code: 'custom', path: ['eyelets'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!BANNER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (!hasDimensionFloat(d.width, d.height)) addError(ctx, 'format', 'productForms.invalid.widthOrHeight')
+  if (requireBoolPresent(d.hem) === 'missing') addError(ctx, 'hem', 'glossary.term.required')
+  if (requireBoolPresent(d.eyelets) === 'missing') addError(ctx, 'eyelets', 'glossary.term.required')
   if (d.eyelets === true) {
-    if (!parseRequiredString(d.eyelet_detail)) ctx.addIssue({ code: 'custom', path: ['eyelet_detail'], message: 'Required' })
+    if (!parseRequiredString(d.eyelet_detail)) addError(ctx, 'eyelet_detail', 'glossary.term.required')
   }
   return { quantity: qtyOut(d.quantity), ...bannerToChild(d as Vals) }
 })
@@ -224,11 +224,11 @@ export function rollupToChild(d: Vals): Omit<TablesInsert<'rollup_products'>, 'p
 export const rollupSchema = loose([
   'quantity', 'material', 'rollup_system', 'rollup_width',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!ROLLUP_MATERIALS.includes(parseRequiredString(d.material) ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!ROLLUP_SYSTEMS.includes(parseRequiredString(d.rollup_system) ?? '')) ctx.addIssue({ code: 'custom', path: ['rollup_system'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!ROLLUP_MATERIALS.includes(parseRequiredString(d.material) ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (!ROLLUP_SYSTEMS.includes(parseRequiredString(d.rollup_system) ?? '')) addError(ctx, 'rollup_system', 'glossary.term.required')
   const width = Number(d.rollup_width)
-  if (width !== 85 && width !== 100) ctx.addIssue({ code: 'custom', path: ['rollup_width'], message: 'Select width 85 or 100 cm' })
+  if (width !== 85 && width !== 100) addError(ctx, 'rollup_width', 'productForms.invalid.rollupWidth')
   return { quantity: qtyOut(d.quantity), ...rollupToChild(d as Vals) }
 })
 export type RollupFields = z.infer<typeof rollupSchema>
@@ -256,15 +256,15 @@ export function vehicleLetteringToChild(d: Vals): Omit<TablesInsert<'vehicle_let
 export const vehicleLetteringSchema = loose([
   'quantity', 'vehicle_make', 'vehicle_model', 'area_sides', 'area_front', 'area_rear', 'installation', 'existing_wrap', 'installation_date',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseRequiredString(d.vehicle_make)) ctx.addIssue({ code: 'custom', path: ['vehicle_make'], message: 'Required' })
-  if (!parseRequiredString(d.vehicle_model)) ctx.addIssue({ code: 'custom', path: ['vehicle_model'], message: 'Required' })
-  if (requireBoolPresent(d.area_sides) === 'missing') ctx.addIssue({ code: 'custom', path: ['area_sides'], message: 'Required' })
-  if (requireBoolPresent(d.area_front) === 'missing') ctx.addIssue({ code: 'custom', path: ['area_front'], message: 'Required' })
-  if (requireBoolPresent(d.area_rear) === 'missing') ctx.addIssue({ code: 'custom', path: ['area_rear'], message: 'Required' })
-  if (!INSTALLATION.includes(parseRequiredString(d.installation) ?? '')) ctx.addIssue({ code: 'custom', path: ['installation'], message: 'Required' })
-  if (d.installation === 'MIT' && requireBoolPresent(d.existing_wrap) === 'missing') ctx.addIssue({ code: 'custom', path: ['existing_wrap'], message: 'Required' })
-  if (d.installation === 'MIT' && !parseIsoDate(d.installation_date)) ctx.addIssue({ code: 'custom', path: ['installation_date'], message: 'Valid date' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!parseRequiredString(d.vehicle_make)) addError(ctx, 'vehicle_make', 'glossary.term.required')
+  if (!parseRequiredString(d.vehicle_model)) addError(ctx, 'vehicle_model', 'glossary.term.required')
+  if (requireBoolPresent(d.area_sides) === 'missing') addError(ctx, 'area_sides', 'glossary.term.required')
+  if (requireBoolPresent(d.area_front) === 'missing') addError(ctx, 'area_front', 'glossary.term.required')
+  if (requireBoolPresent(d.area_rear) === 'missing') addError(ctx, 'area_rear', 'glossary.term.required')
+  if (!INSTALLATION.includes(parseRequiredString(d.installation) ?? '')) addError(ctx, 'installation', 'glossary.term.required')
+  if (d.installation === 'MIT' && requireBoolPresent(d.existing_wrap) === 'missing') addError(ctx, 'existing_wrap', 'glossary.term.required')
+  if (d.installation === 'MIT' && !parseIsoDate(d.installation_date)) addError(ctx, 'installation_date', 'productForms.invalid.installationDate')
   return { quantity: qtyOut(d.quantity), ...vehicleLetteringToChild(d as Vals) }
 })
 export type VehicleLetteringFields = z.infer<typeof vehicleLetteringSchema>
@@ -281,8 +281,8 @@ export function otherLfpToChild(d: Vals): Omit<TablesInsert<'other_lfp_products'
 export const otherLfpSchema = loose([
   'quantity', 'description',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseRequiredString(d.description)) ctx.addIssue({ code: 'custom', path: ['description'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!parseRequiredString(d.description)) addError(ctx, 'description', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...otherLfpToChild(d as Vals) }
 })
 export type OtherLfpFields = z.infer<typeof otherLfpSchema>

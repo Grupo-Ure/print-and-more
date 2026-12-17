@@ -149,8 +149,6 @@ export const qtyOut = (v: unknown): number | null => {
 /** Integer-ish numeric child column (e.g. rollup_width, page_count) → number | null. */
 export const numOut = qtyOut
 
-export const MSG_FORMAT_MASSE = 'Provide at least width or height'
-
 /** At least one dimension present, using the float parser (LFP / CopyShop). */
 export const hasDimensionFloat = (width: unknown, height: unknown): boolean =>
   parseMmDimension(width) != null || parseMmDimension(height) != null

@@ -12,6 +12,7 @@ import { z } from 'zod'
 import type { TablesInsert } from '../../../types/supabase'
 import { STAMP_COLORS, REFILL_INK_COLORS } from '../../../types/stamp'
 import {
+  addError,
   loose,
   isValidQuantity,
   parseRequiredString,
@@ -20,7 +21,6 @@ import {
   qtyOut,
   strOut,
   intMmOut,
-  MSG_FORMAT_MASSE,
 } from './_shared'
 
 // Stored value strings. Colours are FK-checked against stamp_ink_colors,
@@ -33,17 +33,17 @@ function checkStampDimensions(width: unknown, height: unknown, context: z.Refine
   const parsedWidth = parsePositiveInt(width)
   const parsedHeight = parsePositiveInt(height)
   const hasEitherDimension = (parsedWidth ?? 0) > 0 || (parsedHeight ?? 0) > 0
-  if (!hasEitherDimension) context.addIssue({ code: 'custom', path: ['format'], message: MSG_FORMAT_MASSE })
-  if (width != null && width !== '' && parsedWidth == null) context.addIssue({ code: 'custom', path: ['width'], message: 'Integer > 0' })
-  if (height != null && height !== '' && parsedHeight == null) context.addIssue({ code: 'custom', path: ['height'], message: 'Integer > 0' })
+  if (!hasEitherDimension) addError(context, 'format', 'productForms.invalid.widthOrHeight')
+  if (width != null && width !== '' && parsedWidth == null) addError(context, 'width', 'productForms.invalid.stampDimension')
+  if (height != null && height !== '' && parsedHeight == null) addError(context, 'height', 'productForms.invalid.stampDimension')
 }
 
 /** Classic stamp color + description block (the validator's `else` branch). */
 function checkClassicStamp(color: unknown, colorOther: unknown, description: unknown, context: z.RefinementCtx) {
   const selectedColor = parseEnum(color, STAMP_COLORS)
-  if (!selectedColor) context.addIssue({ code: 'custom', path: ['color'], message: 'Required' })
-  if (selectedColor === 'OTHER' && !parseRequiredString(colorOther)) context.addIssue({ code: 'custom', path: ['color_other'], message: 'Required' })
-  if (!parseRequiredString(description)) context.addIssue({ code: 'custom', path: ['description'], message: 'Required' })
+  if (!selectedColor) addError(context, 'color', 'glossary.term.required')
+  if (selectedColor === 'OTHER' && !parseRequiredString(colorOther)) addError(context, 'color_other', 'glossary.term.required')
+  if (!parseRequiredString(description)) addError(context, 'description', 'glossary.term.required')
 }
 
 // --- toChild coercers (reused by the form layer) ---------------------------
@@ -75,8 +75,8 @@ export function trodatPadToChild(fields: FieldValues): Omit<TablesInsert<'trodat
 export const trodatPrintySchema = loose([
   'quantity', 'model_id', 'color', 'color_other', 'description',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseRequiredString(fields.model_id)) context.addIssue({ code: 'custom', path: ['model_id'], message: 'Please select a stamp model' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
+  if (!parseRequiredString(fields.model_id)) addError(context, 'model_id', 'productForms.invalid.stampModel')
   checkClassicStamp(fields.color, fields.color_other, fields.description, context)
   return { quantity: qtyOut(fields.quantity), ...modelStampToChild(fields as FieldValues) }
 })
@@ -86,8 +86,8 @@ true satisfies TrodatPrintyFields extends Omit<TablesInsert<'trodat_printy_produ
 export const woodenStampSchema = loose([
   'quantity', 'model_id', 'color', 'color_other', 'description',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseRequiredString(fields.model_id)) context.addIssue({ code: 'custom', path: ['model_id'], message: 'Please select a stamp model' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
+  if (!parseRequiredString(fields.model_id)) addError(context, 'model_id', 'productForms.invalid.stampModel')
   checkClassicStamp(fields.color, fields.color_other, fields.description, context)
   return { quantity: qtyOut(fields.quantity), ...modelStampToChild(fields as FieldValues) }
 })
@@ -101,7 +101,7 @@ true satisfies WoodenStampFields extends Omit<TablesInsert<'wooden_stamp_product
 export const standStampSchema = loose([
   'quantity', 'width', 'height', 'color', 'color_other', 'description',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
   checkStampDimensions(fields.width, fields.height, context)
   checkClassicStamp(fields.color, fields.color_other, fields.description, context)
   return { quantity: qtyOut(fields.quantity), ...classicStampToChild(fields as FieldValues) }
@@ -112,7 +112,7 @@ true satisfies StandStampFields extends Omit<TablesInsert<'stand_stamp_products'
 export const dateStampSchema = loose([
   'quantity', 'width', 'height', 'color', 'color_other', 'description',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
   checkStampDimensions(fields.width, fields.height, context)
   checkClassicStamp(fields.color, fields.color_other, fields.description, context)
   return { quantity: qtyOut(fields.quantity), ...classicStampToChild(fields as FieldValues) }
@@ -123,7 +123,7 @@ true satisfies DateStampFields extends Omit<TablesInsert<'date_stamp_products'>,
 export const otherStampSchema = loose([
   'quantity', 'width', 'height', 'color', 'color_other', 'description',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
   checkStampDimensions(fields.width, fields.height, context)
   checkClassicStamp(fields.color, fields.color_other, fields.description, context)
   return { quantity: qtyOut(fields.quantity), ...classicStampToChild(fields as FieldValues) }
@@ -138,7 +138,7 @@ true satisfies OtherStampFields extends Omit<TablesInsert<'other_stamp_products'
 export const stampPlateSchema = loose([
   'quantity', 'width', 'height',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
   checkStampDimensions(fields.width, fields.height, context)
   return { quantity: qtyOut(fields.quantity), ...stampPlateToChild(fields as FieldValues) }
 })
@@ -152,9 +152,9 @@ true satisfies StampPlateFields extends Omit<TablesInsert<'stamp_plate_products'
 export const refillInkSchema = loose([
   'quantity', 'color', 'ink_type',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseEnum(fields.color, REFILL_INK_COLORS)) context.addIssue({ code: 'custom', path: ['color'], message: 'Required' })
-  if (!parseEnum(fields.ink_type, REFILL_INK_TYPES)) context.addIssue({ code: 'custom', path: ['ink_type'], message: 'Required' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
+  if (!parseEnum(fields.color, REFILL_INK_COLORS)) addError(context, 'color', 'glossary.term.required')
+  if (!parseEnum(fields.ink_type, REFILL_INK_TYPES)) addError(context, 'ink_type', 'glossary.term.required')
   return { quantity: qtyOut(fields.quantity), ...refillInkToChild(fields as FieldValues) }
 })
 export type RefillInkFields = z.infer<typeof refillInkSchema>
@@ -163,9 +163,9 @@ true satisfies RefillInkFields extends Omit<TablesInsert<'refill_ink_products'>,
 export const inkPadSchema = loose([
   'quantity', 'pad_size', 'color',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseEnum(fields.pad_size, STAMP_PAD_SIZES)) context.addIssue({ code: 'custom', path: ['pad_size'], message: 'Required' })
-  if (!parseEnum(fields.color, REFILL_INK_COLORS)) context.addIssue({ code: 'custom', path: ['color'], message: 'Required' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
+  if (!parseEnum(fields.pad_size, STAMP_PAD_SIZES)) addError(context, 'pad_size', 'glossary.term.required')
+  if (!parseEnum(fields.color, REFILL_INK_COLORS)) addError(context, 'color', 'glossary.term.required')
   return { quantity: qtyOut(fields.quantity), ...inkPadToChild(fields as FieldValues) }
 })
 export type InkPadFields = z.infer<typeof inkPadSchema>
@@ -174,10 +174,10 @@ true satisfies InkPadFields extends Omit<TablesInsert<'ink_pad_products'>, 'prod
 export const trodatPadSchema = loose([
   'quantity', 'pad_article_number', 'color', 'pad_variant_id',
 ]).transform((fields, context) => {
-  if (!isValidQuantity(fields.quantity)) context.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseRequiredString(fields.pad_article_number)) context.addIssue({ code: 'custom', path: ['pad_article_number'], message: 'Required' })
-  if (!parseEnum(fields.color, REFILL_INK_COLORS)) context.addIssue({ code: 'custom', path: ['color'], message: 'Required' })
-  if (!parseRequiredString(fields.pad_variant_id)) context.addIssue({ code: 'custom', path: ['pad_variant_id'], message: 'Select colour variant' })
+  if (!isValidQuantity(fields.quantity)) addError(context, 'quantity', 'productForms.invalid.quantity')
+  if (!parseRequiredString(fields.pad_article_number)) addError(context, 'pad_article_number', 'glossary.term.required')
+  if (!parseEnum(fields.color, REFILL_INK_COLORS)) addError(context, 'color', 'glossary.term.required')
+  if (!parseRequiredString(fields.pad_variant_id)) addError(context, 'pad_variant_id', 'productForms.invalid.padVariant')
   return { quantity: qtyOut(fields.quantity), ...trodatPadToChild(fields as FieldValues) }
 })
 export type TrodatPadFields = z.infer<typeof trodatPadSchema>

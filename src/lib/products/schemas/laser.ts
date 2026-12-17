@@ -10,6 +10,7 @@
 import { z } from 'zod'
 import type { TablesInsert } from '../../../types/supabase'
 import {
+  addError,
   loose,
   isValidQuantity,
   parseRequiredString,
@@ -19,7 +20,6 @@ import {
   strOut,
   intMmOut,
   boolOut,
-  MSG_FORMAT_MASSE,
 } from './_shared'
 
 type Vals = Record<string, unknown>
@@ -43,14 +43,14 @@ export function signToChild(d: Vals): Omit<TablesInsert<'sign_products'>, 'produ
 }
 
 function validateSign(d: Vals, ctx: z.RefinementCtx, withSelfAdhesive: boolean) {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
   const material = parseRequiredString(d.material)
-  if (!material || !SIGN_MATERIALS.includes(material)) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (material === 'SONSTIGE' && !parseRequiredString(d.material_other)) ctx.addIssue({ code: 'custom', path: ['material_other'], message: 'Required' })
-  if (!hasDimensionIntMm(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format'], message: MSG_FORMAT_MASSE })
-  if (requireBoolPresent(d.round_corners) === 'missing') ctx.addIssue({ code: 'custom', path: ['round_corners'], message: 'Required' })
-  if (withSelfAdhesive && requireBoolPresent(d.self_adhesive) === 'missing') ctx.addIssue({ code: 'custom', path: ['self_adhesive'], message: 'Required' })
-  if (!parseRequiredString(d.motif)) ctx.addIssue({ code: 'custom', path: ['motif'], message: 'Required' })
+  if (!material || !SIGN_MATERIALS.includes(material)) addError(ctx, 'material', 'glossary.term.required')
+  if (material === 'SONSTIGE' && !parseRequiredString(d.material_other)) addError(ctx, 'material_other', 'glossary.term.required')
+  if (!hasDimensionIntMm(d.width, d.height)) addError(ctx, 'format', 'productForms.invalid.widthOrHeight')
+  if (requireBoolPresent(d.round_corners) === 'missing') addError(ctx, 'round_corners', 'glossary.term.required')
+  if (withSelfAdhesive && requireBoolPresent(d.self_adhesive) === 'missing') addError(ctx, 'self_adhesive', 'glossary.term.required')
+  if (!parseRequiredString(d.motif)) addError(ctx, 'motif', 'glossary.term.required')
 }
 
 export const signSchema = loose([
@@ -114,11 +114,11 @@ export function giftItemToChild(d: Vals): Omit<TablesInsert<'gift_item_products'
 export const giftItemSchema = loose([
   'quantity', 'material_free_text', 'origin', 'motif',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!parseRequiredString(d.material_free_text)) ctx.addIssue({ code: 'custom', path: ['material_free_text'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!parseRequiredString(d.material_free_text)) addError(ctx, 'material_free_text', 'glossary.term.required')
   const origin = parseRequiredString(d.origin)
-  if (!origin || !ORIGINS.includes(origin)) ctx.addIssue({ code: 'custom', path: ['origin'], message: 'Required' })
-  if (!parseRequiredString(d.motif)) ctx.addIssue({ code: 'custom', path: ['motif'], message: 'Required' })
+  if (!origin || !ORIGINS.includes(origin)) addError(ctx, 'origin', 'glossary.term.required')
+  if (!parseRequiredString(d.motif)) addError(ctx, 'motif', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...giftItemToChild(d as Vals) }
 })
 export type GiftItemFields = z.infer<typeof giftItemSchema>
@@ -140,11 +140,11 @@ export function otherLaserToChild(d: Vals): Omit<TablesInsert<'other_laser_produ
 export const otherLaserSchema = loose([
   'quantity', 'self_adhesive', 'origin', 'motif', 'material_free_text',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (requireBoolPresent(d.self_adhesive) === 'missing') ctx.addIssue({ code: 'custom', path: ['self_adhesive'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (requireBoolPresent(d.self_adhesive) === 'missing') addError(ctx, 'self_adhesive', 'glossary.term.required')
   const origin = parseRequiredString(d.origin)
-  if (!origin || !ORIGINS.includes(origin)) ctx.addIssue({ code: 'custom', path: ['origin'], message: 'Required' })
-  if (!parseRequiredString(d.motif)) ctx.addIssue({ code: 'custom', path: ['motif'], message: 'Required' })
+  if (!origin || !ORIGINS.includes(origin)) addError(ctx, 'origin', 'glossary.term.required')
+  if (!parseRequiredString(d.motif)) addError(ctx, 'motif', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...otherLaserToChild(d as Vals) }
 })
 export type OtherLaserFields = z.infer<typeof otherLaserSchema>
