@@ -105,7 +105,7 @@ export function OrderEmails({
               onClick={() => setFilter(NO_FILTER)}
             >
               <RotateCcw />
-              {t('orders.emails.clearFilter')}
+              {t('shared.action.clearFilter')}
             </Button>
           )}
         </FilterBar>

@@ -148,7 +148,6 @@ export const orders = {
   emails: {
     label: 'E-Mails des Auftrags',
     filter: 'E-Mails filtern',
-    clearFilter: 'Zurücksetzen',
     notLoaded: 'E-Mails konnten nicht geladen werden',
     empty: 'Noch keine E-Mails zu diesem Auftrag',
     noMatch: 'Keine E-Mails entsprechen den Filtern',

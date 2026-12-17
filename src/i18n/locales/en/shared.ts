@@ -3,6 +3,7 @@ export const shared = {
   action: {
     add: 'Add',
     cancel: 'Cancel',
+    clearFilter: 'Clear',
     close: 'Close',
     confirm: 'Confirm',
     edit: 'Edit',

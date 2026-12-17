@@ -5,6 +5,7 @@ export const shared = {
   action: {
     add: 'Hinzufügen',
     cancel: 'Abbrechen',
+    clearFilter: 'Zurücksetzen',
     close: 'Schließen',
     confirm: 'Bestätigen',
     edit: 'Bearbeiten',

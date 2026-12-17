@@ -145,7 +145,6 @@ export const orders = {
   emails: {
     label: 'Order emails',
     filter: 'Filter the emails',
-    clearFilter: 'Clear',
     notLoaded: 'Emails could not be loaded',
     empty: 'No emails for this order yet',
     noMatch: 'No emails match the filters',
