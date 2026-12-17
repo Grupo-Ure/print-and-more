@@ -34,6 +34,11 @@ const COUNT_LABELS: { [Key in keyof AuditExportRecords]: string } = {
   erasure_runs: 'Record erasure runs',
 }
 
+/** The PDF's font has no arrow, and one it lacks garbles the whole text it stands in. */
+function withoutArrows(text: string): string {
+  return text.replaceAll('→', '->')
+}
+
 /** A period's day as the shop writes it, `dd.MM.yyyy`, read from the `YYYY-MM-DD` the database returns. */
 function dayText(isoDate: string): string {
   const [year, month, day] = isoDate.split('-')
@@ -111,7 +116,7 @@ function entryLine(entry: AuditExportEntry, lookups: Lookups, wording: Wording):
     entry.transaction_name,
     recordText(entry, row, lookups, wording),
     entry.user_id ? (lookups.userNames.get(entry.user_id) ?? entry.user_id) : wording.t('history.word.system'),
-    entry.reason ? `${sentence} — ${entry.reason}` : sentence,
+    withoutArrows(entry.reason ? `${sentence} — ${entry.reason}` : sentence),
   ]
 }
 
