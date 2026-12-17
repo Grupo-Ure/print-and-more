@@ -9,6 +9,7 @@ export const productForms = {
     format: 'Format',
     material: 'Material',
     materialOther: 'Material (Sonstige)',
+    materialOptional: 'Material (optional)',
     laminate: 'Laminat',
     roundCorners: 'Ecken runden',
     description: 'Beschreibung',
@@ -74,6 +75,10 @@ export const productForms = {
     padSize: 'Kissengröße',
     padArticleNumber: 'Artikelnummer',
     padVariant: 'Farbvariante',
+    // Laser
+    selfAdhesive: 'Selbstklebend',
+    motif: 'Motiv / Inhalt',
+    origin: 'Herkunft',
   },
   option: {
     none: 'Nein',

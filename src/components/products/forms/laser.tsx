@@ -35,16 +35,16 @@ function SignLikeForm(p: ProductFormProps & { type: string; toChild: (v: FormVal
           const errors = validateProduct(p.type, values)
           return (
             <>
-              <form.Field name="material">{f => <SelectField field={f} label="Material" options={glossaryOptions(t, 'laserSignMaterial', LASER_SIGN_MATERIALS)} error={errors.material} />}</form.Field>
+              <form.Field name="material">{f => <SelectField field={f} label={t('productForms.field.material')} options={glossaryOptions(t, 'laserSignMaterial', LASER_SIGN_MATERIALS)} error={errors.material} />}</form.Field>
               {values.material === 'SONSTIGE' && (
-                <form.Field name="material_other">{f => <TextField field={f} label="Material (other)" error={errors.material_other} />}</form.Field>
+                <form.Field name="material_other">{f => <TextField field={f} label={t('productForms.field.materialOther')} error={errors.material_other} />}</form.Field>
               )}
               <form.Field name="width">{wf => <form.Field name="height">{hf => <DimensionFields widthField={wf} heightField={hf} formatError={errors.format} />}</form.Field>}</form.Field>
-              <form.Field name="round_corners">{f => <BooleanField field={f} label="Round corners" error={errors.round_corners} />}</form.Field>
+              <form.Field name="round_corners">{f => <BooleanField field={f} label={t('productForms.field.roundCorners')} error={errors.round_corners} />}</form.Field>
               {p.withSelfAdhesive && (
-                <form.Field name="self_adhesive">{f => <BooleanField field={f} label="Self-adhesive" error={errors.self_adhesive} />}</form.Field>
+                <form.Field name="self_adhesive">{f => <BooleanField field={f} label={t('productForms.field.selfAdhesive')} error={errors.self_adhesive} />}</form.Field>
               )}
-              <form.Field name="motif">{f => <TextField field={f} label="Motif" error={errors.motif} />}</form.Field>
+              <form.Field name="motif">{f => <TextField field={f} label={t('productForms.field.motif')} error={errors.motif} />}</form.Field>
               <form.Field name="quantity">{f => <QuantityField field={f} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={p.orderId} value={fileIds} onChange={setFileIds} orderFiles={p.orderFiles} />
               <FormActions submitting={submitting} editing={!!p.product} onCancel={p.onCancel} />
@@ -78,9 +78,9 @@ export function GiftItemForm(p: ProductFormProps) {
           const errors = validateProduct('GIFT_ITEM', values)
           return (
             <>
-              <form.Field name="material_free_text">{f => <TextField field={f} label="Material" error={errors.material_free_text} />}</form.Field>
-              <form.Field name="origin">{f => <SelectField field={f} label="Origin" options={glossaryOptions(t, 'laserOrigin', LASER_ORIGINS)} error={errors.origin} />}</form.Field>
-              <form.Field name="motif">{f => <TextField field={f} label="Motif" error={errors.motif} />}</form.Field>
+              <form.Field name="material_free_text">{f => <TextField field={f} label={t('productForms.field.material')} error={errors.material_free_text} />}</form.Field>
+              <form.Field name="origin">{f => <SelectField field={f} label={t('productForms.field.origin')} options={glossaryOptions(t, 'laserOrigin', LASER_ORIGINS)} error={errors.origin} />}</form.Field>
+              <form.Field name="motif">{f => <TextField field={f} label={t('productForms.field.motif')} error={errors.motif} />}</form.Field>
               <form.Field name="quantity">{f => <QuantityField field={f} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={p.orderId} value={fileIds} onChange={setFileIds} orderFiles={p.orderFiles} />
               <FormActions submitting={submitting} editing={!!p.product} onCancel={p.onCancel} />
@@ -110,10 +110,10 @@ export function OtherLaserForm(p: ProductFormProps) {
           const errors = validateProduct('OTHER_LASER', values)
           return (
             <>
-              <form.Field name="material_free_text">{f => <TextField field={f} label="Material (optional)" error={errors.material_free_text} />}</form.Field>
-              <form.Field name="self_adhesive">{f => <BooleanField field={f} label="Self-adhesive" error={errors.self_adhesive} />}</form.Field>
-              <form.Field name="origin">{f => <SelectField field={f} label="Origin" options={glossaryOptions(t, 'laserOrigin', LASER_ORIGINS)} error={errors.origin} />}</form.Field>
-              <form.Field name="motif">{f => <TextField field={f} label="Motif" error={errors.motif} />}</form.Field>
+              <form.Field name="material_free_text">{f => <TextField field={f} label={t('productForms.field.materialOptional')} error={errors.material_free_text} />}</form.Field>
+              <form.Field name="self_adhesive">{f => <BooleanField field={f} label={t('productForms.field.selfAdhesive')} error={errors.self_adhesive} />}</form.Field>
+              <form.Field name="origin">{f => <SelectField field={f} label={t('productForms.field.origin')} options={glossaryOptions(t, 'laserOrigin', LASER_ORIGINS)} error={errors.origin} />}</form.Field>
+              <form.Field name="motif">{f => <TextField field={f} label={t('productForms.field.motif')} error={errors.motif} />}</form.Field>
               <form.Field name="quantity">{f => <QuantityField field={f} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={p.orderId} value={fileIds} onChange={setFileIds} orderFiles={p.orderFiles} />
               <FormActions submitting={submitting} editing={!!p.product} onCancel={p.onCancel} />

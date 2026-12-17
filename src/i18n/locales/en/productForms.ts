@@ -8,6 +8,7 @@ export const productForms = {
     format: 'Format',
     material: 'Material',
     materialOther: 'Material (other)',
+    materialOptional: 'Material (optional)',
     laminate: 'Laminate',
     roundCorners: 'Round corners',
     description: 'Description',
@@ -73,6 +74,10 @@ export const productForms = {
     padSize: 'Pad size',
     padArticleNumber: 'Article number',
     padVariant: 'Colour variant',
+    // Laser
+    selfAdhesive: 'Self-adhesive',
+    motif: 'Motif',
+    origin: 'Origin',
   },
   // A label without a word in it ("A4", "80g") is not here: it stands with its value in `specOptions.ts`.
   option: {
