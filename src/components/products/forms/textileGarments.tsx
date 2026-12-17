@@ -50,6 +50,7 @@ function CatalogGarmentRow({
   shortVariantIds: Set<string>
   onChange: (patch: Partial<GarmentRowDraft & { mode: 'CATALOG' }>) => void
 }) {
+  const { t } = useWording()
   const brands = useTextileBrandNames()
   const models = useTextileModelNames(row.brandId)
   const colors = useTextileColors(row.modelId)
@@ -97,18 +98,18 @@ function CatalogGarmentRow({
         unresolved ? (
           // The same wording as a failed size step below: the row's own lines
           // are intact — labels, sizes and quantities — and save as they stand.
-          <p className="text-xs text-destructive">The sizes could not be loaded.</p>
+          <p className="text-xs text-destructive">{t('productForms.garments.sizesFailed')}</p>
         ) : (
-          <p className="text-xs text-muted-foreground">Loading sizes…</p>
+          <p className="text-xs text-muted-foreground">{t('productForms.garments.loadingSizes')}</p>
         )
       )}
       {step === 'brand' && (
         <OptionStep
           step="brand"
-          title="Choose a brand"
+          title={t('productForms.garments.chooseBrand')}
           loading={brands.isPending}
           failed={brands.isError}
-          emptyText="The catalog has no brands yet."
+          emptyText={t('productForms.garments.noBrands')}
           options={(brands.data ?? []).map(brand => ({ value: brand.id, label: brand.name }))}
           onPick={option => onChange({ brandId: option.value, brand: option.label, modelId: '', model: '', color: '', quantities: {} })}
         />
@@ -116,10 +117,10 @@ function CatalogGarmentRow({
       {step === 'model' && (
         <OptionStep
           step="model"
-          title={`Choose a ${row.brand} model`}
+          title={t('productForms.garments.chooseModel', { brand: row.brand })}
           loading={models.isPending}
           failed={models.isError}
-          emptyText="This brand has no models yet."
+          emptyText={t('productForms.garments.noModels')}
           options={(models.data ?? []).map(model => ({ value: model.id, label: model.name }))}
           onPick={option => onChange({ modelId: option.value, model: option.label, color: '', quantities: {} })}
         />
@@ -127,25 +128,25 @@ function CatalogGarmentRow({
       {step === 'color' && (
         <OptionStep
           step="color"
-          title="Choose a colour"
+          title={t('productForms.garments.chooseColor')}
           loading={colors.isPending}
           failed={colors.isError}
-          emptyText="This model is not carried in any colour."
+          emptyText={t('productForms.garments.noColors')}
           options={(colors.data ?? []).map(option => ({ value: option.color, label: option.color, colorHex: option.color_hex }))}
           onPick={option => onChange({ color: option.value, quantities: {} })}
         />
       )}
       {step === 'sizes' && (
         sizes.isPending ? (
-          <p className="text-xs text-muted-foreground">Loading sizes…</p>
+          <p className="text-xs text-muted-foreground">{t('productForms.garments.loadingSizes')}</p>
         ) : sizes.isError ? (
-          <p className="text-xs text-destructive">The sizes could not be loaded.</p>
+          <p className="text-xs text-destructive">{t('productForms.garments.sizesFailed')}</p>
         ) : (sizes.data ?? []).length === 0 ? (
-          <p className="text-xs text-muted-foreground">This colour is not carried in any size.</p>
+          <p className="text-xs text-muted-foreground">{t('productForms.garments.noSizes')}</p>
         ) : (
           // The size run as one row of boxes: how the shop states a textile order.
           <div className="flex flex-col gap-1.5">
-            <p className="text-xs font-medium text-muted-foreground">Pieces per size</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('productForms.garments.piecesPerSize')}</p>
             <div className="flex flex-wrap gap-2">
               {(sizes.data ?? []).map(size => (
                 <label key={size.id} className="flex flex-col items-center gap-0.5">
@@ -154,7 +155,7 @@ function CatalogGarmentRow({
                     data-testid={IDS.sizeQuantity}
                     data-variant-id={size.id}
                     inputMode="numeric"
-                    aria-label={`Quantity ${size.size}`}
+                    aria-label={t('productForms.garments.quantityOfSize', { size: size.size })}
                     className={cn('h-8 w-14 text-center', shortVariantIds.has(size.id) && 'border-destructive bg-destructive/10')}
                     value={row.quantities[size.id]?.quantity ?? ''}
                     onChange={event =>
@@ -197,34 +198,32 @@ function FreeTextGarmentRow({
 
         {row.origin === 'CUSTOMER_SUPPLIED' ? (
           <Select value={row.garment_type || undefined} onValueChange={garment_type => onChange({ garment_type })}>
-            <SelectTrigger size="sm" className="w-40"><SelectValue placeholder="Garment…" /></SelectTrigger>
+            <SelectTrigger size="sm" className="w-40"><SelectValue placeholder={t('productForms.garments.type')} /></SelectTrigger>
             <SelectContent>
               {glossaryOptions(t, 'garmentType', TEXTILE_GARMENT_TYPES).map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
             </SelectContent>
           </Select>
         ) : (
           <>
-            <Input className="h-8 w-32" placeholder="Brand" value={row.brand} onChange={event => onChange({ brand: event.target.value })} />
-            <Input className="h-8 w-36" placeholder="Model" value={row.model} onChange={event => onChange({ model: event.target.value })} />
+            <Input className="h-8 w-32" placeholder={t('glossary.term.brand')} value={row.brand} onChange={event => onChange({ brand: event.target.value })} />
+            <Input className="h-8 w-36" placeholder={t('glossary.term.model')} value={row.model} onChange={event => onChange({ model: event.target.value })} />
           </>
         )}
 
-        <Input className="h-8 w-28" placeholder="Colour" value={row.color} onChange={event => onChange({ color: event.target.value })} />
+        <Input className="h-8 w-28" placeholder={t('productForms.field.color')} value={row.color} onChange={event => onChange({ color: event.target.value })} />
         {row.origin === 'SHOP_SUPPLIED' && (
-          <Input className="h-8 w-20" placeholder="Size" value={row.size} onChange={event => onChange({ size: event.target.value })} />
+          <Input className="h-8 w-20" placeholder={t('productForms.garments.size')} value={row.size} onChange={event => onChange({ size: event.target.value })} />
         )}
         <Input
           className="h-8 w-16 text-center"
           inputMode="numeric"
-          aria-label="Quantity"
-          placeholder="Qty"
+          aria-label={t('glossary.term.quantity')}
+          placeholder={t('productForms.garments.quantityShort')}
           value={row.quantity}
           onChange={event => onChange({ quantity: event.target.value })}
         />
       </div>
-      <p className="text-xs text-muted-foreground">
-        Described by hand — this line is not stock-tracked: no deduction on release, no shortage check, no reorder demand.
-      </p>
+      <p className="text-xs text-muted-foreground">{t('productForms.garments.freeTextHint')}</p>
     </div>
   )
 }
@@ -245,6 +244,7 @@ export function GarmentsEditor({
   total: number
   onChange: (next: GarmentRowDraft[]) => void
 }) {
+  const { t } = useWording()
   // View mode hides the row actions, as `FormActions` hides the footer.
   const readOnly = useContext(ProductViewContext)
   // The batch error waits for a save attempt, like every field error does.
@@ -265,7 +265,7 @@ export function GarmentsEditor({
 
   return (
     <section data-testid={IDS.garments} className="flex flex-col gap-2">
-      <SectionHeader title={total > 0 ? `Garments — ${total} pieces` : 'Garments'} />
+      <SectionHeader title={total > 0 ? t('productForms.garments.titleWithTotal', { count: total }) : t('productForms.garments.title')} />
       {rows.map(row => (
         <div key={row.key} data-testid={IDS.garmentRow} className="flex items-start gap-2 rounded-md border p-2">
           <div className="flex-1 min-w-0">
@@ -287,8 +287,8 @@ export function GarmentsEditor({
                 variant="ghost"
                 size="icon-sm"
                 data-testid={IDS.removeGarment}
-                title="Remove this garment"
-                aria-label="Remove this garment"
+                title={t('productForms.garments.remove')}
+                aria-label={t('productForms.garments.remove')}
                 className="text-muted-foreground hover:text-destructive"
                 onClick={() => removeRow(row.key)}
               >
@@ -312,7 +312,7 @@ export function GarmentsEditor({
                   )
                 }
               >
-                {row.mode === 'CATALOG' ? 'Free text' : 'Catalog'}
+                {row.mode === 'CATALOG' ? t('productForms.garments.freeText') : t('glossary.term.catalog')}
               </Button>
             </div>
           )}
@@ -327,7 +327,7 @@ export function GarmentsEditor({
           data-testid={IDS.addGarment}
           onClick={() => onChange([...rows, emptyCatalogRow()])}
         >
-          <Plus /> Add another garment
+          <Plus /> {t('productForms.garments.addAnother')}
         </Button>
       )}
     </section>
