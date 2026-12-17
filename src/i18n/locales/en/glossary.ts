@@ -14,6 +14,7 @@ export const glossary = {
     notes: 'Notes',
     design: 'Design',
     placement: 'Placement',
+    stock: 'Stock',
     production: 'Production',
     history: 'History',
     settings: 'Settings',

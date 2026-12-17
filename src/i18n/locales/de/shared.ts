@@ -25,6 +25,12 @@ export const shared = {
     address: 'Adresse',
     orderNumber: 'Auftrag:',
   },
+  count: {
+    orders_one: '{count} Auftrag',
+    orders_other: '{count} Aufträge',
+    customers_one: '{count} Kunde',
+    customers_other: '{count} Kunden',
+  },
   loading: 'Wird geladen…',
   date: {
     today: 'Heute',

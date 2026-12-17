@@ -23,6 +23,12 @@ export const shared = {
     address: 'Address',
     orderNumber: 'Order:',
   },
+  count: {
+    orders_one: '{count} order',
+    orders_other: '{count} orders',
+    customers_one: '{count} customer',
+    customers_other: '{count} customers',
+  },
   loading: 'Loading…',
   date: {
     today: 'Today',

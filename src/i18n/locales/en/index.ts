@@ -1,4 +1,5 @@
 import { account } from './account'
+import { auditExport } from './auditExport'
 import { files } from './files'
 import { glossary } from './glossary'
 import { history } from './history'
@@ -14,4 +15,4 @@ import { timeLogs } from './timeLogs'
  * Every English text of the app, one file per area. These files define the
  * keys: a text's key is its path from here (`account.profile.language`).
  */
-export const en = { account, files, glossary, history, orders, production, productForms, productionSheet, products, shared, timeLogs } as const
+export const en = { account, auditExport, files, glossary, history, orders, production, productForms, productionSheet, products, shared, timeLogs } as const
