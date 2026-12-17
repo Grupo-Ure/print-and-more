@@ -28,6 +28,7 @@ import { FilePicker } from '../../FilePicker'
 import { useRevealFile } from '../../../hooks/useRevealFile'
 import { useWording } from '../../../i18n/useWording'
 import type { FieldErrorKey } from '../../../lib/products/schemas/_shared'
+import { optionLabel, type SpecOption } from '../../../lib/products/specOptions'
 import { cn } from '@/lib/utils'
 import { TEST_IDS } from '@e2e/support/testIds'
 
@@ -192,10 +193,9 @@ export function DateField({ field, label, error }: { field: AnyFieldApi; label: 
   )
 }
 
-export type Option = { value: string; label: string }
-
 /** Shadcn Select bound to a string field. */
-export function SelectField({ field, label, options, error, placeholder = '—' }: { field: AnyFieldApi; label: string; options: Option[]; error?: FieldErrorKey; placeholder?: string }) {
+export function SelectField({ field, label, options, error, placeholder = '—' }: { field: AnyFieldApi; label: string; options: SpecOption[]; error?: FieldErrorKey; placeholder?: string }) {
+  const { t } = useWording()
   const current = asString(field.state.value)
   const shown = useShownError(field, error)
   return (
@@ -207,7 +207,7 @@ export function SelectField({ field, label, options, error, placeholder = '—' 
         <SelectContent>
           {options.map(o => (
             <SelectItem key={o.value} value={o.value}>
-              {o.label}
+              {optionLabel(t, o)}
             </SelectItem>
           ))}
         </SelectContent>
