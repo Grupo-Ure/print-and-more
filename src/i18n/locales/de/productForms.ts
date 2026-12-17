@@ -12,6 +12,8 @@ export const productForms = {
     laminate: 'Laminat',
     roundCorners: 'Ecken runden',
     description: 'Beschreibung',
+    color: 'Farbe',
+    colorOther: 'Farbe (Sonstige)',
     // The free text beside a picker set to "Other".
     otherOf: '{field} (Sonstige)',
     // Copy shop
@@ -67,6 +69,11 @@ export const productForms = {
     installation: 'Montage',
     existingWrap: 'Altbeklebung',
     installationDate: 'Montagetermin',
+    // Stamp
+    inkType: 'Farbart',
+    padSize: 'Kissengröße',
+    padArticleNumber: 'Artikelnummer',
+    padVariant: 'Farbvariante',
   },
   option: {
     none: 'Nein',
@@ -186,5 +193,9 @@ export const productForms = {
   attachedFiles: {
     attachAnother: 'Weitere Datei anhängen',
     attached: 'Angehängt',
+  },
+  stamp: {
+    selectModel: 'Modell wählen…',
+    padInStock: '{color} (Bestand {stock})',
   },
 } satisfies Translated<typeof english>

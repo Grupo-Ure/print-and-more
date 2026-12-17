@@ -11,7 +11,7 @@ import {
   inkPadToChild,
   trodatPadToChild,
 } from '../../../lib/products/schemas/stamp'
-import { glossaryOptions } from '../../../i18n/glossary'
+import { glossaryLabel, glossaryOptions } from '../../../i18n/glossary'
 import { useWording } from '../../../i18n/useWording'
 import type { FieldErrorKey } from '../../../lib/products/schemas/_shared'
 import { INK_TYPE_OPTIONS, PAD_SIZE_OPTIONS } from '../../../lib/products/specOptions'
@@ -22,17 +22,19 @@ import { DimensionFields, FilePickerField, FormActions, FormShell, QuantityField
 
 /** Async model picker for TRODAT_PRINTY / WOODEN_STAMP (binds `model_id`). */
 function ModelSelect({ field, type, error }: { field: AnyFieldApi; type: string; error?: FieldErrorKey }) {
+  const { t } = useWording()
   const [models, setModels] = useState<{ id: string; name: string }[]>([])
   useEffect(() => {
     let alive = true
     stampService.getStampModelsByType(type).then(rows => { if (alive) setModels(rows.map(row => ({ id: row.id, name: row.name }))) }).catch(() => {})
     return () => { alive = false }
   }, [type])
-  return <SelectField field={field} label="Stamp model" options={models.map(model => ({ value: model.id, label: model.name }))} error={error} placeholder="Select a model…" />
+  return <SelectField field={field} label={t('glossary.term.stampModel')} options={models.map(model => ({ value: model.id, label: model.name }))} error={error} placeholder={t('productForms.stamp.selectModel')} />
 }
 
 /** Async cushion-variant picker for TRODAT_PAD (binds `pad_variant_id`). */
 function CushionVariantSelect({ field, articleNumber, error }: { field: AnyFieldApi; articleNumber: string; error?: FieldErrorKey }) {
+  const { t } = useWording()
   const [cushions, setCushions] = useState<{ id: string; color: string | null; stock: number | null }[]>([])
   useEffect(() => {
     if (!articleNumber) return
@@ -40,8 +42,8 @@ function CushionVariantSelect({ field, articleNumber, error }: { field: AnyField
     stampService.getCushionsByArticleNumber(articleNumber).then(rows => { if (alive) setCushions(rows.map(row => ({ id: row.id, color: row.color, stock: row.stock }))) }).catch(() => {})
     return () => { alive = false }
   }, [articleNumber])
-  const options = articleNumber ? cushions.map(cushion => ({ value: cushion.id, label: `${cushion.color ?? '—'} (stock ${cushion.stock ?? 0})` })) : []
-  return <SelectField field={field} label="Colour variant" options={options} error={error} />
+  const options = articleNumber ? cushions.map(cushion => ({ value: cushion.id, label: t('productForms.stamp.padInStock', { color: cushion.color ? glossaryLabel(t, 'stampColor', cushion.color) : '—', stock: cushion.stock ?? 0 }) })) : []
+  return <SelectField field={field} label={t('productForms.field.padVariant')} options={options} error={error} />
 }
 
 // ---------------------------------------------------------------------------
@@ -63,9 +65,9 @@ function ModelStampForm(props: ProductFormProps & { type: 'TRODAT_PRINTY' | 'WOO
           return (
             <>
               <form.Field name="model_id">{field => <ModelSelect field={field} type={props.type} error={errors.model_id} />}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', STAMP_COLORS)} error={errors.color} />}</form.Field>
-              {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label="Colour (other)" error={errors.color_other} />}</form.Field>}
-              <form.Field name="description">{field => <TextareaField field={field} label="Description" rows={3} error={errors.description} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label={t('productForms.field.color')} options={glossaryOptions(t, 'stampColor', STAMP_COLORS)} error={errors.color} />}</form.Field>
+              {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label={t('productForms.field.colorOther')} error={errors.color_other} />}</form.Field>}
+              <form.Field name="description">{field => <TextareaField field={field} label={t('productForms.field.description')} rows={3} error={errors.description} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
               <FormActions submitting={submitting} editing={!!props.product} onCancel={props.onCancel} />
@@ -99,9 +101,9 @@ function ClassicStampForm(props: ProductFormProps & { type: 'STAND_STAMP' | 'DAT
           return (
             <>
               <form.Field name="width">{widthField => <form.Field name="height">{heightField => <DimensionFields widthField={widthField} heightField={heightField} formatError={errors.format ?? errors.width ?? errors.height} />}</form.Field>}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', STAMP_COLORS)} error={errors.color} />}</form.Field>
-              {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label="Colour (other)" error={errors.color_other} />}</form.Field>}
-              <form.Field name="description">{field => <TextareaField field={field} label="Description" rows={3} error={errors.description} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label={t('productForms.field.color')} options={glossaryOptions(t, 'stampColor', STAMP_COLORS)} error={errors.color} />}</form.Field>
+              {values.color === 'OTHER' && <form.Field name="color_other">{field => <TextField field={field} label={t('productForms.field.colorOther')} error={errors.color_other} />}</form.Field>}
+              <form.Field name="description">{field => <TextareaField field={field} label={t('productForms.field.description')} rows={3} error={errors.description} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
               <FormActions submitting={submitting} editing={!!props.product} onCancel={props.onCancel} />
@@ -164,8 +166,8 @@ export function RefillInkForm(props: ProductFormProps) {
           const errors = validateProduct('REFILL_INK', values)
           return (
             <>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
-              <form.Field name="ink_type">{field => <SelectField field={field} label="Ink type" options={INK_TYPE_OPTIONS} error={errors.ink_type} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label={t('productForms.field.color')} options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
+              <form.Field name="ink_type">{field => <SelectField field={field} label={t('productForms.field.inkType')} options={INK_TYPE_OPTIONS} error={errors.ink_type} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
               <FormActions submitting={submitting} editing={!!props.product} onCancel={props.onCancel} />
@@ -191,8 +193,8 @@ export function InkPadForm(props: ProductFormProps) {
           const errors = validateProduct('INK_PAD', values)
           return (
             <>
-              <form.Field name="pad_size">{field => <SelectField field={field} label="Pad size" options={PAD_SIZE_OPTIONS} error={errors.pad_size} />}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
+              <form.Field name="pad_size">{field => <SelectField field={field} label={t('productForms.field.padSize')} options={PAD_SIZE_OPTIONS} error={errors.pad_size} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label={t('productForms.field.color')} options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
               <FormActions submitting={submitting} editing={!!props.product} onCancel={props.onCancel} />
@@ -222,9 +224,9 @@ export function TrodatPadForm(props: ProductFormProps) {
           const errors = validateProduct('TRODAT_PAD', values)
           return (
             <>
-              <form.Field name="pad_article_number">{field => <TextField field={field} label="Article number" error={errors.pad_article_number} />}</form.Field>
+              <form.Field name="pad_article_number">{field => <TextField field={field} label={t('productForms.field.padArticleNumber')} error={errors.pad_article_number} />}</form.Field>
               <form.Field name="pad_variant_id">{field => <CushionVariantSelect field={field} articleNumber={String(values.pad_article_number ?? '')} error={errors.pad_variant_id} />}</form.Field>
-              <form.Field name="color">{field => <SelectField field={field} label="Colour" options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
+              <form.Field name="color">{field => <SelectField field={field} label={t('productForms.field.color')} options={glossaryOptions(t, 'stampColor', REFILL_INK_COLORS)} error={errors.color} />}</form.Field>
               <form.Field name="quantity">{field => <QuantityField field={field} error={errors.quantity} />}</form.Field>
               <FilePickerField orderId={props.orderId} value={fileIds} onChange={setFileIds} orderFiles={props.orderFiles} />
               <FormActions submitting={submitting} editing={!!props.product} onCancel={props.onCancel} />

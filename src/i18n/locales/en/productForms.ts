@@ -11,6 +11,8 @@ export const productForms = {
     laminate: 'Laminate',
     roundCorners: 'Round corners',
     description: 'Description',
+    color: 'Colour',
+    colorOther: 'Colour (other)',
     // The free text beside a picker set to "Other".
     otherOf: '{field} (other)',
     // Copy shop
@@ -66,6 +68,11 @@ export const productForms = {
     installation: 'Installation',
     existingWrap: 'Existing wrap',
     installationDate: 'Installation date',
+    // Stamp
+    inkType: 'Ink type',
+    padSize: 'Pad size',
+    padArticleNumber: 'Article number',
+    padVariant: 'Colour variant',
   },
   // A label without a word in it ("A4", "80g") is not here: it stands with its value in `specOptions.ts`.
   option: {
@@ -187,5 +194,9 @@ export const productForms = {
   attachedFiles: {
     attachAnother: 'Attach another file',
     attached: 'Attached',
+  },
+  stamp: {
+    selectModel: 'Select a model…',
+    padInStock: '{color} (stock {stock})',
   },
 } as const
