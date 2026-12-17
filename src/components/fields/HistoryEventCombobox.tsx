@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useWording } from '../../i18n/useWording'
-import { HISTORY_EVENT_LABELS } from '../../lib/historyEventLabels'
+import { historyEventLabel } from '../../lib/historyEventLabels'
 import type { HistoryEvent } from '../../services/historyService'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -43,14 +43,14 @@ export function HistoryEventCombobox({
   const [search, setSearch] = useState('')
 
   const sorted = useMemo(
-    () => [...options].sort((a, b) => HISTORY_EVENT_LABELS[a].localeCompare(HISTORY_EVENT_LABELS[b])),
-    [options],
+    () => [...options].sort((a, b) => historyEventLabel(t, a).localeCompare(historyEventLabel(t, b))),
+    [options, t],
   )
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase()
     if (!needle) return sorted
-    return sorted.filter(event => HISTORY_EVENT_LABELS[event].toLowerCase().includes(needle))
-  }, [sorted, search])
+    return sorted.filter(event => historyEventLabel(t, event).toLowerCase().includes(needle))
+  }, [sorted, search, t])
 
   const pick = (event: HistoryEvent | null) => {
     setOpen(false)
@@ -76,10 +76,10 @@ export function HistoryEventCombobox({
           aria-label={t('shared.eventPicker.label')}
           data-testid={testId}
           data-value={value ?? undefined}
-          className="w-44 justify-between"
+          className="w-48 justify-between"
         >
           <span className={cn('truncate', !value && 'text-muted-foreground')}>
-            {value ? HISTORY_EVENT_LABELS[value] : emptyText}
+            {value ? historyEventLabel(t, value) : emptyText}
           </span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
@@ -111,7 +111,7 @@ export function HistoryEventCombobox({
               className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-primary/10"
               onClick={() => pick(event)}
             >
-              <p className="truncate">{HISTORY_EVENT_LABELS[event]}</p>
+              <p className="truncate">{historyEventLabel(t, event)}</p>
               {event === value && <Check className="ml-auto size-4 shrink-0" />}
             </button>
           ))}
