@@ -40,7 +40,7 @@ export function HistoryEntryLine({
   const wording = useWording()
   const segments = historySegments(entry, productLabel, productId, staffById, wording)
   const time = formatDateTimeHuman(entry.created_at, wording)
-  const plain = `${time} — ${segments.map(segmentText).join('')}${entry.reason ? ` — ${entry.reason}` : ''}`
+  const plain = `${time} — ${segments.map(segment => segmentText(wording.t, segment)).join('')}${entry.reason ? ` — ${entry.reason}` : ''}`
 
   return (
     <li data-testid={testId} data-event-type={entry.event_type} data-history-id={entry.id} className="py-1.5 text-sm">

@@ -174,7 +174,7 @@ function EntryRecord({ entry, onOpenOrder }: { entry: HistoryFeedRow; onOpenOrde
   if (entry.customers) return <RecordText kind="customer">{entry.customers.name}</RecordText>
   if (entry.stamp_model_id || entry.textile_variant_id) return <RecordText kind="stockItem">{stockItemLabel(t, entry)}</RecordText>
   if (entry.file_id) {
-    return <RecordText kind="file">{entry.files?.display_name ?? historyFileName(historyMeta(entry))}</RecordText>
+    return <RecordText kind="file">{entry.files?.display_name ?? historyFileName(t, historyMeta(entry))}</RecordText>
   }
   return null
 }

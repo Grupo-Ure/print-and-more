@@ -93,7 +93,7 @@ function recordText(entry: AuditExportEntry, row: HistoryRow, lookups: Lookups, 
   if (entry.order_id) return `Order ${lookups.orderNumbers.get(entry.order_id) ?? entry.order_id}`
   if (entry.customer_id) return lookups.customerNames.get(entry.customer_id) ?? entry.customer_id
   if (entry.stamp_model_id || entry.textile_variant_id) return stockItemLabel(wording.t, row)
-  if (entry.file_id) return lookups.fileNames.get(entry.file_id) ?? historyFileName(historyMeta(row))
+  if (entry.file_id) return lookups.fileNames.get(entry.file_id) ?? historyFileName(wording.t, historyMeta(row))
   return ''
 }
 
@@ -101,12 +101,14 @@ function recordText(entry: AuditExportEntry, row: HistoryRow, lookups: Lookups, 
 function entryLine(entry: AuditExportEntry, lookups: Lookups, wording: Wording): string[] {
   const row = historyRowOf(entry, lookups)
   const productNumber = entry.product_id ? (lookups.productNumbers.get(entry.product_id) ?? null) : null
-  const sentence = historySegments(row, productNumber, null, lookups.userNames, wording).map(segmentText).join('')
+  const sentence = historySegments(row, productNumber, null, lookups.userNames, wording)
+    .map(segment => segmentText(wording.t, segment))
+    .join('')
   return [
     formatDateTimeDe(entry.created_at),
     entry.transaction_name,
     recordText(entry, row, lookups, wording),
-    entry.user_id ? (lookups.userNames.get(entry.user_id) ?? entry.user_id) : 'The system',
+    entry.user_id ? (lookups.userNames.get(entry.user_id) ?? entry.user_id) : wording.t('history.word.system'),
     entry.reason ? `${sentence} — ${entry.reason}` : sentence,
   ]
 }
