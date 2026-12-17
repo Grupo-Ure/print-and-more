@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { Wording } from '../../i18n'
@@ -17,22 +18,22 @@ const PAGE_WIDTH = 297
 const PAGE_HEIGHT = 210
 
 /** How each kind of record is named in the statement's counts. */
-const COUNT_LABELS: { [Key in keyof AuditExportRecords]: string } = {
-  entries: 'Transactions',
-  orders: 'Orders',
-  products: 'Products',
-  customers: 'Customers',
-  files: 'Files',
-  product_files: 'File links',
-  time_logs: 'Time logs',
-  approval_requests: 'Approval rounds',
-  approval_request_files: 'Approval round files',
-  sent_emails: 'Sent mails',
-  stamp_models: 'Stamp models',
-  textile_variants: 'Textile variants',
-  users: 'People',
-  erasure_runs: 'Record erasure runs',
-}
+const COUNT_LABEL_KEYS = {
+  entries: 'auditExport.transactions',
+  orders: 'glossary.term.orders',
+  products: 'auditExport.record.products',
+  customers: 'auditExport.record.customers',
+  files: 'auditExport.record.files',
+  product_files: 'auditExport.record.fileLinks',
+  time_logs: 'auditExport.record.timeLogs',
+  approval_requests: 'auditExport.record.approvalRounds',
+  approval_request_files: 'auditExport.record.approvalRoundFiles',
+  sent_emails: 'auditExport.record.sentMails',
+  stamp_models: 'auditExport.record.stampModels',
+  textile_variants: 'auditExport.record.textileVariants',
+  users: 'auditExport.record.people',
+  erasure_runs: 'auditExport.record.erasureRuns',
+} as const satisfies { [Key in keyof AuditExportRecords]: string }
 
 /** The PDF's font has no arrow, and one it lacks garbles the whole text it stands in. */
 function withoutArrows(text: string): string {
@@ -45,10 +46,10 @@ function dayText(isoDate: string): string {
   return `${day}.${month}.${year}`
 }
 
-/** The groups' labels, in the list's order, or "none". */
-function groupLabels(keys: AuditExportGroup[]): string {
-  const labels = AUDIT_EXPORT_GROUPS.filter(group => keys.includes(group.key)).map(group => group.label)
-  return labels.length > 0 ? labels.join(', ') : 'none'
+/** The groups' labels, in the list's order, or the word for none. */
+function groupLabels(t: TFunction, keys: AuditExportGroup[]): string {
+  const labels = AUDIT_EXPORT_GROUPS.filter(group => keys.includes(group.key)).map(group => t(group.labelKey))
+  return labels.length > 0 ? labels.join(', ') : t('auditExport.statement.noGroups')
 }
 
 /** The records an entry may name, by id, so each row of the table can name them. */
@@ -129,22 +130,23 @@ function entryLine(entry: AuditExportEntry, lookups: Lookups, wording: Wording):
  */
 export function renderAuditExport(document: AuditExportDocument, wording: Wording): jsPDF {
   const { statement } = document
+  const { t } = wording
   const lookups = lookupsOf(document)
   const doc: PdfDoc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16)
-  doc.text('Business Audit Export', MARGIN, MARGIN + 4)
+  doc.text(t('glossary.term.businessAuditExport'), MARGIN, MARGIN + 4)
 
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10)
-  const producedBy = statement.produced_by?.name ?? 'the system'
+  const producedBy = statement.produced_by?.name ?? t('auditExport.statement.system')
   const statementLines = [
-    `Period: ${dayText(statement.from)} to ${dayText(statement.to)}`,
-    `Produced: ${formatDateTimeDe(statement.produced_at)} by ${producedBy}`,
-    `Transactions exported: ${groupLabels(statement.groups)}`,
-    `Left out: ${groupLabels(statement.groups_left_out)}`,
-    "This PDF lists the transactions. The records' full content is in the JSON and CSV exports of the same period.",
+    t('auditExport.statement.period', { from: dayText(statement.from), to: dayText(statement.to) }),
+    t('auditExport.statement.produced', { datetime: formatDateTimeDe(statement.produced_at), producer: producedBy }),
+    t('auditExport.statement.exported', { groups: groupLabels(t, statement.groups) }),
+    t('auditExport.statement.leftOut', { groups: groupLabels(t, statement.groups_left_out) }),
+    t('auditExport.statement.fullContent'),
   ]
   doc.text(statementLines, MARGIN, MARGIN + 12, { lineHeightFactor: 1.5 })
 
@@ -152,9 +154,9 @@ export function renderAuditExport(document: AuditExportDocument, wording: Wordin
     startY: MARGIN + 44,
     margin: { left: MARGIN, right: MARGIN },
     tableWidth: 90,
-    head: [['In this export', 'Rows']],
-    body: (Object.keys(COUNT_LABELS) as (keyof AuditExportRecords)[]).map(kind => [
-      COUNT_LABELS[kind],
+    head: [[t('auditExport.table.inThisExport'), t('auditExport.table.rows')]],
+    body: (Object.keys(COUNT_LABEL_KEYS) as (keyof AuditExportRecords)[]).map(kind => [
+      t(COUNT_LABEL_KEYS[kind]),
       String(statement.counts[kind]),
     ]),
     styles: { fontSize: 8, cellPadding: 1 },
@@ -164,7 +166,15 @@ export function renderAuditExport(document: AuditExportDocument, wording: Wordin
   autoTable(doc, {
     startY: (doc.lastAutoTable?.finalY ?? MARGIN + 44) + 8,
     margin: { left: MARGIN, right: MARGIN, bottom: MARGIN + 4 },
-    head: [['Date', 'Transaction', 'Record', 'Person', 'Entry']],
+    head: [
+      [
+        t('auditExport.table.date'),
+        t('auditExport.table.transaction'),
+        t('auditExport.table.record'),
+        t('auditExport.table.person'),
+        t('auditExport.table.entry'),
+      ],
+    ],
     body: document.entries.map(entry => entryLine(entry, lookups, wording)),
     styles: { fontSize: 8, cellPadding: 1.2, overflow: 'linebreak' },
     headStyles: { fillColor: [60, 60, 60] },
@@ -175,7 +185,7 @@ export function renderAuditExport(document: AuditExportDocument, wording: Wordin
   doc.setFontSize(8)
   for (let page = 1; page <= pageCount; page += 1) {
     doc.setPage(page)
-    doc.text(`Page ${page} of ${pageCount}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - MARGIN / 2, { align: 'right' })
+    doc.text(t('auditExport.page', { page, total: pageCount }), PAGE_WIDTH - MARGIN, PAGE_HEIGHT - MARGIN / 2, { align: 'right' })
   }
 
   return doc
