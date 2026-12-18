@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { stockInputClass } from './stockShared'
 
 type MinimumStockFieldProps = {
@@ -9,6 +10,7 @@ type MinimumStockFieldProps = {
 
 /** Inline minimum-stock editor: saves on blur, only when the value changed. */
 export function MinimumStockField({ currentMinimum, onSave }: MinimumStockFieldProps) {
+  const { t } = useWording()
   const [value, setValue] = useState(String(currentMinimum ?? 0))
 
   // Track server-side changes (refetch after save/invalidation) by adjusting
@@ -36,7 +38,7 @@ export function MinimumStockField({ currentMinimum, onSave }: MinimumStockFieldP
       onChange={event => setValue(event.target.value)}
       onBlur={save}
       className={cn(stockInputClass, 'w-20 px-2 text-right tabular-nums')}
-      aria-label="Minimum stock"
+      aria-label={t('stock.minimumStock')}
     />
   )
 }

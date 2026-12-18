@@ -1,6 +1,7 @@
 import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { stockInputClass } from './stockShared'
 import type { BookingItem, StockBooking } from './useStockBooking'
 import { TEST_IDS } from '@e2e/support/testIds'
@@ -14,6 +15,7 @@ type BookingFieldProps = {
 
 /** Quantity input with stock-in / stock-out buttons, one per table row. */
 export function BookingField({ item, booking }: BookingFieldProps) {
+  const { t } = useWording()
   const quantity = booking.parsedQuantity(item.id)
   const inboundDisabled = quantity == null || booking.busyId != null
   const outboundDisabled =
@@ -32,7 +34,7 @@ export function BookingField({ item, booking }: BookingFieldProps) {
           value={booking.quantityFor(item.id)}
           onChange={event => booking.setQuantity(item.id, event.target.value)}
           className={cn(stockInputClass, 'w-13 px-2 text-right tabular-nums [appearance:textfield]')}
-          aria-label="Booking quantity"
+          aria-label={t('stock.booking.quantity')}
           data-testid={IDS.quantity}
         />
         <Button
@@ -42,8 +44,8 @@ export function BookingField({ item, booking }: BookingFieldProps) {
           data-testid={IDS.increase}
           disabled={inboundDisabled}
           onClick={() => void booking.book(item, 'INBOUND')}
-          title="Increase stock"
-          aria-label="Increase stock"
+          title={t('stock.booking.increase')}
+          aria-label={t('stock.booking.increase')}
         >
           <Plus />
         </Button>
@@ -54,8 +56,8 @@ export function BookingField({ item, booking }: BookingFieldProps) {
           data-testid={IDS.decrease}
           disabled={outboundDisabled}
           onClick={() => void booking.book(item, 'OUTBOUND')}
-          title="Decrease stock"
-          aria-label="Decrease stock"
+          title={t('stock.booking.decrease')}
+          aria-label={t('stock.booking.decrease')}
         >
           <Minus />
         </Button>

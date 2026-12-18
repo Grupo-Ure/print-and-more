@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useWording } from '../../i18n/useWording'
 import { CopyReorderButton } from './CopyReorderButton'
 import { StockTable, type StockColumn } from './StockTable'
 import { TEST_IDS } from '@e2e/support/testIds'
@@ -33,6 +34,7 @@ export function ReorderListDialog<Row>({
   rowKey,
   clipboardText,
 }: ReorderListDialogProps<Row>) {
+  const { t } = useWording()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -40,19 +42,17 @@ export function ReorderListDialog<Row>({
         data-testid={TEST_IDS.stock.reorderDialog.root}
       >
         <DialogHeader>
-          <DialogTitle>Reorder list</DialogTitle>
-          <DialogDescription>
-            Everything below its minimum stock, with the quantity to order covering open demand.
-          </DialogDescription>
+          <DialogTitle>{t('stock.reorder.title')}</DialogTitle>
+          <DialogDescription>{t('stock.reorder.text')}</DialogDescription>
         </DialogHeader>
 
         {error && <p className="text-sm text-destructive">{error}</p>}
-        {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {isLoading && <p className="text-sm text-muted-foreground">{t('shared.loading')}</p>}
 
         {!isLoading && !error && rows.length === 0 && (
           <div className="flex min-h-32 items-center justify-center gap-2 rounded-lg border border-dashed p-6">
             <CheckCircle2 className="size-4 shrink-0 text-green-500" />
-            <p className="text-sm font-medium text-green-500">All in stock — no reorder needed.</p>
+            <p className="text-sm font-medium text-green-500">{t('stock.reorder.nothing')}</p>
           </div>
         )}
 
@@ -60,7 +60,7 @@ export function ReorderListDialog<Row>({
           <>
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                {rows.length} {rows.length === 1 ? 'item' : 'items'} to reorder
+                {t('stock.reorder.count', { count: rows.length })}
               </p>
               <CopyReorderButton clipboardText={clipboardText} disabled={isLoading} />
             </div>

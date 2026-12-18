@@ -26,7 +26,8 @@ export function nextSortState<K extends string>(current: SortState<K>, key: K): 
 export type StockStatus = {
   /** Solid chip colour, same family as the order/product status badges. */
   badgeClass: string
-  label: string
+  /** Names it: the key of its word under `stock.state`. */
+  state: 'out' | 'reorder' | 'atMinimum' | 'ok'
   rank: number
 }
 
@@ -38,10 +39,10 @@ export type StockStatus = {
 export function stockStatus(stock: number | null | undefined, minimumStock: number | null | undefined): StockStatus {
   const stockValue = stock ?? 0
   const minimumValue = minimumStock ?? 0
-  if (stockValue <= 0) return { badgeClass: 'bg-red-500', label: 'Out of stock', rank: 0 }
-  if (stockValue < minimumValue) return { badgeClass: 'bg-red-500', label: 'Reorder', rank: 1 }
-  if (stockValue === minimumValue) return { badgeClass: 'bg-amber-500', label: 'At minimum', rank: 2 }
-  return { badgeClass: 'bg-emerald-500', label: 'OK', rank: 3 }
+  if (stockValue <= 0) return { badgeClass: 'bg-red-500', state: 'out', rank: 0 }
+  if (stockValue < minimumValue) return { badgeClass: 'bg-red-500', state: 'reorder', rank: 1 }
+  if (stockValue === minimumValue) return { badgeClass: 'bg-amber-500', state: 'atMinimum', rank: 2 }
+  return { badgeClass: 'bg-emerald-500', state: 'ok', rank: 3 }
 }
 
 /** True for the states that should visually alarm (row tint, reorder list). */
@@ -49,10 +50,11 @@ export function isStockWarning(status: StockStatus): boolean {
   return status.rank <= 1
 }
 
-export const MOVEMENT_TYPE_BADGES: Record<MovementType, { badgeClass: string; label: string }> = {
-  INBOUND: { badgeClass: 'bg-emerald-500', label: 'Stock in' },
-  OUTBOUND: { badgeClass: 'bg-gray-500', label: 'Stock out' },
-  AUTO_DEDUCTION: { badgeClass: 'bg-blue-500', label: 'Auto stock-out' },
+/** The chip colour of each movement type; its word is under `stock.movementType`. */
+export const MOVEMENT_TYPE_CLASSES: Record<MovementType, string> = {
+  INBOUND: 'bg-emerald-500',
+  OUTBOUND: 'bg-gray-500',
+  AUTO_DEDUCTION: 'bg-blue-500',
 }
 
 /** Reorder formula shared by both reorder lists: cover minimum + open demand. */

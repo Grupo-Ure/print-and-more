@@ -2,18 +2,19 @@ import { useMemo } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { formatDateTimeDe } from '../../lib/formatDate'
 import { useUsers } from '../../queries/userQueries'
 import { MovementTypeBadge } from './StockBadge'
 import { StockTable, type StockColumn } from './StockTable'
-import { MOVEMENT_TYPE_BADGES, stockInputClass, type MovementType } from './stockShared'
+import { stockInputClass, type MovementType } from './stockShared'
 
 export type StockMovementEntry = {
   id: string
   created_at: string
   /** What was moved — e.g. the stamp model name or "Brand Product · Colour · Size". */
   itemLabel: string
-  type: string
+  type: MovementType
   quantity: number
   note: string | null
   user_id: string | null
@@ -45,6 +46,7 @@ export function MovementsView({
   search,
   onSearchChange,
 }: MovementsViewProps) {
+  const { t } = useWording()
   const { data: users } = useUsers()
   const emailById = useMemo(() => {
     const map = new Map<string, string>()
@@ -66,7 +68,7 @@ export function MovementsView({
   const columns: StockColumn<StockMovementEntry>[] = [
     {
       key: 'date',
-      header: 'Date',
+      header: t('stock.movements.date'),
       render: movement => formatDateTimeDe(movement.created_at),
       cellClassName: 'text-muted-foreground tabular-nums',
     },
@@ -78,18 +80,18 @@ export function MovementsView({
     },
     {
       key: 'type',
-      header: 'Type',
+      header: t('stock.movements.type'),
       render: movement => <MovementTypeBadge type={movement.type} />,
     },
     {
       key: 'quantity',
-      header: 'Qty',
+      header: t('stock.movements.quantity'),
       align: 'right',
       render: movement => movement.quantity,
     },
     {
       key: 'note',
-      header: 'Note',
+      header: t('shared.field.note'),
       render: movement => (
         <span className="block max-w-96 truncate" title={movement.note ?? undefined}>
           {movement.note ?? ''}
@@ -99,7 +101,7 @@ export function MovementsView({
     },
     {
       key: 'person',
-      header: 'Person',
+      header: t('stock.movements.person'),
       render: movement =>
         movement.user_id ? emailById.get(movement.user_id) ?? movement.user_id : '',
       cellClassName: 'text-muted-foreground',
@@ -123,12 +125,12 @@ export function MovementsView({
             }
           }}
           className={cn(stockInputClass, 'max-w-55')}
-          aria-label="Filter movement type"
+          aria-label={t('stock.movements.filterType')}
         >
-          <option value="ALL">All</option>
-          <option value="INBOUND">{MOVEMENT_TYPE_BADGES.INBOUND.label}</option>
-          <option value="OUTBOUND">{MOVEMENT_TYPE_BADGES.OUTBOUND.label}</option>
-          <option value="AUTO_DEDUCTION">{MOVEMENT_TYPE_BADGES.AUTO_DEDUCTION.label}</option>
+          <option value="ALL">{t('stock.movements.allTypes')}</option>
+          <option value="INBOUND">{t('stock.movementType.INBOUND')}</option>
+          <option value="OUTBOUND">{t('stock.movementType.OUTBOUND')}</option>
+          <option value="AUTO_DEDUCTION">{t('stock.movementType.AUTO_DEDUCTION')}</option>
         </select>
         <input
           type="search"
@@ -136,7 +138,7 @@ export function MovementsView({
           value={search}
           onChange={event => onSearchChange(event.target.value)}
           className={cn(stockInputClass, 'min-w-70')}
-          aria-label="Search movements"
+          aria-label={t('stock.movements.search')}
         />
         <Button
           type="button"
@@ -144,8 +146,8 @@ export function MovementsView({
           size="icon-sm"
           onClick={onRefresh}
           disabled={isLoading}
-          title="Refresh"
-          aria-label="Refresh movements"
+          title={t('stock.movements.refresh')}
+          aria-label={t('stock.movements.refreshMovements')}
         >
           <RefreshCw className={cn(isLoading && 'animate-spin')} />
         </Button>
@@ -158,7 +160,7 @@ export function MovementsView({
         rows={filteredMovements}
         rowKey={movement => movement.id}
         scroll="self"
-        emptyMessage={isLoading ? 'Loading…' : 'No stock movements yet.'}
+        emptyMessage={t(isLoading ? 'shared.loading' : 'stock.movements.empty')}
       />
     </div>
   )

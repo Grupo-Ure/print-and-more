@@ -1,5 +1,6 @@
 import { Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 
 type CopyReorderButtonProps = {
@@ -14,21 +15,22 @@ type CopyReorderButtonProps = {
  * header.
  */
 export function CopyReorderButton({ clipboardText, disabled }: CopyReorderButtonProps) {
+  const { t } = useWording()
   const { showError, showSuccess } = useToast()
 
   const copyToClipboard = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(clipboardText)
-      showSuccess('Reorder list copied to clipboard')
+      showSuccess(t('stock.reorder.copied'))
     } catch {
-      showError('Reorder list could not be copied')
+      showError(t('stock.reorder.notCopied'))
     }
   }
 
   return (
     <Button type="button" variant="outline" onClick={() => void copyToClipboard()} disabled={disabled}>
       <Copy />
-      Copy list
+      {t('stock.reorder.copy')}
     </Button>
   )
 }
