@@ -43,35 +43,34 @@ export function DepartmentSettings() {
     if ((user?.id ?? null) === defaultFor(department, status)) return
     setDefault.mutate(
       { department, status, userId: user?.id ?? null },
-      { onError: error => showError(failureMessage(error, 'Default assignee could not be saved')) },
+      { onError: error => showError(failureMessage(error, t('settings.departments.notSaved'))) },
     )
   }
 
   return (
     <>
-      <h1>Departments</h1>
+      <h1>{t('settings.departments.title')}</h1>
 
       <section data-testid={IDS.root} className="rounded-md border border-neutral-200">
         <div className="border-b border-neutral-200 px-4 py-3">
-          <h2 className="font-semibold">Default assignees</h2>
+          <h2 className="font-semibold">{t('settings.departments.assignees')}</h2>
           <p className="text-xs text-neutral-500 desktop:text-sm">
-            When a product enters pre-press or production it is assigned to that stage&apos;s user.
-            Without a default it keeps its current assignee.
+            {t('settings.departments.assigneesText')}
           </p>
         </div>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Department</TableHead>
-              <TableHead>Pre-press</TableHead>
-              <TableHead>Production</TableHead>
+              <TableHead className="pl-4">{t('glossary.term.department')}</TableHead>
+              <TableHead>{t('settings.departments.prepress')}</TableHead>
+              <TableHead>{t('glossary.term.production')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading && (
               <TableRow>
                 <TableCell colSpan={3} className="pl-4 text-neutral-500">
-                  Loading…
+                  {t('shared.loading')}
                 </TableCell>
               </TableRow>
             )}

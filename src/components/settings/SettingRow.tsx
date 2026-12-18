@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Info } from 'lucide-react'
+import { useWording } from '../../i18n/useWording'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 /**
@@ -46,6 +47,7 @@ const HOVER_CLOSE_DELAY_MS = 150
  * open by a click (closed again by a second click, Escape or a click outside).
  */
 export function InfoHint({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = useWording()
   const [hovered, setHovered] = useState(false)
   const [pinned, setPinned] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -71,7 +73,7 @@ export function InfoHint({ label, children }: { label: string; children: ReactNo
       }}
     >
       <PopoverTrigger
-        aria-label={`About ${label}`}
+        aria-label={t('settings.about', { title: label })}
         className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-400 hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
         onPointerEnter={enter}
         onPointerLeave={leave}

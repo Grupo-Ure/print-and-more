@@ -100,25 +100,23 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
     event.preventDefault()
     createUser.mutate(form, {
       onSuccess: user => {
-        showSuccess(`Account for ${user.name} created`)
+        showSuccess(t('settings.users.new.created', { name: user.name }))
         onOpenChange(false)
       },
-      onError: err => showError(failureMessage(err, 'The account could not be created.')),
+      onError: err => showError(failureMessage(err, t('settings.users.new.failed'))),
     })
   }
 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Create account</DialogTitle>
-        <DialogDescription>
-          The new user signs in with this email and initial password.
-        </DialogDescription>
+        <DialogTitle>{t('settings.users.new.title')}</DialogTitle>
+        <DialogDescription>{t('settings.users.new.text')}</DialogDescription>
       </DialogHeader>
 
       <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="new-user-name">Name</Label>
+          <Label htmlFor="new-user-name">{t('shared.field.name')}</Label>
           <Input
             id="new-user-name"
             data-testid={IDS.createDialog.name}
@@ -129,7 +127,7 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="new-user-email">Email</Label>
+          <Label htmlFor="new-user-email">{t('shared.field.email')}</Label>
           <Input
             id="new-user-email"
             data-testid={IDS.createDialog.email}
@@ -140,7 +138,7 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="new-user-password">Initial password</Label>
+          <Label htmlFor="new-user-password">{t('settings.users.new.password')}</Label>
           <Input
             id="new-user-password"
             data-testid={IDS.createDialog.password}
@@ -152,7 +150,7 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label>Role</Label>
+          <Label>{t('settings.users.role')}</Label>
           <Select
             value={form.role}
             onValueChange={next => {
@@ -176,10 +174,10 @@ function CreateAccountForm({ onOpenChange }: { onOpenChange: (open: boolean) => 
             data-testid={IDS.createDialog.cancel}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {t('shared.action.cancel')}
           </Button>
           <Button type="submit" data-testid={IDS.createDialog.submit} disabled={createUser.isPending}>
-            {createUser.isPending ? 'Creating…' : 'Create account'}
+            {t(createUser.isPending ? 'settings.users.new.creating' : 'settings.users.new.title')}
           </Button>
         </DialogFooter>
       </form>
@@ -226,8 +224,8 @@ export function UserManagementSettings() {
     updateRole.mutate(
       { id: target.id, role },
       {
-        onSuccess: () => showSuccess(`${target.name} is now ${roleLabel(t, role)}`),
-        onError: err => showError(failureMessage(err, 'The role could not be changed.')),
+        onSuccess: () => showSuccess(t('settings.users.roleChanged', { name: target.name, role: roleLabel(t, role) })),
+        onError: err => showError(failureMessage(err, t('settings.users.roleNotChanged'))),
       },
     )
   }
@@ -238,59 +236,57 @@ export function UserManagementSettings() {
       {
         onSuccess: () =>
           showSuccess(
-            isDeveloper
-              ? `${target.name} is hidden from the assignee pickers`
-              : `${target.name} can be assigned again`,
+            t(isDeveloper ? 'settings.users.hidden' : 'settings.users.shown', { name: target.name }),
           ),
-        onError: err => showError(failureMessage(err, 'The developer setting could not be changed.')),
+        onError: err => showError(failureMessage(err, t('settings.users.developerNotChanged'))),
       },
     )
   }
 
   const handleDelete = async (user: UserRow) => {
     const confirmed = await confirm({
-      title: 'Delete account',
-      description: `Delete the account of ${user.name} (${user.email})? An account that is named on history entries cannot be deleted; the entries are a record that is kept.`,
-      confirmLabel: 'Delete',
+      title: t('settings.users.deleteTitle'),
+      description: t('settings.users.deleteText', { name: user.name, email: user.email }),
+      confirmLabel: t('shared.action.delete'),
       destructive: true,
     })
     if (!confirmed) return
     deleteUser.mutate(user.id, {
-      onSuccess: () => showSuccess(`Account of ${user.name} deleted`),
-      onError: err => showError(failureMessage(err, 'The account could not be deleted.')),
+      onSuccess: () => showSuccess(t('settings.users.deleted', { name: user.name })),
+      onError: err => showError(failureMessage(err, t('settings.users.notDeleted'))),
     })
   }
 
   return (
     <div data-testid={IDS.root} className="flex w-full flex-col gap-3">
-      <h1>User management</h1>
+      <h1>{t('settings.users.title')}</h1>
 
       <section className="rounded-md border border-neutral-200">
         <CardHeader
-          title="Accounts"
-          note="Change roles, hide developer accounts from the assignee pickers or delete accounts. Super admin roles and your own role can't be changed here."
+          title={t('settings.users.accounts')}
+          note={t('settings.users.accountsText')}
           action={
             <Button type="button" data-testid={IDS.create} onClick={() => setCreateOpen(true)}>
-              + Create account
+              {t('settings.users.new.open')}
             </Button>
           }
         />
         <Table data-testid={IDS.table}>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead title="A developer account is left out of every assignee picker">Developer</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead className="pr-4 text-right">Actions</TableHead>
+              <TableHead className="pl-4">{t('shared.field.name')}</TableHead>
+              <TableHead>{t('shared.field.email')}</TableHead>
+              <TableHead>{t('settings.users.role')}</TableHead>
+              <TableHead title={t('settings.users.developerHint')}>{t('settings.users.developer')}</TableHead>
+              <TableHead>{t('settings.users.created')}</TableHead>
+              <TableHead className="pr-4 text-right">{t('settings.users.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {usersLoading && (
               <TableRow>
                 <TableCell colSpan={6} className="pl-4 text-neutral-500">
-                  Loading…
+                  {t('shared.loading')}
                 </TableCell>
               </TableRow>
             )}
@@ -299,7 +295,7 @@ export function UserManagementSettings() {
                 <TableCell className="pl-4">
                   {user.name}
                   {user.id === currentUser?.id && (
-                    <span className="ml-1 text-neutral-400">(you)</span>
+                    <span className="ml-1 text-neutral-400">{t('settings.users.you')}</span>
                   )}
                 </TableCell>
                 <TableCell>{user.email}</TableCell>
@@ -333,7 +329,7 @@ export function UserManagementSettings() {
                 <TableCell>
                   <Switch
                     data-testid={IDS.rowDeveloper}
-                    aria-label="Developer account, hidden from the assignee pickers"
+                    aria-label={t('settings.users.developerSwitch')}
                     checked={user.is_developer}
                     disabled={!canChangeDeveloperFlag(user) || updateDeveloperFlag.isPending}
                     onCheckedChange={checked => handleDeveloperFlagChange(user, checked === true)}
@@ -346,8 +342,8 @@ export function UserManagementSettings() {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      title="Delete"
-                      aria-label="Delete"
+                      title={t('shared.action.delete')}
+                      aria-label={t('shared.action.delete')}
                       data-testid={IDS.rowDelete}
                       disabled={deleteUser.isPending}
                       onClick={() => void handleDelete(user)}
