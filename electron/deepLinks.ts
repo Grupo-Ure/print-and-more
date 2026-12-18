@@ -7,7 +7,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**
  * OAuth callback outcome. PKCE hands back a single-use code, never a session —
- * nothing sensitive travels through the OS command line.
+ * nothing sensitive travels through the OS command line. `error` is what the
+ * sign-in service stated, for the error report; the renderer shows its own
+ * sentence.
  */
 export type AuthCallback = { ok: true; code: string } | { ok: false; error: string }
 
@@ -74,7 +76,7 @@ export function parseDeepLink(rawUrl: string): DeepLink | null {
 
       const code = url.searchParams.get('code')
       if (code == null || code.length === 0) {
-        return { verb: 'auth', result: { ok: false, error: 'Sign-in returned no code.' } }
+        return { verb: 'auth', result: { ok: false, error: 'no_code' } }
       }
       return { verb: 'auth', result: { ok: true, code } }
     }

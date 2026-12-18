@@ -7,6 +7,7 @@ import path from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { BrowserWindow, dialog, ipcMain } from 'electron'
+import type { Failure } from './failures'
 
 /**
  * Delivery of backups into the shop folder (BACKUP_RUNTIME.md, WP3), and
@@ -24,7 +25,7 @@ export type BackupShare = { server: string | null; share: string | null; folder:
 
 export type BackupProbeResult =
   | { reachable: true; path: string; freeBytes: number }
-  | { reachable: false; reason: string; path: string | null }
+  | ({ reachable: false; path: string | null } & Failure)
 
 export type BackupDeliverRequest = {
   share: BackupShare
@@ -34,11 +35,11 @@ export type BackupDeliverRequest = {
   sizeBytes: number
 }
 
-export type BackupDeliverResult = { ok: true; sha256: string; path: string } | { ok: false; error: string }
+export type BackupDeliverResult = { ok: true; sha256: string; path: string } | ({ ok: false } & Failure)
 
 export type BackupRemoveRequest = { share: BackupShare; fileName: string }
 
-export type BackupRemoveResult = { ok: true } | { ok: false; error: string }
+export type BackupRemoveResult = { ok: true } | ({ ok: false } & Failure)
 
 /**
  * What picking the shop folder in the system's file dialog came to: the three
@@ -47,7 +48,7 @@ export type BackupRemoveResult = { ok: true } | { ok: false; error: string }
 export type BackupPickResult =
   | { status: 'cancelled' }
   | { status: 'picked'; server: string; share: string; folder: string }
-  | { status: 'refused'; reason: string }
+  | ({ status: 'refused' } & Failure)
 
 /** The subfolder of the app's folder the backups go in; created when missing. */
 const BACKUPS_SUBFOLDER = 'Backups'
@@ -65,6 +66,9 @@ const SHA256_HEX = /^[0-9a-f]{64}$/
 
 /** The longest server, share or folder name taken from the settings. */
 const MAX_NAME_LENGTH = 200
+
+/** The longest title the folder dialog is given. */
+const MAX_TITLE_LENGTH = 200
 
 const identity: BackupIdentity = { sessionId: randomUUID(), machine: os.hostname() }
 
@@ -132,9 +136,9 @@ async function macMountPoint(server: string, share: string): Promise<string | nu
 }
 
 /** The app's folder for this platform, or why it cannot be named. */
-async function resolveFolder(share: BackupShare): Promise<{ path: string } | { reason: string }> {
+async function resolveFolder(share: BackupShare): Promise<{ path: string } | Failure> {
   if (!isSaneName(share.server, false) || !isSaneName(share.share, false) || !isSaneName(share.folder, true)) {
-    return { reason: 'The shop folder is not set in Settings → Backups.' }
+    return { code: 'SHOP_FOLDER_NOT_SET' }
   }
   const server = share.server.trim()
   const shareName = share.share.trim()
@@ -145,10 +149,10 @@ async function resolveFolder(share: BackupShare): Promise<{ path: string } | { r
   }
   if (process.platform === 'darwin') {
     const mountPoint = await macMountPoint(server, shareName)
-    if (mountPoint === null) return { reason: `The share ${shareName} is not mounted on this Mac.` }
+    if (mountPoint === null) return { code: 'SHARE_NOT_MOUNTED', params: { share: shareName } }
     return { path: path.join(mountPoint, ...folder.split(/[\\/]/)) }
   }
-  return { reason: 'Backups are delivered from Windows and Mac only.' }
+  return { code: 'PLATFORM_UNSUPPORTED' }
 }
 
 // ── Naming a picked folder ───────────────────────────────────────────────────
@@ -157,8 +161,6 @@ async function resolveFolder(share: BackupShare): Promise<{ path: string } | { r
 // other machine can resolve it its own way.
 
 type NamedFolder = { server: string; share: string; folder: string }
-
-const NOT_ON_A_SHARE = 'That folder is not on a network share, so the other computers could not reach it.'
 
 /** `\\server\share\a\b` in its parts, the folder with forward slashes; null for anything else. */
 function splitUncPath(target: string): NamedFolder | null {
@@ -194,15 +196,15 @@ async function nameMacFolder(picked: string): Promise<NamedFolder | null> {
 }
 
 /** The server, share and folder a picked folder stands for, or why it cannot be the shop folder. */
-async function nameFolder(picked: string): Promise<NamedFolder | { reason: string }> {
+async function nameFolder(picked: string): Promise<NamedFolder | Failure> {
   if (process.platform !== 'win32' && process.platform !== 'darwin') {
-    return { reason: 'Backups are delivered from Windows and Mac only.' }
+    return { code: 'PLATFORM_UNSUPPORTED' }
   }
   const named = process.platform === 'win32' ? await nameWindowsFolder(picked) : await nameMacFolder(picked)
-  if (named === null) return { reason: NOT_ON_A_SHARE }
-  if (named.folder === '') return { reason: "Pick the app's folder inside the share, not the share itself." }
+  if (named === null) return { code: 'NOT_ON_A_SHARE' }
+  if (named.folder === '') return { code: 'PICKED_THE_SHARE' }
   if (!isSaneName(named.server, false) || !isSaneName(named.share, false) || !isSaneName(named.folder, true)) {
-    return { reason: 'That folder cannot be used as the shop folder.' }
+    return { code: 'FOLDER_UNUSABLE' }
   }
   return named
 }
@@ -224,15 +226,15 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | 'timeout'>
 async function probe(share: BackupShare, requiredBytes: number): Promise<BackupProbeResult> {
   const check = async (): Promise<BackupProbeResult> => {
     const resolved = await resolveFolder(share)
-    if ('reason' in resolved) return { reachable: false, reason: resolved.reason, path: null }
+    if ('code' in resolved) return { reachable: false, ...resolved, path: null }
 
     const appFolder = resolved.path
     const target = path.join(appFolder, BACKUPS_SUBFOLDER)
     try {
       const stat = await fs.stat(appFolder)
-      if (!stat.isDirectory()) return { reachable: false, reason: 'The shop folder is not a folder.', path: target }
+      if (!stat.isDirectory()) return { reachable: false, code: 'SHOP_FOLDER_NOT_A_FOLDER', path: target }
     } catch {
-      return { reachable: false, reason: 'The shop folder does not exist, or the share is offline.', path: target }
+      return { reachable: false, code: 'SHOP_FOLDER_MISSING', path: target }
     }
 
     try {
@@ -241,13 +243,13 @@ async function probe(share: BackupShare, requiredBytes: number): Promise<BackupP
       await fs.writeFile(marker, '')
       await fs.unlink(marker)
     } catch {
-      return { reachable: false, reason: 'The Backups folder cannot be written to.', path: target }
+      return { reachable: false, code: 'BACKUPS_FOLDER_NOT_WRITABLE', path: target }
     }
 
     const space = await fs.statfs(target)
     const freeBytes = space.bavail * space.bsize
     if (freeBytes < requiredBytes) {
-      return { reachable: false, reason: 'There is not enough room in the shop folder.', path: target }
+      return { reachable: false, code: 'NOT_ENOUGH_ROOM', path: target }
     }
     return { reachable: true, path: target, freeBytes }
   }
@@ -255,10 +257,10 @@ async function probe(share: BackupShare, requiredBytes: number): Promise<BackupP
   try {
     const result = await withTimeout(check(), PROBE_TIMEOUT_MS)
     return result === 'timeout'
-      ? { reachable: false, reason: 'The share did not answer in time.', path: null }
+      ? { reachable: false, code: 'SHARE_TIMEOUT', path: null }
       : result
   } catch {
-    return { reachable: false, reason: 'The shop folder could not be checked.', path: null }
+    return { reachable: false, code: 'SHOP_FOLDER_NOT_CHECKED', path: null }
   }
 }
 
@@ -289,26 +291,26 @@ function isStorageUrl(raw: string): boolean {
  * the right fingerprint is a delivery whose report was lost, and counts.
  */
 async function deliver(request: BackupDeliverRequest): Promise<BackupDeliverResult> {
-  if (!BACKUP_FILE_NAME.test(request.fileName)) return { ok: false, error: 'Invalid backup file name.' }
-  if (!SHA256_HEX.test(request.sha256)) return { ok: false, error: 'Invalid fingerprint.' }
-  if (!isStorageUrl(request.url)) return { ok: false, error: 'Invalid download link.' }
+  if (!BACKUP_FILE_NAME.test(request.fileName)) return { ok: false, code: 'INVALID_FILE_NAME' }
+  if (!SHA256_HEX.test(request.sha256)) return { ok: false, code: 'INVALID_FINGERPRINT' }
+  if (!isStorageUrl(request.url)) return { ok: false, code: 'INVALID_DOWNLOAD_LINK' }
 
   const folder = await probe(request.share, request.sizeBytes)
-  if (!folder.reachable) return { ok: false, error: folder.reason }
+  if (!folder.reachable) return { ok: false, code: folder.code, params: folder.params }
 
   const final = path.join(folder.path, request.fileName)
   const partial = `${final}.partial`
 
   try {
     if ((await hashFile(final)) === request.sha256) return { ok: true, sha256: request.sha256, path: final }
-    return { ok: false, error: 'A different file of that name is already in the shop folder.' }
+    return { ok: false, code: 'FILE_NAME_TAKEN' }
   } catch {
     // No such file yet: the usual case.
   }
 
   try {
     const response = await fetch(request.url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
-    if (!response.ok || !response.body) return { ok: false, error: `The download failed (HTTP ${response.status}).` }
+    if (!response.ok || !response.body) return { ok: false, code: 'DOWNLOAD_FAILED', params: { status: response.status } }
 
     const hash = createHash('sha256')
     const hashing = new Transform({
@@ -321,17 +323,17 @@ async function deliver(request: BackupDeliverRequest): Promise<BackupDeliverResu
 
     if (hash.digest('hex') !== request.sha256) {
       await fs.rm(partial, { force: true })
-      return { ok: false, error: 'The downloaded file does not match its fingerprint.' }
+      return { ok: false, code: 'DOWNLOAD_MISMATCH' }
     }
 
     await fs.rename(partial, final)
     const written = await hashFile(final)
-    if (written !== request.sha256) return { ok: false, error: 'The file in the shop folder does not match its fingerprint.' }
+    if (written !== request.sha256) return { ok: false, code: 'WRITTEN_FILE_MISMATCH' }
     return { ok: true, sha256: written, path: final }
   } catch (error) {
     await fs.rm(partial, { force: true }).catch(() => undefined)
     const timedOut = error instanceof Error && error.name === 'TimeoutError'
-    return { ok: false, error: timedOut ? 'The download took too long.' : 'The file could not be written to the shop folder.' }
+    return { ok: false, code: timedOut ? 'DOWNLOAD_TIMEOUT' : 'FILE_NOT_WRITTEN' }
   }
 }
 
@@ -344,16 +346,16 @@ async function deliver(request: BackupDeliverRequest): Promise<BackupDeliverResu
  * another copy of the app deleted it a moment ago, or the shop did by hand.
  */
 async function remove(request: BackupRemoveRequest): Promise<BackupRemoveResult> {
-  if (!BACKUP_FILE_NAME.test(request.fileName)) return { ok: false, error: 'Invalid backup file name.' }
+  if (!BACKUP_FILE_NAME.test(request.fileName)) return { ok: false, code: 'INVALID_FILE_NAME' }
 
   const folder = await probe(request.share, 0)
-  if (!folder.reachable) return { ok: false, error: folder.reason }
+  if (!folder.reachable) return { ok: false, code: folder.code, params: folder.params }
 
   try {
     await fs.rm(path.join(folder.path, request.fileName), { force: true })
     return { ok: true }
   } catch {
-    return { ok: false, error: 'The file could not be deleted from the shop folder.' }
+    return { ok: false, code: 'FILE_NOT_DELETED' }
   }
 }
 
@@ -369,18 +371,20 @@ export function registerBackupHandlers(): void {
   ipcMain.handle('backups:identity', (): BackupIdentity => identity)
 
   // The shop folder picked in the system's file dialog, as the three settings it stands for.
-  ipcMain.handle('backups:pick-folder', async (event): Promise<BackupPickResult> => {
+  ipcMain.handle('backups:pick-folder', async (event, rawTitle: unknown): Promise<BackupPickResult> => {
     const win = BrowserWindow.fromWebContents(event.sender)
-    const options = { title: 'Select the shop folder', properties: ['openDirectory' as const] }
+    // The renderer words the title; without one the system's own shows.
+    const title = typeof rawTitle === 'string' && rawTitle.length > 0 && rawTitle.length <= MAX_TITLE_LENGTH ? rawTitle : undefined
+    const options = { title, properties: ['openDirectory' as const] }
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     const picked = result.filePaths[0]
     if (result.canceled || picked === undefined) return { status: 'cancelled' }
 
     try {
       const named = await nameFolder(picked)
-      return 'reason' in named ? { status: 'refused', reason: named.reason } : { status: 'picked', ...named }
+      return 'code' in named ? { status: 'refused', ...named } : { status: 'picked', ...named }
     } catch {
-      return { status: 'refused', reason: 'The picked folder could not be checked.' }
+      return { status: 'refused', code: 'PICK_NOT_CHECKED' }
     }
   })
 
@@ -398,9 +402,9 @@ export function registerBackupHandlers(): void {
       typeof value.sha256 !== 'string' ||
       typeof value.sizeBytes !== 'number'
     ) {
-      return { ok: false, error: 'Invalid delivery request.' }
+      return { ok: false, code: 'INVALID_DELIVERY_REQUEST' }
     }
-    if (delivering) return { ok: false, error: 'A delivery is already running.' }
+    if (delivering) return { ok: false, code: 'DELIVERY_RUNNING' }
 
     delivering = true
     try {
@@ -418,7 +422,7 @@ export function registerBackupHandlers(): void {
 
   ipcMain.handle('backups:remove', (_event, raw: unknown): Promise<BackupRemoveResult> => {
     const value = (raw ?? {}) as Record<string, unknown>
-    if (typeof value.fileName !== 'string') return Promise.resolve({ ok: false, error: 'Invalid removal request.' })
+    if (typeof value.fileName !== 'string') return Promise.resolve({ ok: false, code: 'INVALID_REMOVAL_REQUEST' })
     return remove({ share: toShare(value.share), fileName: value.fileName })
   })
 }
