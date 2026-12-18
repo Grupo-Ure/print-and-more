@@ -193,6 +193,13 @@ are edited as that process changes.
   its proofs, records the decision). The last two run without JWT
   verification — the report's signature, or the link's token, is checked
   instead. The email system is documented in the vault note *Email runtime*.
+  **A mail is German**, whoever caused it and whatever their language: the
+  default wording of every `email_settings` row, the fixed texts of the
+  templates and what the functions fill in. The product's name in a mail is
+  the catalog's German one, which the functions read from
+  `supabase/functions/_shared/productTypeNames.ts` — generated from the
+  glossary by `npm run i18n:functions`; `npm run lint` fails when it is
+  stale.
 - **Customer app:** the customer-facing pages live in their own repository,
   `markus/customer-app`, beside this one — a static Next.js export with no
   secret, which talks only to `customer-approval`. Its first page is the
@@ -700,7 +707,11 @@ open; the database, which finishes an order, never sees it either.
   customer's page serves a purged file no more, and the *Files* tab strikes
   it through. The four mails they cause (`approval-request`,
   `approval-decided`, `approval-withdrawn`, and `approval-expired` to the
-  shop's inbox) are templates of the email runtime.
+  shop's inbox) are templates of the email runtime. A customer who clicks
+  *Please contact me* on the page asks for changes with a fixed note,
+  `CONTACT_ME_NOTE` of the contract: a marker, which the app
+  ([`approvalNoteText`](src/lib/approvalNote.ts)) and the mail word in place
+  of showing it.
 - **Customer approval settings** — table `customer_approval_settings`:
   exactly **one row** (a boolean primary key held true) with `expiry_days`
   (how long an approval link stays valid, stamped onto each request) and
@@ -912,8 +923,9 @@ The rules live in one place each:
   approval, not on "mark done") — `fn_production_deductions` lists them,
   `fn_book_production_deductions` (internal, no app role may call it) books
   them with row-locked conditional decrements and one `STOCK_AUTO_DEDUCTED`
-  entry per item, linked to the item and the product, with a note incl. the
-  order number:
+  entry per item, linked to the item and the product; it stores no note —
+  the stock pages' movement list words "Automatic on production release
+  <order>" from the entry's order, in the reader's language:
   - **STAMP:** stamp-model products decrement their model (plus the matching
     replacement pad for a catalog ink colour); `TRODAT_PAD` products decrement
     their pad variant.
