@@ -215,6 +215,13 @@ are edited as that process changes.
   upload), open external URLs, and deep-link callbacks. The app must still run in a plain browser tab for development;
   code that needs the bridge checks for `window.pam` and degrades with a
   toast.
+  The main process words nothing: a call that fails answers with a code and
+  the values its sentence needs (`electron/failures.ts`), which the renderer
+  words from the text catalog through
+  [`desktopFailureMessage`](src/lib/desktopFailure.ts), and a native dialog
+  takes its title as an argument of the call. A failed backup delivery is
+  stored in `backup_jobs.last_error` the same way — the code and its values —
+  so the backup list reads in each reader's language.
 - **Deep links:** the `pam://` scheme. `pam://order/<uuid>` opens that order
   (parked in main until the renderer has a session); `pam://auth/…` completes
   the Google OAuth PKCE flow that runs in the system browser.
