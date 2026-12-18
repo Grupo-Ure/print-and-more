@@ -3,6 +3,7 @@ import { Archive, FolderSearch, SlidersHorizontal } from 'lucide-react'
 import type { AppLanguage } from '../../types/database'
 import { DATE_STYLES } from '../../i18n/languages'
 import { useWording } from '../../i18n/useWording'
+import { backupFailureMessage, desktopFailureMessage } from '../../lib/desktopFailure'
 import { formatDateTimeHuman } from '../../lib/formatDate'
 import { useBackupJobs, useBackupMachine } from '../../queries/backupJobQueries'
 import { useBackupSettings, useUpdateBackupSettings } from '../../queries/backupSettingsQueries'
@@ -95,8 +96,8 @@ export function BackupSettings() {
       showError(t('settings.backups.shopFolder.desktopOnly'))
       return
     }
-    const picked = await window.pam.backups.pickFolder()
-    if (picked.status === 'refused') showError(picked.reason)
+    const picked = await window.pam.backups.pickFolder(t('desktop.dialog.pickShopFolder'))
+    if (picked.status === 'refused') showError(desktopFailureMessage(t, picked))
     if (picked.status !== 'picked') return
     await save({ share_server: picked.server, share_name: picked.share, share_folder: picked.folder })
   }
@@ -408,6 +409,7 @@ function BackupJobRow({
 }) {
   const wording = useWording()
   const { t } = wording
+  const lastError = job.last_error === null ? '' : backupFailureMessage(t, job.last_error)
   const isPurged = job.purged_at !== null
   const isRemoved = job.removed_at !== null
   const days = daysSinceMade(job, now)
@@ -446,8 +448,8 @@ function BackupJobRow({
       <TableCell data-testid={JOB_IDS.rowAttempts} data-value={job.attempts}>
         {job.attempts}
       </TableCell>
-      <TableCell data-testid={JOB_IDS.rowLastError} className="max-w-64 truncate" title={job.last_error ?? undefined}>
-        {job.last_error ?? ''}
+      <TableCell data-testid={JOB_IDS.rowLastError} className="max-w-64 truncate" title={lastError || undefined}>
+        {lastError}
       </TableCell>
       <TableCell data-testid={JOB_IDS.rowHoldingCopy} data-purged={isPurged}>
         {isPurged ? t('settings.backups.list.deletedAt', { datetime: formatDateTimeHuman(job.purged_at!, wording) }) : t('settings.backups.list.kept')}
@@ -498,7 +500,7 @@ function ThisMachine({ settings }: { settings: BackupSettingsRow | null }) {
             {data ? t(reachable ? 'settings.backups.computer.reachable' : 'settings.backups.computer.notReachable') : '…'}
           </span>
           {/* Why it cannot be reached is the thing to act on, so it stays in view rather than behind the hint. */}
-          {data && !data.folder.reachable && <p className="text-xs text-neutral-500">{data.folder.reason}</p>}
+          {data && !data.folder.reachable && <p className="text-xs text-neutral-500">{desktopFailureMessage(t, data.folder)}</p>}
         </div>
       </SettingRow>
       <SettingRow descriptionAsHint title={t('settings.backups.folder.title')} description={t('settings.backups.computer.folderText')}>
