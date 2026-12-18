@@ -5,8 +5,12 @@
 // Everything here is resolved when the mail is claimed, not when it was
 // queued, so a mail that waited goes out with today's details. The message
 // carries only the request id (and, for the request mail, the link's token).
+//
+// A mail is German, whoever caused it: the product's name is the catalog's
+// German one, and what this folder words itself is German text.
 
 import type { EmailMessage, TemplateDeps } from './registry.ts'
+import { CONTACT_ME_NOTE } from '../../customer-approval/contract.ts'
 import { productLabel } from '../../_shared/productLabel.ts'
 
 export interface ApprovalRequestContext {
@@ -131,4 +135,13 @@ export function sharedData(context: ApprovalRequestContext): Record<string, unkn
     productNumber: context.product.product_number,
     productLabel: productLabel(context.product.type, 'de'),
   }
+}
+
+/** What a mail says where the customer clicked *Please contact me*: the stored note is a marker, never shown as it is. */
+const CONTACT_ME_TEXT = 'Der Kunde wünscht eine Kontaktaufnahme'
+
+/** A round's note as a mail shows it: the marker of *Please contact me* in words, whatever the customer wrote after it kept. */
+export function noteText(note: string | null): string | null {
+  if (note === null || !note.startsWith(CONTACT_ME_NOTE)) return note
+  return CONTACT_ME_TEXT + note.slice(CONTACT_ME_NOTE.length)
 }

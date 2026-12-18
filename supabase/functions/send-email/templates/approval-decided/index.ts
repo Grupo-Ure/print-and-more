@@ -5,11 +5,11 @@
 // address; a product with nobody assigned tells the shop's inbox instead.
 
 import type { EmailTemplate, TemplateDeps } from '../registry.ts'
-import { loadApprovalRequestContext, sharedData, type ApprovalRequestContext } from '../context.ts'
+import { loadApprovalRequestContext, noteText, sharedData, type ApprovalRequestContext } from '../context.ts'
 
 const OUTCOME_WORDING: Record<string, string> = {
-  APPROVED: 'approved',
-  CHANGES_REQUESTED: 'changes requested',
+  APPROVED: 'freigegeben',
+  CHANGES_REQUESTED: 'Änderungen gewünscht',
 }
 
 async function recipientOf(context: ApprovalRequestContext, db: TemplateDeps['db']): Promise<string> {
@@ -27,10 +27,10 @@ async function recipientOf(context: ApprovalRequestContext, db: TemplateDeps['db
 
 /** Who gave the answer: the employee who recorded it, or the customer on the page. */
 async function decidedBy(context: ApprovalRequestContext, db: TemplateDeps['db']): Promise<string> {
-  if (!context.request.settled_by) return 'The customer'
+  if (!context.request.settled_by) return 'Der Kunde'
   const { data, error } = await db.from('users').select('name').eq('id', context.request.settled_by).maybeSingle()
   if (error) throw new Error(`approval-decided: settling user lookup failed: ${error.message}`)
-  return data?.name ? `${data.name} (recorded by hand)` : 'An employee (recorded by hand)'
+  return data?.name ? `${data.name} (von Hand erfasst)` : 'Ein Mitarbeiter (von Hand erfasst)'
 }
 
 const approvalDecided: EmailTemplate = {
@@ -45,7 +45,7 @@ const approvalDecided: EmailTemplate = {
       data: {
         ...sharedData(context),
         outcome,
-        note: context.request.note,
+        note: noteText(context.request.note),
         decidedBy: await decidedBy(context, deps.db),
       },
     }
