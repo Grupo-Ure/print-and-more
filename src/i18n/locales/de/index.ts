@@ -2,6 +2,7 @@ import type { Translated } from '../../catalog'
 import type { en } from '../en'
 import { account } from './account'
 import { auditExport } from './auditExport'
+import { failure } from './failure'
 import { files } from './files'
 import { glossary } from './glossary'
 import { history } from './history'
@@ -18,4 +19,4 @@ import { textileStock } from './textileStock'
 import { timeLogs } from './timeLogs'
 
 /** Every German text the app ships with, under the keys the English files define. */
-export const de = { account, auditExport, files, glossary, history, orders, production, productForms, productionSheet, products, settings, shared, stampStock, stock, textileStock, timeLogs } satisfies Translated<typeof en>
+export const de = { account, auditExport, failure, files, glossary, history, orders, production, productForms, productionSheet, products, settings, shared, stampStock, stock, textileStock, timeLogs } satisfies Translated<typeof en>
