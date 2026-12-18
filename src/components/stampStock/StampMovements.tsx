@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useWording } from '../../i18n/useWording'
 import { useStampMovements } from '../../queries/stampStockQueries'
 import { stockMovementFields } from '../../services/stockService'
 import { MovementsView, type StockMovementEntry } from '../stock/MovementsView'
@@ -6,6 +7,7 @@ import { useStampStockUi } from './useStampStockUi'
 import { describeFailure } from '../../lib/failureMessage'
 
 export function StampMovements() {
+  const { t } = useWording()
   const {
     movementTypeFilter,
     setMovementTypeFilter,
@@ -31,10 +33,10 @@ export function StampMovements() {
     <MovementsView
       movements={movements}
       isLoading={movementsQuery.isLoading}
-      error={movementsQuery.isError ? describeFailure(movementsQuery.error, 'The movements could not be loaded.') : null}
+      error={movementsQuery.isError ? describeFailure(movementsQuery.error, t('stock.movements.notLoaded')) : null}
       onRefresh={() => void movementsQuery.refetch()}
-      itemColumnHeader="Model"
-      searchPlaceholder="Search model…"
+      itemColumnHeader={t('glossary.term.model')}
+      searchPlaceholder={t('stampStock.searchMovements')}
       typeFilter={movementTypeFilter}
       onTypeFilterChange={setMovementTypeFilter}
       search={movementSearch}

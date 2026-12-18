@@ -32,7 +32,7 @@ import { TEST_IDS } from '@e2e/support/testIds'
 
 const IDS = TEST_IDS.stampStock
 import {
-  STAMP_TYPE_FILTER_OPTIONS,
+  STAMP_TYPES,
   colorLabel,
   formatNetRetailPrice,
   statusInfo,
@@ -43,21 +43,21 @@ import {
 import { describeFailure, failureMessage } from '../../lib/failureMessage'
 
 const reorderColumns = (t: TFunction): StockColumn<OrderListRow>[] => [
-  { key: 'name', header: 'Name', render: row => row.name, cellClassName: 'font-semibold' },
+  { key: 'name', header: t('shared.field.name'), render: row => row.name, cellClassName: 'font-semibold' },
   {
     key: 'article_number',
-    header: 'Article number',
+    header: t('stock.field.articleNumber'),
     render: row => row.article_number ?? '—',
     cellClassName: 'text-muted-foreground',
   },
-  { key: 'type', header: 'Type', render: row => typeLabel(row.type) },
-  { key: 'color', header: 'Colour', render: row => colorLabel(t, row.color) },
-  { key: 'stock', header: 'Stock', align: 'right', render: row => row.stock },
-  { key: 'open', header: 'Open orders', align: 'right', render: row => row.openQuantity },
-  { key: 'min_stock', header: 'Min. stock', align: 'right', render: row => row.min_stock },
+  { key: 'type', header: t('stampStock.field.type'), render: row => typeLabel(t, row.type) },
+  { key: 'color', header: t('stock.field.color'), render: row => colorLabel(t, row.color) },
+  { key: 'stock', header: t('glossary.term.stock'), align: 'right', render: row => row.stock },
+  { key: 'open', header: t('stampStock.reorder.openOrders'), align: 'right', render: row => row.openQuantity },
+  { key: 'min_stock', header: t('stock.field.minStock'), align: 'right', render: row => row.min_stock },
   {
     key: 'order',
-    header: 'Order qty',
+    header: t('stock.field.orderQuantity'),
     align: 'right',
     render: row => row.orderQuantity,
     cellClassName: 'font-semibold text-red-600',
@@ -70,7 +70,7 @@ const reorderColumns = (t: TFunction): StockColumn<OrderListRow>[] => [
  * movement history in dialogs.
  */
 export function StampStockView() {
-  const { t } = useWording()
+  const { t, language } = useWording()
   const { showError } = useToast()
   const confirm = useConfirm()
   const {
@@ -100,7 +100,7 @@ export function StampStockView() {
     try {
       await bookStock.mutateAsync({ modelId: itemId, quantity, type })
     } catch (error) {
-      showError(failureMessage(error, 'The booking could not be saved.'))
+      showError(failureMessage(error, t('stock.booking.failed')))
       throw error
     }
   })
@@ -117,17 +117,16 @@ export function StampStockView() {
   const toggleActive = async (model: StampModelRow): Promise<void> => {
     if (model.is_active) {
       const confirmed = await confirm({
-        title: `Deactivate "${model.name}"?`,
-        description:
-          'The model disappears from the order masks and the reorder list. Existing orders and movement history keep it.',
-        confirmLabel: 'Deactivate',
+        title: t('stampStock.deactivate.title', { name: model.name }),
+        description: t('stampStock.deactivate.text'),
+        confirmLabel: t('stampStock.deactivate.action'),
         destructive: true,
       })
       if (!confirmed) return
     }
     updateModel.mutate(
       { modelId: model.id, patch: { is_active: !model.is_active } },
-      { onError: error => showError(failureMessage(error, 'Model could not be updated')) },
+      { onError: error => showError(failureMessage(error, t('stampStock.modelNotUpdated'))) },
     )
   }
 
@@ -155,7 +154,7 @@ export function StampStockView() {
   const reorderRows = useMemo(() => reorderQuery.data ?? [], [reorderQuery.data])
 
   const clipboardText = useMemo(() => {
-    const header = 'Article number | Name | Colour | Quantity'
+    const header = t('stampStock.reorder.copyHeader')
     const body = reorderRows
       .map(row => `${row.article_number ?? '—'} | ${row.name} | ${colorLabel(t, row.color)} | ${row.orderQuantity}`)
       .join('\n')
@@ -165,7 +164,7 @@ export function StampStockView() {
   const columns: StockColumn<StampModelRow>[] = [
     {
       key: 'name',
-      header: 'Name',
+      header: t('shared.field.name'),
       sortValue: model => model.name,
       render: model => (
         <span className={model.is_active ? undefined : 'opacity-50'}>{model.name}</span>
@@ -174,33 +173,33 @@ export function StampStockView() {
     },
     {
       key: 'article_number',
-      header: 'Article no.',
+      header: t('stampStock.field.articleNumberShort'),
       sortValue: model => model.article_number ?? '',
       render: model => model.article_number ?? '—',
       cellClassName: 'text-muted-foreground',
     },
     {
       key: 'type',
-      header: 'Type',
+      header: t('stampStock.field.type'),
       sortValue: model => model.type,
-      render: model => typeLabel(model.type),
+      render: model => typeLabel(t, model.type),
     },
     {
       key: 'color',
-      header: 'Colour',
+      header: t('stock.field.color'),
       sortValue: model => model.color ?? '',
       render: model => colorLabel(t, model.color),
     },
     {
       key: 'print_area',
-      header: 'Print area',
+      header: t('stampStock.field.printArea'),
       sortValue: model => model.print_area ?? '',
       render: model => model.print_area ?? '',
       cellClassName: 'text-muted-foreground',
     },
     {
       key: 'stock',
-      header: 'Stock',
+      header: t('glossary.term.stock'),
       align: 'right',
       sortValue: model => model.stock ?? 0,
       render: model => (
@@ -211,7 +210,7 @@ export function StampStockView() {
     },
     {
       key: 'min_stock',
-      header: 'Min. stock',
+      header: t('stock.field.minStock'),
       align: 'right',
       sortValue: model => model.min_stock ?? 0,
       render: model => (
@@ -220,7 +219,7 @@ export function StampStockView() {
           onSave={minimumStock =>
             saveMinimumStock.mutate(
               { modelId: model.id, minimumStock },
-              { onError: error => showError(failureMessage(error, 'Stock could not be updated')) },
+              { onError: error => showError(failureMessage(error, t('stampStock.minStockNotSaved'))) },
             )
           }
         />
@@ -228,20 +227,20 @@ export function StampStockView() {
     },
     {
       key: 'net_price',
-      header: 'Net price',
+      header: t('stampStock.field.netPrice'),
       align: 'right',
       sortValue: model => model.net_price ?? 0,
-      render: model => formatNetRetailPrice(model.net_price),
+      render: model => formatNetRetailPrice(model.net_price, language),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('stock.field.status'),
       sortValue: model => statusInfo(model).rank,
       render: model => <StockStatusBadge status={statusInfo(model)} />,
     },
     {
       key: 'booking',
-      header: 'Update stock',
+      header: t('stock.field.booking'),
       render: model => <BookingField item={model} booking={booking} />,
     },
     {
@@ -254,8 +253,8 @@ export function StampStockView() {
             variant="ghost"
             size="icon-sm"
             className="text-blue-600 hover:bg-transparent hover:text-blue-800"
-            title="Edit"
-            aria-label={`Edit ${model.name}`}
+            title={t('shared.action.edit')}
+            aria-label={t('stock.editNamed', { name: model.name })}
             data-testid={IDS.rowEdit}
             onClick={() => openEdit(model)}
           >
@@ -266,8 +265,8 @@ export function StampStockView() {
             variant="ghost"
             size="icon-sm"
             className="text-muted-foreground hover:text-foreground"
-            title={model.is_active ? 'Deactivate' : 'Activate'}
-            aria-label={`${model.is_active ? 'Deactivate' : 'Activate'} ${model.name}`}
+            title={t(model.is_active ? 'stampStock.deactivate.action' : 'stampStock.activate')}
+            aria-label={t(model.is_active ? 'stampStock.deactivate.named' : 'stampStock.activateNamed', { name: model.name })}
             data-testid={IDS.rowToggleActive}
             data-active={model.is_active ? 'true' : 'false'}
             onClick={() => void toggleActive(model)}
@@ -284,15 +283,15 @@ export function StampStockView() {
     <div>
       <StockToolbar>
         <Button type="button" data-testid={IDS.newModel} onClick={openCreate}>
-          + New model
+          {t('stampStock.newModel')}
         </Button>
         <input
           type="search"
-          placeholder="Name or article number…"
+          placeholder={t('stampStock.searchPlaceholder')}
           data-testid={IDS.search}
           value={overviewSearch}
           onChange={event => setOverviewSearch(event.target.value)}
-          aria-label="Search name or article number"
+          aria-label={t('stampStock.search')}
           className={cn(stockInputClass, 'min-w-55 max-w-80')}
         />
         <Select
@@ -302,14 +301,14 @@ export function StampStockView() {
             if (selectedValue !== 'TRODAT_PAD' && selectedValue !== 'INK_PAD_PRODUCT') setFilterColor('ALL')
           }}
         >
-          <SelectTrigger className="w-auto max-w-65" aria-label="Filter type" data-testid={IDS.typeFilter}>
+          <SelectTrigger className="w-auto max-w-65" aria-label={t('stampStock.filterType')} data-testid={IDS.typeFilter}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All types</SelectItem>
-            {STAMP_TYPE_FILTER_OPTIONS.map(option => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
+            <SelectItem value="ALL">{t('stampStock.allTypes')}</SelectItem>
+            {STAMP_TYPES.map(type => (
+              <SelectItem key={type} value={type}>
+                {typeLabel(t, type)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -319,10 +318,10 @@ export function StampStockView() {
             value={filterColor}
             onChange={event => setFilterColor(event.target.value)}
             className={cn(stockInputClass, 'max-w-50')}
-            aria-label="Filter colour"
+            aria-label={t('stampStock.filterColor')}
             data-testid={IDS.colourFilter}
           >
-            <option value="ALL">All colours</option>
+            <option value="ALL">{t('stampStock.allColors')}</option>
             {REFILL_INK_COLORS.map(colorCode => (
               <option key={colorCode} value={colorCode}>
                 {glossaryLabel(t, 'stampColor', colorCode)}
@@ -338,20 +337,20 @@ export function StampStockView() {
             checked={showInactive}
             onChange={event => setShowInactive(event.target.checked)}
           />
-          Show inactive
+          {t('stampStock.showInactive')}
         </label>
         <Button type="button" variant="outline" data-testid={IDS.reorder} onClick={() => setReorderOpen(true)}>
-          Reorder list
+          {t('stock.reorder.title')}
         </Button>
         <div className="ml-auto">
-          <StockHistoryDialog title="Stock movements">
+          <StockHistoryDialog title={t('stock.movements.title')}>
             <StampMovements />
           </StockHistoryDialog>
         </div>
       </StockToolbar>
 
       {modelsQuery.isError && (
-        <p className="mb-2 text-sm text-destructive">{describeFailure(modelsQuery.error, 'The stock list could not be loaded.')}</p>
+        <p className="mb-2 text-sm text-destructive">{describeFailure(modelsQuery.error, t('stock.listNotLoaded'))}</p>
       )}
 
       <StockTable<StampModelRow, OverviewSortKey>
@@ -366,7 +365,7 @@ export function StampStockView() {
             ? 'bg-red-500/10 hover:bg-red-500/15'
             : undefined
         }
-        emptyMessage={modelsQuery.isLoading ? 'Loading…' : 'No stamp models match the current filters.'}
+        emptyMessage={t(modelsQuery.isLoading ? 'shared.loading' : 'stampStock.noMatch')}
       />
 
       <ReorderListDialog
@@ -374,7 +373,7 @@ export function StampStockView() {
         onOpenChange={setReorderOpen}
         rows={reorderRows}
         isLoading={reorderQuery.isLoading}
-        error={reorderQuery.isError ? describeFailure(reorderQuery.error, 'The reorder list could not be loaded.') : null}
+        error={reorderQuery.isError ? describeFailure(reorderQuery.error, t('stock.reorder.notLoaded')) : null}
         columns={reorderColumns(t)}
         rowKey={row => row.id}
         clipboardText={clipboardText}

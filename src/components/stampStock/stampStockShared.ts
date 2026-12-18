@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next'
 import { glossaryLabel } from '../../i18n/glossary'
+import { DATE_STYLES } from '../../i18n/languages'
+import type { AppLanguage } from '../../types/database'
 import type { Database } from '../../types/supabase'
 import { stockStatus, type StockStatus } from '../stock/stockShared'
 
@@ -13,27 +15,20 @@ export type StampType =
   | 'INK_PAD_PRODUCT'
   | 'TRODAT_PAD'
 
-export const STAMP_TYPE_LABELS: Record<StampType, string> = {
-  TRODAT_PRINTY: 'Trodat Printy',
-  WOODEN_STAMP: 'Wooden Stamp',
-  STAND_STAMP: 'Tripod Stamp',
-  DATE_STAMP: 'Date Stamp',
-  INK_PAD_PRODUCT: 'Stamp Pad',
-  TRODAT_PAD: 'Trodat Pad',
-}
-
-export function typeLabel(type: string): string {
-  return (STAMP_TYPE_LABELS as Record<string, string>)[type] ?? type
-}
-
-export const STAMP_TYPE_FILTER_OPTIONS: { value: StampType; label: string }[] = [
-  { value: 'TRODAT_PRINTY', label: STAMP_TYPE_LABELS.TRODAT_PRINTY },
-  { value: 'WOODEN_STAMP', label: STAMP_TYPE_LABELS.WOODEN_STAMP },
-  { value: 'STAND_STAMP', label: STAMP_TYPE_LABELS.STAND_STAMP },
-  { value: 'DATE_STAMP', label: STAMP_TYPE_LABELS.DATE_STAMP },
-  { value: 'TRODAT_PAD', label: STAMP_TYPE_LABELS.TRODAT_PAD },
-  { value: 'INK_PAD_PRODUCT', label: STAMP_TYPE_LABELS.INK_PAD_PRODUCT },
+/** The types in the order the filter and the model dialog offer them. */
+export const STAMP_TYPES: readonly StampType[] = [
+  'TRODAT_PRINTY',
+  'WOODEN_STAMP',
+  'STAND_STAMP',
+  'DATE_STAMP',
+  'TRODAT_PAD',
+  'INK_PAD_PRODUCT',
 ]
+
+/** The word for a model's type: the product type of the same name, except the stamp pad, which the catalog names its own way. */
+export function typeLabel(t: TFunction, type: string): string {
+  return type === 'INK_PAD_PRODUCT' ? t('stampStock.stampPad') : glossaryLabel(t, 'productType', type)
+}
 
 /** Display label for a stored ink-colour code; unknown codes pass through. */
 export function colorLabel(t: TFunction, colorCode: string | null | undefined): string {
@@ -41,9 +36,9 @@ export function colorLabel(t: TFunction, colorCode: string | null | undefined): 
   return glossaryLabel(t, 'stampColor', colorCode)
 }
 
-export function formatNetRetailPrice(value: number | null | undefined): string {
+export function formatNetRetailPrice(value: number | null | undefined, language: AppLanguage): string {
   if (value == null || !Number.isFinite(value)) return '—'
-  return new Intl.NumberFormat('en-GB', {
+  return new Intl.NumberFormat(DATE_STYLES[language].numeric, {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: 2,
