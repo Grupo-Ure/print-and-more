@@ -8,6 +8,7 @@ import { useToast } from './Toast'
 import { Button } from './ui/button'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { failureMessage } from '../lib/failureMessage'
+import { approvalNoteText } from '../lib/approvalNote'
 
 const IDS = TEST_IDS.orders.productDetail.banner
 
@@ -88,7 +89,7 @@ export function ProductProductionBanner({ product }: Props) {
           </p>
           {newestRequest.note && (
             <p data-testid={IDS.approvalNote} className="font-normal whitespace-pre-line">
-              {t('shared.log.quote', { text: newestRequest.note })}
+              {t('shared.log.quote', { text: approvalNoteText(t, newestRequest.note) })}
             </p>
           )}
         </div>

@@ -19,6 +19,7 @@ import { QuoteBlock } from '../LogText'
 import { ApprovalAnswerDialog } from './ApprovalAnswerDialog'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { failureMessage } from '../../lib/failureMessage'
+import { approvalNoteText } from '../../lib/approvalNote'
 
 const IDS = TEST_IDS.orders.productDetail.files.requests
 
@@ -313,7 +314,9 @@ function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalR
 
           {hasAnswer && (
             <DetailSection label={t('files.approvalDetails.note')}>
-              <QuoteBlock placeholder={t('files.approvalDetails.noNote')}>{request.note}</QuoteBlock>
+              <QuoteBlock placeholder={t('files.approvalDetails.noNote')}>
+                {request.note === null ? null : approvalNoteText(t, request.note)}
+              </QuoteBlock>
             </DetailSection>
           )}
         </div>

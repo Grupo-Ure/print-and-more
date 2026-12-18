@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { approvalNoteText } from './approvalNote'
 import type { Wording } from '../i18n'
 import { glossaryLabel, type GlossaryGroup } from '../i18n/glossary'
 import { en } from '../i18n/locales/en'
@@ -223,7 +224,7 @@ export function historySegments(
   /** The sentence, followed by the note the entry holds, if it holds one. */
   const withNote = (said: Segment[]): Segment[] => {
     const note = metaText(meta, 'note')
-    return note ? withAddition(t, 'note', { sentence: said, note: quote(note) }) : said
+    return note ? withAddition(t, 'note', { sentence: said, note: quote(approvalNoteText(t, note)) }) : said
   }
 
   switch (entry.event_type) {
