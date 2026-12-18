@@ -45,6 +45,8 @@ export const stock = {
     refreshMovements: 'Bewegungen aktualisieren',
     empty: 'Noch keine Bestandsbewegungen.',
     notLoaded: 'Die Bewegungen konnten nicht geladen werden.',
+    automaticNote: 'Automatisch bei Produktionsfreigabe {order}',
+    automaticNoteNoOrder: 'Automatisch bei Produktionsfreigabe',
   },
   movementType: {
     INBOUND: 'Zugang',

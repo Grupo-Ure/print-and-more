@@ -105,6 +105,9 @@ export const shared = {
     backupMissing: 'Sicherung fehlt',
     backupUndelivered: 'Sicherung nicht abgelegt',
   },
+  approvalNote: {
+    contactMe: 'Der Kunde wünscht eine Kontaktaufnahme',
+  },
   log: {
     quote: '„{text}“',
     openProduct: 'Dieses Produkt öffnen',

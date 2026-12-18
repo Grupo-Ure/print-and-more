@@ -103,6 +103,10 @@ export const shared = {
     backupMissing: 'Backup missing',
     backupUndelivered: 'Backup undelivered',
   },
+  /** A customer approval round's note that the app wrote, not a person. */
+  approvalNote: {
+    contactMe: 'The customer would like to be contacted',
+  },
   log: {
     quote: '“{text}”',
     openProduct: 'Open this product',

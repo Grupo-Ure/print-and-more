@@ -44,6 +44,9 @@ export const stock = {
     refreshMovements: 'Refresh movements',
     empty: 'No stock movements yet.',
     notLoaded: 'The movements could not be loaded.',
+    /** The note of a release's automatic deduction, which stores none. */
+    automaticNote: 'Automatic on production release {order}',
+    automaticNoteNoOrder: 'Automatic on production release',
   },
   /** Keyed by the movement's type. */
   movementType: {
