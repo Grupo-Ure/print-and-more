@@ -1,3 +1,4 @@
+import i18next from 'i18next'
 import { reportError } from './sentry'
 
 /**
@@ -59,26 +60,22 @@ export class RefusalError extends Error {
   }
 }
 
-const STOCK_EXCEEDED_SENTENCE = 'Not enough available. The stock changed in the meantime.'
-
-/** The sentence of each reason. Every one is a row of the Notion table *Error messages*. */
-const REASON_SENTENCES: Record<FailureReason, string> = {
-  NO_CONNECTION: 'No connection to the server. Check the network and try again.',
-  SESSION_ENDED: 'Your session has ended. Please sign in again.',
-  RECORD_CHANGED:
-    'This was changed in the meantime, so the action is no longer possible. The view now shows the current state.',
-  NOT_ALLOWED: 'You are not allowed to do this. Ask an admin.',
-  APPROVAL_REQUEST_CLOSED: 'This request is no longer open: it has been answered, has expired or was withdrawn.',
-  CUSTOMER_EMAIL_MISSING: 'The customer has no email address. Add one to the customer, then send the request.',
-  STOCK_EXCEEDED: STOCK_EXCEEDED_SENTENCE,
-  WRONG_CREDENTIALS: 'Email or password is incorrect.',
-  TOO_MANY_ATTEMPTS: 'Too many attempts. Wait a moment and try again.',
-  SAME_PASSWORD: 'The new password must differ from the current one.',
-  WEAK_PASSWORD: 'This password is too weak. Choose a longer or less common one.',
-  EMAIL_TAKEN: 'An account with this email address already exists.',
-  ACCOUNT_IN_HISTORY:
-    'This account appears in the history and cannot be deleted. The history is a record that is kept.',
-}
+/** The sentence of each reason, by its key in the text catalog. */
+const REASON_SENTENCE_KEYS = {
+  NO_CONNECTION: 'failure.noConnection',
+  SESSION_ENDED: 'failure.sessionEnded',
+  RECORD_CHANGED: 'failure.recordChanged',
+  NOT_ALLOWED: 'failure.notAllowed',
+  APPROVAL_REQUEST_CLOSED: 'failure.approvalRequestClosed',
+  CUSTOMER_EMAIL_MISSING: 'failure.customerEmailMissing',
+  STOCK_EXCEEDED: 'failure.stockExceeded',
+  WRONG_CREDENTIALS: 'failure.wrongCredentials',
+  TOO_MANY_ATTEMPTS: 'failure.tooManyAttempts',
+  SAME_PASSWORD: 'failure.samePassword',
+  WEAK_PASSWORD: 'failure.weakPassword',
+  EMAIL_TAKEN: 'failure.emailTaken',
+  ACCOUNT_IN_HISTORY: 'failure.accountInHistory',
+} as const satisfies Record<FailureReason, string>
 
 /**
  * The reasons the database states as the HINT of a refusal
@@ -154,12 +151,11 @@ export function failureReason(error: unknown): FailureReason | null {
 }
 
 function reasonSentence(reason: FailureReason, error: unknown): string {
-  if (reason !== 'STOCK_EXCEEDED') return REASON_SENTENCES[reason]
   // book_stock states what is available as the refusal's detail.
-  const available = textField(error, 'details')
+  const available = reason === 'STOCK_EXCEEDED' ? textField(error, 'details') : null
   return available != null && /^\d+$/.test(available)
-    ? `Only ${available} available. The stock changed in the meantime.`
-    : STOCK_EXCEEDED_SENTENCE
+    ? i18next.t('failure.stockExceededBy', { available })
+    : i18next.t(REASON_SENTENCE_KEYS[reason])
 }
 
 /**
