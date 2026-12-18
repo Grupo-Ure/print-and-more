@@ -40,7 +40,7 @@ export interface ApprovalView {
   status: ApprovalStatus
   order_number: string
   product_number: string
-  /** The product type in words, e.g. "Trodat printy". */
+  /** The product type's name, e.g. "Trodat Printy". */
   product_label: string
   /** The employee's note to the customer. */
   message: string | null

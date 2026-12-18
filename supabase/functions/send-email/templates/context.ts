@@ -129,6 +129,6 @@ export function sharedData(context: ApprovalRequestContext): Record<string, unkn
     customerName: context.customer.name,
     orderNumber: context.order.order_number,
     productNumber: context.product.product_number,
-    productLabel: productLabel(context.product.type),
+    productLabel: productLabel(context.product.type, 'de'),
   }
 }

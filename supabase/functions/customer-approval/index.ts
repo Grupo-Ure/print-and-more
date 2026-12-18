@@ -191,7 +191,7 @@ function view(request: RequestRecord): ApprovalView {
     status,
     order_number: order?.order_number ?? '',
     product_number: product?.product_number ?? '',
-    product_label: productLabel(product?.type ?? ''),
+    product_label: productLabel(product?.type ?? '', 'en'),
     message: request.message,
     files,
     expires_at: request.expires_at,
