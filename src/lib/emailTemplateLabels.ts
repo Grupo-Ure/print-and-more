@@ -17,6 +17,10 @@ export function emailTemplateLabel(t: TFunction, template: string): string {
       return t('shared.emailTemplate.approvalWithdrawn')
     case 'approval-expired':
       return t('shared.emailTemplate.approvalExpired')
+    case 'backup-missing':
+      return t('shared.emailTemplate.backupMissing')
+    case 'backup-undelivered':
+      return t('shared.emailTemplate.backupUndelivered')
     default:
       return template
   }
