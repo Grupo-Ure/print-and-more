@@ -8,6 +8,7 @@ export const shared = {
     clearFilter: 'Zurücksetzen',
     close: 'Schließen',
     confirm: 'Bestätigen',
+    delete: 'Löschen',
     edit: 'Bearbeiten',
     remove: 'Entfernen',
     save: 'Speichern',

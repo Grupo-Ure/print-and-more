@@ -9,10 +9,13 @@ import { productForms } from './productForms'
 import { productionSheet } from './productionSheet'
 import { products } from './products'
 import { shared } from './shared'
+import { stampStock } from './stampStock'
+import { stock } from './stock'
+import { textileStock } from './textileStock'
 import { timeLogs } from './timeLogs'
 
 /**
  * Every English text of the app, one file per area. These files define the
  * keys: a text's key is its path from here (`account.profile.language`).
  */
-export const en = { account, auditExport, files, glossary, history, orders, production, productForms, productionSheet, products, shared, timeLogs } as const
+export const en = { account, auditExport, files, glossary, history, orders, production, productForms, productionSheet, products, shared, stampStock, stock, textileStock, timeLogs } as const

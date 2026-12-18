@@ -11,7 +11,10 @@ import { productForms } from './productForms'
 import { productionSheet } from './productionSheet'
 import { products } from './products'
 import { shared } from './shared'
+import { stampStock } from './stampStock'
+import { stock } from './stock'
+import { textileStock } from './textileStock'
 import { timeLogs } from './timeLogs'
 
 /** Every German text the app ships with, under the keys the English files define. */
-export const de = { account, auditExport, files, glossary, history, orders, production, productForms, productionSheet, products, shared, timeLogs } satisfies Translated<typeof en>
+export const de = { account, auditExport, files, glossary, history, orders, production, productForms, productionSheet, products, shared, stampStock, stock, textileStock, timeLogs } satisfies Translated<typeof en>

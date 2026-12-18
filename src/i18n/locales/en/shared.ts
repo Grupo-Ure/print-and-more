@@ -6,6 +6,7 @@ export const shared = {
     clearFilter: 'Clear',
     close: 'Close',
     confirm: 'Confirm',
+    delete: 'Delete',
     edit: 'Edit',
     remove: 'Remove',
     save: 'Save',
