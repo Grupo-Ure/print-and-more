@@ -1426,7 +1426,7 @@ isOneToOne: true
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "fn_book_production_deductions":
-{ Args: { "p_allow_shortage": boolean,"p_deductions": Json,"p_note": string }; Returns: Json
+{ Args: { "p_allow_shortage": boolean,"p_deductions": Json }; Returns: Json
                            },
 "fn_child_table_for_type":
 { Args: { "p_type": string }; Returns: string
