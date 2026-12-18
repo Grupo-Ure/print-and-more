@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { useWording } from '../../i18n/useWording'
 
 export type BreadcrumbSegment = {
   label: string
@@ -12,9 +13,10 @@ export type BreadcrumbSegment = {
  * the view's heading; ancestor segments navigate back up.
  */
 export function TextileBreadcrumb({ segments }: { segments: BreadcrumbSegment[] }) {
+  const { t } = useWording()
   return (
     <nav
-      aria-label="Breadcrumb"
+      aria-label={t('textileStock.tree.path')}
       className="flex min-w-0 flex-wrap items-center gap-1.5 text-base desktop:text-lg"
     >
       {segments.map((segment, index) => {

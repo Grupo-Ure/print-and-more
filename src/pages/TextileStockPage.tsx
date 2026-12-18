@@ -5,16 +5,18 @@ import { StockPageShell } from '../components/stock/StockPageShell'
 import { TextileStockProvider } from '../components/textileStock/TextileStockProvider'
 import { TextileMasterData } from '../components/textileStock/TextileMasterData'
 import { TextileStockList } from '../components/textileStock/TextileStockList'
+import { useWording } from '../i18n/useWording'
 import { TEST_IDS } from '@e2e/support/testIds'
 
 /** Stock is the page; master data is a subpage behind the cog button. */
 type View = 'STOCK' | 'MASTER_DATA'
 
 export function TextileStockPage() {
+  const { t } = useWording()
   const [view, setView] = useState<View>('STOCK')
 
   return (
-    <StockPageShell accessDeniedDescription="Stock management requires an admin account.">
+    <StockPageShell accessDeniedDescription={t('textileStock.adminOnly')}>
       <TextileStockProvider>
         {view === 'STOCK' && <TextileStockList onOpenMasterData={() => setView('MASTER_DATA')} />}
         {view === 'MASTER_DATA' && (
@@ -30,9 +32,9 @@ export function TextileStockPage() {
                 onClick={() => setView('STOCK')}
               >
                 <ArrowLeft />
-                Back to stock
+                {t('textileStock.backToStock')}
               </Button>
-              <h2 className="m-0 text-base">Manage brands and models</h2>
+              <h2 className="m-0 text-base">{t('textileStock.manageCatalog')}</h2>
             </div>
             <TextileMasterData />
           </div>

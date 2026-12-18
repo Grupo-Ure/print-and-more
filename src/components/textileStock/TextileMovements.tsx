@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useWording } from '../../i18n/useWording'
 import { useTextileMovements } from '../../queries/textileStockQueries'
 import { stockMovementFields } from '../../services/stockService'
 import { MovementsView, type StockMovementEntry } from '../stock/MovementsView'
@@ -6,6 +7,7 @@ import { useTextileStockUi } from './useTextileStockUi'
 import { describeFailure } from '../../lib/failureMessage'
 
 export function TextileMovements() {
+  const { t } = useWording()
   const {
     movementTypeFilter,
     setMovementTypeFilter,
@@ -40,10 +42,10 @@ export function TextileMovements() {
     <MovementsView
       movements={movements}
       isLoading={movementsQuery.isLoading}
-      error={movementsQuery.isError ? describeFailure(movementsQuery.error, 'The movements could not be loaded.') : null}
+      error={movementsQuery.isError ? describeFailure(movementsQuery.error, t('stock.movements.notLoaded')) : null}
       onRefresh={() => void movementsQuery.refetch()}
-      itemColumnHeader="Variant"
-      searchPlaceholder="Search brand, model, colour…"
+      itemColumnHeader={t('textileStock.variant.term')}
+      searchPlaceholder={t('textileStock.searchMovements')}
       typeFilter={movementTypeFilter}
       onTypeFilterChange={setMovementTypeFilter}
       search={movementSearch}

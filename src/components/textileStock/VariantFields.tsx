@@ -2,9 +2,10 @@ import { useImperativeHandle, useState, type Ref } from 'react'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import { stockInputClass } from '../stock/stockShared'
-import { sizesForPreset, type SizeRunPreset } from './textileStockShared'
+import { SIZE_RUN_PRESETS, sizesForPreset, type SizeRunPreset } from './textileStockShared'
 import type { Database } from '../../types/supabase'
 
 type VariantInsert = Database['public']['Tables']['textile_variants']['Insert']
@@ -40,6 +41,7 @@ function rowKey(color: string, size: string): string {
  * `ref` and decides where they are written.
  */
 export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
+  const { t } = useWording()
   const { showError } = useToast()
 
   const [rows, setRows] = useState<VariantRowInput[]>([])
@@ -62,13 +64,13 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
     const name = colorName.trim()
     if (!name) return
     if (sizeRun === 'CUSTOM' && customTags.length === 0) {
-      showError('For "Custom…" add at least one size as a tag')
+      showError(t('textileStock.newVariants.customNeedsSize'))
       return
     }
     const minimumRaw = minStock.trim()
     const minimumValue = minimumRaw === '' ? 0 : parseInt(minimumRaw, 10)
     if (!Number.isInteger(minimumValue) || minimumValue < 0) {
-      showError('Invalid minimum stock')
+      showError(t('stock.invalidMinimumStock'))
       return
     }
 
@@ -86,7 +88,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
         is_active: true,
       }))
     if (newRows.length === 0) {
-      showError('These variants are already in the list')
+      showError(t('textileStock.newVariants.alreadyListed'))
       return
     }
     setRows(previous => [...previous, ...newRows])
@@ -97,7 +99,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
 
   const buildRows = (): VariantRowInput[] | null => {
     if (rows.length === 0) {
-      showError('Add at least 1 variant')
+      showError(t('textileStock.newVariants.noneAdded'))
       return null
     }
     return rows.map((row, index) => ({ ...row, sort_order: index }))
@@ -118,7 +120,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
       <div className="flex flex-wrap items-center gap-2">
         <input
           className={cn(stockInputClass, 'min-w-36 flex-1')}
-          placeholder="Colour name"
+          placeholder={t('textileStock.newVariants.colorName')}
           value={colorName}
           onChange={event => setColorName(event.target.value)}
           onKeyDown={event => {
@@ -127,7 +129,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
               addVariants()
             }
           }}
-          aria-label="Colour name"
+          aria-label={t('textileStock.newVariants.colorName')}
           disabled={disabled}
         />
         <input
@@ -135,21 +137,21 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
           value={colorHex}
           onChange={event => setColorHex(event.target.value)}
           className="h-8 w-11 border-none p-0"
-          aria-label="Colour picker"
+          aria-label={t('textileStock.colorPicker')}
           disabled={disabled}
         />
         <select
           className={stockInputClass}
           value={sizeRun}
           onChange={event => setSizeRun(event.target.value as SizeRunPreset)}
-          aria-label="Select size run"
+          aria-label={t('textileStock.newVariants.sizeRun')}
           disabled={disabled}
         >
-          <option value="STANDARD">Standard (XS–5XL)</option>
-          <option value="REDUCED">Reduced (XS–3XL)</option>
-          <option value="KIDS">Kids</option>
-          <option value="UNISEX">Unisex (XS–5XL)</option>
-          <option value="CUSTOM">Custom…</option>
+          {SIZE_RUN_PRESETS.map(preset => (
+            <option key={preset} value={preset}>
+              {t(`textileStock.sizeRun.${preset}`)}
+            </option>
+          ))}
         </select>
         <input
           type="number"
@@ -157,13 +159,13 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
           min={0}
           value={minStock}
           onChange={event => setMinStock(event.target.value)}
-          placeholder="Min. stock"
-          title="Minimum stock for these variants"
-          aria-label="Minimum stock"
+          placeholder={t('stock.field.minStock')}
+          title={t('textileStock.newVariants.minStockHint')}
+          aria-label={t('stock.minimumStock')}
           disabled={disabled}
         />
         <Button type="button" variant="outline" onClick={addVariants} disabled={disabled}>
-          + Add
+          {t('textileStock.newVariants.add')}
         </Button>
       </div>
 
@@ -172,7 +174,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
           <div className="flex flex-wrap items-center gap-2">
             <input
               className={cn(stockInputClass, 'min-w-50')}
-              placeholder="Type size + Enter"
+              placeholder={t('textileStock.newVariants.sizePlaceholder')}
               value={customInput}
               onChange={event => setCustomInput(event.target.value)}
               onKeyDown={event => {
@@ -181,11 +183,11 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
                   addCustomTag()
                 }
               }}
-              aria-label="Custom size"
+              aria-label={t('textileStock.newVariants.customSize')}
               disabled={disabled}
             />
             <Button type="button" variant="outline" onClick={addCustomTag} disabled={disabled}>
-              + Add size
+              {t('textileStock.newVariants.addSize')}
             </Button>
           </div>
           {customTags.length > 0 && (
@@ -200,7 +202,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
                     type="button"
                     onClick={() => setCustomTags(previous => previous.filter(existing => existing !== tag))}
                     className="cursor-pointer border-none bg-transparent p-0 text-sm leading-none opacity-75"
-                    aria-label={`Remove ${tag}`}
+                    aria-label={t('textileStock.newVariants.removeSize', { size: tag })}
                     disabled={disabled}
                   >
                     ×
@@ -216,11 +218,11 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
         <Table className="text-sm">
           <TableHeader className="bg-muted/50">
             <TableRow className="hover:bg-transparent">
-              <TableHead className={headClass}>Colour</TableHead>
-              <TableHead className={headClass}>Size</TableHead>
-              <TableHead className={headClass}>Min. stock</TableHead>
+              <TableHead className={headClass}>{t('stock.field.color')}</TableHead>
+              <TableHead className={headClass}>{t('stock.field.size')}</TableHead>
+              <TableHead className={headClass}>{t('stock.field.minStock')}</TableHead>
               <TableHead className={cn(headClass, 'w-10')}>
-                <span className="sr-only">Remove</span>
+                <span className="sr-only">{t('shared.action.remove')}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -228,7 +230,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
             {rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={4} className="px-3 py-4 text-center text-sm text-muted-foreground">
-                  No variants yet — add a colour with its sizes above.
+                  {t('textileStock.newVariants.empty')}
                 </TableCell>
               </TableRow>
             )}
@@ -255,7 +257,7 @@ export function VariantFields({ ref, disabled = false }: VariantFieldsProps) {
                       )
                     }
                     className="cursor-pointer border-none bg-transparent p-0 text-sm leading-none opacity-75 hover:opacity-100"
-                    aria-label={`Remove ${row.color} ${row.size}`}
+                    aria-label={t('textileStock.newVariants.removeVariant', { color: row.color, size: row.size })}
                     disabled={disabled}
                   >
                     ×
