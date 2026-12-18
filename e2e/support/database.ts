@@ -205,7 +205,7 @@ export type SpecChange = { before: Record<string, unknown>; after: Record<string
 export type AttachedFile = { id: string; orderId: string; displayName: string; path: string }
 
 /** One automatic stock deduction (a STOCK_AUTO_DEDUCTED entry), as much of it as a spec looks at. */
-export type StockDeductionRow = { quantity: number | null; note: string | null }
+export type StockDeductionRow = { quantity: number | null; orderId: string | null }
 
 /** One stock entry (STOCK_BOOKED or STOCK_AUTO_DEDUCTED): what it is linked to, whose it is, its action and what it recorded. */
 export type StockEntryRow = Pick<
@@ -1104,15 +1104,15 @@ export class TestDatabase {
   async stampStockDeductions(modelId: string): Promise<StockDeductionRow[]> {
     const { data, error } = await this.client
       .from('history')
-      .select('meta')
+      .select('meta, order_id')
       .eq('stamp_model_id', modelId)
       .eq('event_type', 'STOCK_AUTO_DEDUCTED')
     if (error) throw error
-    return data.map(({ meta }) => {
+    return data.map(({ meta, order_id }) => {
       const fields = meta !== null && typeof meta === 'object' && !Array.isArray(meta) ? meta : {}
       return {
         quantity: typeof fields.quantity === 'number' ? fields.quantity : null,
-        note: typeof fields.note === 'string' ? fields.note : null,
+        orderId: order_id,
       }
     })
   }

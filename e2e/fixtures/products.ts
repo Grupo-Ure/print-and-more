@@ -292,14 +292,13 @@ export const IN_STOCK_MODEL_STOCK_AFTER_RELEASE = IN_STOCK_STAMP_MODEL.stock - N
 
 /**
  * What the deduction entry of that release records against the model: the
- * product's quantity out, the stock around it, and the note naming the order.
+ * product's quantity out and the stock around it.
  */
-export function releaseDeductionEntry(orderNumber: string) {
+export function releaseDeductionEntry() {
   return {
     direction: 'OUTBOUND',
     quantity: Number(IN_STOCK_STAMP_PRODUCT.quantity),
     stock_before: IN_STOCK_STAMP_MODEL.stock,
     stock_after: IN_STOCK_MODEL_STOCK_AFTER_RELEASE,
-    note: `Automatic on production release ${orderNumber}`,
   }
 }

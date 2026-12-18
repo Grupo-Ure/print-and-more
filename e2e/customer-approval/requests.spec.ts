@@ -11,7 +11,6 @@ import {
   newRequestId,
   PENDING_REQUEST_STATUS,
   PENDING_UNMAILED_REQUEST,
-  releaseMovementNote,
   storagePathFor,
   tokenFromMail,
   WITHDRAWN_REQUEST,
@@ -303,7 +302,7 @@ test.describe('waiting product', () => {
 test.describe('waiting stamp product, model in stock', () => {
   test.use({ orderSeed: IN_PROGRESS_ORDER, productSeed: STAMP_PRODUCT_IN_PREPRESS_IN_STOCK })
 
-  test('APR-REQ-014 approving the request by hand books the model stock with a movement naming the order', async ({
+  test('APR-REQ-014 approving the request by hand books the model stock with a movement linked to the order', async ({
     database,
     order,
     approvalRequest,
@@ -314,12 +313,12 @@ test.describe('waiting stamp product, model in stock', () => {
     // Act
     await asEmployee.rpc('settle_approval_request', { request_id: approvalRequest.id, decision: APPROVED_REQUEST_STATUS })
 
-    // Assert — the product's quantity left the model, in one deduction that names the order.
+    // Assert — the product's quantity left the model, in one deduction linked to the order.
     expect(await database.stampModelStock(IN_STOCK_STAMP_MODEL.id)).toBe(
       IN_STOCK_STAMP_MODEL.stock - (STAMP_PRODUCT_IN_PREPRESS_IN_STOCK.quantity ?? 0),
     )
     expect(await database.stampStockDeductions(IN_STOCK_STAMP_MODEL.id)).toEqual([
-      { quantity: STAMP_PRODUCT_IN_PREPRESS_IN_STOCK.quantity, note: releaseMovementNote(order.orderNumber) },
+      { quantity: STAMP_PRODUCT_IN_PREPRESS_IN_STOCK.quantity, orderId: order.id },
     ])
   })
 })
