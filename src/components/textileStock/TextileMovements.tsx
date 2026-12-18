@@ -31,11 +31,11 @@ export function TextileMovements() {
           id: entry.id,
           created_at: entry.created_at,
           itemLabel: labelParts.join(' · '),
-          ...stockMovementFields(entry),
+          ...stockMovementFields(entry, t),
           user_id: entry.user_id,
         }
       }),
-    [movementsQuery.data],
+    [movementsQuery.data, t],
   )
 
   return (

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { supabase } from '../supabase'
 import type { Json } from '../types/supabase'
 
@@ -19,6 +20,8 @@ type StockEntryBase = {
   event_type: 'STOCK_BOOKED' | 'STOCK_AUTO_DEDUCTED'
   user_id: string | null
   meta: Json | null
+  /** The order a release's deduction was booked for; a booking by hand has none. */
+  orders: { order_number: string } | null
 }
 
 export type StampStockEntry = StockEntryBase & {
@@ -77,7 +80,7 @@ class StockService {
   async getStampStockEntries(): Promise<StampStockEntry[]> {
     const { data, error } = await supabase
       .from('history')
-      .select('id, created_at, event_type, user_id, meta, stamp_models(name)')
+      .select('id, created_at, event_type, user_id, meta, orders(order_number), stamp_models(name)')
       .in('event_type', STOCK_EVENTS)
       .not('stamp_model_id', 'is', null)
       .order('created_at', { ascending: false })
@@ -90,7 +93,7 @@ class StockService {
   async getTextileStockEntries(): Promise<TextileStockEntry[]> {
     const { data, error } = await supabase
       .from('history')
-      .select('id, created_at, event_type, user_id, meta, textile_variants(color, size, textile_models(name, textile_brands(name)))')
+      .select('id, created_at, event_type, user_id, meta, orders(order_number), textile_variants(color, size, textile_models(name, textile_brands(name)))')
       .in('event_type', STOCK_EVENTS)
       .not('textile_variant_id', 'is', null)
       .order('created_at', { ascending: false })
@@ -102,16 +105,23 @@ class StockService {
 
 /**
  * Reads a stock entry's movement from its meta: the direction of a booking,
- * or AUTO_DEDUCTION for a release's deduction, the quantity and the note.
+ * or AUTO_DEDUCTION for a release's deduction, the quantity and the note. A
+ * booking's note is what the person typed; a deduction stores none, so its
+ * note is worded here, naming the order it was booked for.
  */
-export function stockMovementFields(entry: StockEntryBase): StockMovementFields {
+export function stockMovementFields(entry: StockEntryBase, t: TFunction): StockMovementFields {
   const meta = entry.meta !== null && typeof entry.meta === 'object' && !Array.isArray(entry.meta) ? entry.meta : {}
   const direction = meta.direction === 'INBOUND' ? 'INBOUND' : 'OUTBOUND'
-  return {
-    type: entry.event_type === 'STOCK_AUTO_DEDUCTED' ? 'AUTO_DEDUCTION' : direction,
-    quantity: typeof meta.quantity === 'number' ? meta.quantity : 0,
-    note: typeof meta.note === 'string' ? meta.note : null,
+  const quantity = typeof meta.quantity === 'number' ? meta.quantity : 0
+  if (entry.event_type === 'STOCK_AUTO_DEDUCTED') {
+    const order = entry.orders?.order_number
+    return {
+      type: 'AUTO_DEDUCTION',
+      quantity,
+      note: order ? t('stock.movements.automaticNote', { order }) : t('stock.movements.automaticNoteNoOrder'),
+    }
   }
+  return { type: direction, quantity, note: typeof meta.note === 'string' ? meta.note : null }
 }
 
 export const stockService = new StockService()

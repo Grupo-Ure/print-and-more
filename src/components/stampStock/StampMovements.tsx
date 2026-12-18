@@ -23,10 +23,10 @@ export function StampMovements() {
         id: entry.id,
         created_at: entry.created_at,
         itemLabel: entry.stamp_models?.name ?? '',
-        ...stockMovementFields(entry),
+        ...stockMovementFields(entry, t),
         user_id: entry.user_id,
       })),
-    [movementsQuery.data],
+    [movementsQuery.data, t],
   )
 
   return (
