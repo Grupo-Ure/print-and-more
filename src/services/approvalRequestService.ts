@@ -1,4 +1,5 @@
 import i18next from 'i18next'
+import { desktopFailureMessage } from '../lib/desktopFailure'
 import { failureReason, UserMessageError } from '../lib/failureMessage'
 import { reportError } from '../lib/sentry'
 import { supabase } from '../supabase'
@@ -171,7 +172,7 @@ class ApprovalRequestService {
     try {
       for (const file of files) {
         const read = await native.readFile(file.path)
-        if (!read.ok) throw new ApprovalProofError(file.display_name, read.error)
+        if (!read.ok) throw new ApprovalProofError(file.display_name, desktopFailureMessage(i18next.t, read))
 
         const path = storagePathFor(orderId, requestId, file)
         const { error: uploadError } = await supabase.storage

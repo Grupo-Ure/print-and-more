@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useToast } from '../components/Toast'
 import { useWording } from '../i18n/useWording'
+import { desktopFailureMessage } from '../lib/desktopFailure'
 
 /**
  * Reveals a linked file in the OS file manager through the desktop bridge.
@@ -18,7 +19,7 @@ export function useRevealFile(): (rawPath: string) => Promise<void> {
         return
       }
       const result = await window.pam.revealPath(rawPath)
-      if (!result.ok) showError(result.error)
+      if (!result.ok) showError(desktopFailureMessage(t, result))
     },
     [showError, t],
   )

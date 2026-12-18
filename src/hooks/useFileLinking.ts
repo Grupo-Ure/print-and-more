@@ -56,7 +56,7 @@ export function useFileLinking(orderId: string, productId: string | null = null)
       showError(t('files.desktopOnly.link'))
       return []
     }
-    const picked = await window.pam.pickFiles()
+    const picked = await window.pam.pickFiles(t('desktop.dialog.pickFiles'))
     return linkPaths(
       picked.map(filePath => ({
         name: filePath.replace(/\\/g, '/').split('/').pop() ?? filePath,
