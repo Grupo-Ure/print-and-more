@@ -102,6 +102,8 @@ export const shared = {
     approvalDecided: 'Freigabe entschieden',
     approvalWithdrawn: 'Freigabeanfrage zurückgezogen',
     approvalExpired: 'Freigabeanfrage abgelaufen',
+    backupMissing: 'Sicherung fehlt',
+    backupUndelivered: 'Sicherung nicht abgelegt',
   },
   log: {
     quote: '„{text}“',

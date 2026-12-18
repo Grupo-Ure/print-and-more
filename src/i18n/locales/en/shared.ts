@@ -100,6 +100,8 @@ export const shared = {
     approvalDecided: 'Approval decided',
     approvalWithdrawn: 'Approval withdrawn',
     approvalExpired: 'Approval expired',
+    backupMissing: 'Backup missing',
+    backupUndelivered: 'Backup undelivered',
   },
   log: {
     quote: '“{text}”',
