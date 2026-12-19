@@ -7,8 +7,10 @@
 // authentication, so verify_jwt is off for this function and the token is
 // checked here, against the SHA-256 create_approval_request stored.
 //
-//   GET  ?token=…                read the request: order, product, message,
+//   GET  ?token=…&lang=…         read the request: order, product, message,
 //                                files, expiry, and the outcome once decided.
+//                                The product is named in the page's language
+//                                (`lang`: de or en; German without one).
 //                                Mutates nothing — mail gateways open every
 //                                link in a message before the customer does.
 //   GET  ?token=…&file=<id>      one proof, streamed from the approval-proofs
@@ -16,7 +18,7 @@
 //                                request is pending or decided, never once it
 //                                expired or was withdrawn, nor after the
 //                                retention purge.
-//   POST { token, decision, note }  the customer's answer, through
+//   POST { token, decision, note, lang }  the customer's answer, through
 //                                settle_approval_request_by_token; answers
 //                                the request as it now stands. A request
 //                                already decided answers the same way, so the
@@ -40,6 +42,7 @@ import {
   type ApprovalFile,
   type ApprovalStatus,
   type ApprovalView,
+  type PageLanguage,
 } from './contract.ts'
 
 const BUCKET = 'approval-proofs'
@@ -178,7 +181,12 @@ function servedFiles(request: RequestRecord): RequestFileRecord[] {
   return request.product_approval_request_files.filter(file => file.purged_at === null)
 }
 
-function view(request: RequestRecord): ApprovalView {
+/** The language the page asked in: German unless it says English. */
+function pageLanguage(value: unknown): PageLanguage {
+  return value === 'en' ? 'en' : 'de'
+}
+
+function view(request: RequestRecord, language: PageLanguage): ApprovalView {
   const product = one(request.products)
   const order = one(product?.orders ?? null)
   const status = statusOf(request)
@@ -191,7 +199,7 @@ function view(request: RequestRecord): ApprovalView {
     status,
     order_number: order?.order_number ?? '',
     product_number: product?.product_number ?? '',
-    product_label: productLabel(product?.type ?? '', 'en'),
+    product_label: productLabel(product?.type ?? '', language),
     message: request.message,
     files,
     expires_at: request.expires_at,
@@ -251,7 +259,7 @@ async function handleGet(url: URL): Promise<Response> {
   if (!request) return notFound()
 
   const fileId = url.searchParams.get('file')
-  if (fileId === null) return json(200, view(request))
+  if (fileId === null) return json(200, view(request, pageLanguage(url.searchParams.get('lang'))))
   if (!UUID_RE.test(fileId)) return notFound()
   return await streamFile(request, fileId)
 }
@@ -261,14 +269,14 @@ async function handleGet(url: URL): Promise<Response> {
 /** The decision the page posted, or what is wrong with it. */
 function parseDecision(raw: unknown): ApprovalDecisionBody | string {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return 'the body is not an object'
-  const { token, decision, note } = raw as Record<string, unknown>
+  const { token, decision, note, lang } = raw as Record<string, unknown>
   if (typeof token !== 'string') return 'token is missing'
   if (typeof decision !== 'string' || !DECISIONS.has(decision)) return 'decision must be APPROVED or CHANGES_REQUESTED'
   if (note !== undefined && note !== null && typeof note !== 'string') return 'note must be text'
   const cleanNote = typeof note === 'string' && note.trim() !== '' ? note.trim() : null
   if (cleanNote !== null && cleanNote.length > MAX_NOTE_LENGTH) return `note is longer than ${MAX_NOTE_LENGTH} characters`
   if (decision === 'CHANGES_REQUESTED' && cleanNote === null) return 'a request for changes needs a note'
-  return { token, decision: decision as ApprovalDecision, note: cleanNote }
+  return { token, decision: decision as ApprovalDecision, note: cleanNote, lang: pageLanguage(lang) }
 }
 
 async function handlePost(req: Request): Promise<Response> {
@@ -281,10 +289,11 @@ async function handlePost(req: Request): Promise<Response> {
   const body = parseDecision(raw)
   if (typeof body === 'string') return invalidRequest(body)
 
+  const language = pageLanguage(body.lang)
   const request = await findRequest(body.token)
   if (!request) return notFound()
   // Decided, withdrawn or expired: the first answer stands, and the page shows it.
-  if (statusOf(request) !== 'PENDING') return json(200, view(request))
+  if (statusOf(request) !== 'PENDING') return json(200, view(request, language))
 
   const { error } = await db.rpc('settle_approval_request_by_token', {
     token: body.token,
@@ -295,13 +304,13 @@ async function handlePost(req: Request): Promise<Response> {
     // Lost a race with another answer, a withdrawal or the expiry: show what
     // stands. Anything else is a failure to retry.
     const current = await findRequest(body.token)
-    if (current && statusOf(current) !== 'PENDING') return json(200, view(current))
+    if (current && statusOf(current) !== 'PENDING') return json(200, view(current, language))
     throw new Error(`settle_approval_request_by_token failed: ${error.message}`)
   }
 
   const settled = await findRequest(body.token)
   if (!settled) throw new Error('the settled request could not be read back')
-  return json(200, view(settled))
+  return json(200, view(settled, language))
 }
 
 // ── The endpoint ──────────────────────────────────────────────────────────────
