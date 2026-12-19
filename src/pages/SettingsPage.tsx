@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { Archive, BadgeCheck, DatabaseBackup, LayoutGrid, Mail, Users } from 'lucide-react'
+import { Archive, BadgeCheck, DatabaseBackup, Languages, LayoutGrid, Mail, Users } from 'lucide-react'
 import { Login } from '../components/Login'
 import { AccessDenied } from '../components/AccessDenied'
 import { ApprovalSettings } from '../components/settings/ApprovalSettings'
@@ -8,6 +8,7 @@ import { BackupSettings } from '../components/settings/BackupSettings'
 import { DepartmentSettings } from '../components/settings/DepartmentSettings'
 import { EmailSettings } from '../components/settings/EmailSettings'
 import { RecordRetentionSettings } from '../components/settings/RecordRetentionSettings'
+import { TranslationSettings } from '../components/settings/TranslationSettings'
 import { UserManagementSettings } from '../components/settings/UserManagementSettings'
 import { useWording } from '../i18n/useWording'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
@@ -17,11 +18,18 @@ import { TEST_IDS } from '@e2e/support/testIds'
 
 const IDS = TEST_IDS.settings
 
-export type SettingsSection = 'userManagement' | 'departments' | 'emails' | 'approval' | 'backups' | 'records'
+export type SettingsSection =
+  | 'userManagement'
+  | 'departments'
+  | 'emails'
+  | 'approval'
+  | 'backups'
+  | 'records'
+  | 'translations'
 
 type SectionItem = {
   section: SettingsSection
-  labelKey: `settings.${'users' | 'departments' | 'emails' | 'approval' | 'backups' | 'records'}.title`
+  labelKey: `settings.${'users' | 'departments' | 'emails' | 'approval' | 'backups' | 'records' | 'translations'}.title`
   icon: LucideIcon
 }
 
@@ -32,6 +40,7 @@ const SECTION_ITEMS: SectionItem[] = [
   { section: 'approval', labelKey: 'settings.approval.title', icon: BadgeCheck },
   { section: 'backups', labelKey: 'settings.backups.title', icon: DatabaseBackup },
   { section: 'records', labelKey: 'settings.records.title', icon: Archive },
+  { section: 'translations', labelKey: 'settings.translations.title', icon: Languages },
 ]
 
 /**
@@ -78,6 +87,7 @@ export function SettingsPage() {
         {section === 'approval' && <ApprovalSettings />}
         {section === 'backups' && <BackupSettings />}
         {section === 'records' && <RecordRetentionSettings />}
+        {section === 'translations' && <TranslationSettings />}
       </main>
     </div>
   )
