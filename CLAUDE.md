@@ -495,7 +495,12 @@ approval link's validity and how long proofs are kept after billing, from
 how many years every record is kept before it is erased, from
 `record_retention_settings`, a change confirming first; below it what the
 next run would erase, when the erasure last ran, and the runs of
-`record_erasure_runs` that erased something); `ProfilePage`. Shared stock UI
+`record_erasure_runs` that erased something) and *Translations* (admins;
+[`TranslationSettings`](src/components/settings/TranslationSettings.tsx),
+every text of the app with its English, its German and where it appears,
+found by one search and an area filter; a row's dialog changes the German or
+puts it back, see *Translation overrides* under the domain model);
+`ProfilePage`. Shared stock UI
 (booking fields, movement views, reorder list) lives in
 [`src/components/stock/`](src/components/stock/).
 
@@ -720,6 +725,22 @@ open; the database, which finishes an order, never sees it either.
   `NOT NULL` with its default and a check of at least one day. Readable by
   all, admin-updatable; nobody inserts or deletes. Service
   [`customerApprovalSettingsService`](src/services/customerApprovalSettingsService.ts).
+- **Translation overrides** — the app's texts ship in the code, per
+  language (`src/i18n/locales/{en,de}/`); the English is fixed, the German is
+  the shop's to adjust. `translation_overrides` holds one row per text an
+  admin reworded (`key` — the text's key in the catalog —, `german`, and
+  `updated_by` / `updated_at`, kept by a trigger); read by every employee,
+  written by admins (RLS). While someone is signed in the app lays the rows
+  over its German ([`applyOverrides`](src/i18n/overrides.ts), through
+  `useWordingOverrides`) and reads them again when the window regains focus;
+  a row whose key the catalog does not have is ignored, and deleting a row
+  puts the shipped wording back. The sign-in screen's texts are not
+  adjustable. Saving refuses a German that does not keep exactly the
+  placeholders of the English. Where each text appears is described per
+  language in `src/i18n/descriptions/`, loaded only by the settings section.
+  `send-email` reads the override of a product type's name, so a mail names
+  a product as the app does. Service
+  [`translationOverrideService`](src/services/translationOverrideService.ts).
 - **Record erasure** — every record is erased from the database once its
   retention period has ended, and never before. The period is
   `record_retention_settings.retention_years` (exactly one row, like
