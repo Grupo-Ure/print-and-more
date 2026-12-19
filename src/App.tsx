@@ -15,6 +15,7 @@ import { AppNavbar } from './components/AppNavbar'
 import { useNavigation, type AppView } from './context/navigation.context'
 import { useBackupDelivery } from './hooks/useBackupDelivery'
 import { useUserLanguage } from './hooks/useUserLanguage'
+import { useWordingOverrides } from './hooks/useWordingOverrides'
 import { authService } from './services/authService'
 
 function ActiveView({ view }: { view: AppView }) {
@@ -44,6 +45,7 @@ function App() {
   const { view } = useNavigation()
 
   useUserLanguage()
+  useWordingOverrides()
 
   useEffect(() => {
     void authService.discardRevokedSession()

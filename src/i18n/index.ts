@@ -30,6 +30,8 @@ void i18next.use(initReactI18next).init({
     // React escapes what it renders.
     escapeValue: false,
   },
+  // A wording changed in Settings replaces the German catalog while the app is open; what is on screen follows.
+  react: { bindI18nStore: 'added' },
 })
 
 /** Shows the app in this language from now on, and remembers it for the sign-in screen. */
