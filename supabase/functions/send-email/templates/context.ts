@@ -30,6 +30,8 @@ export interface ApprovalRequestContext {
     id: string
     product_number: string
     type: string
+    /** The product type's German name: the shop's wording if it set one, the catalog's otherwise. */
+    label: string
     assignee_id: string | null
   }
   order: {
@@ -91,6 +93,15 @@ export async function loadApprovalRequestContext(message: EmailMessage, { db }: 
   if (orderError) throw new Error(`${message.template}: order lookup failed: ${orderError.message}`)
   if (!order) throw new Error(`${message.template}: order ${product.order_id} does not exist`)
 
+  // The shop may have reworded the product type's name in Settings →
+  // Translations; a mail names the product as the app does.
+  const { data: override, error: overrideError } = await db
+    .from('translation_overrides')
+    .select('german')
+    .eq('key', `glossary.productType.${product.type}`)
+    .maybeSingle()
+  if (overrideError) throw new Error(`${message.template}: product name lookup failed: ${overrideError.message}`)
+
   // Supabase may hand a to-one join back as a one-element array.
   const joined: unknown = order.customers
   const customer = (Array.isArray(joined) ? joined[0] : joined) as { name: string; email: string | null } | null
@@ -113,6 +124,7 @@ export async function loadApprovalRequestContext(message: EmailMessage, { db }: 
       id: product.id,
       product_number: product.product_number,
       type: product.type,
+      label: override?.german ?? productLabel(product.type, 'de'),
       assignee_id: product.assignee_id,
     },
     order: { id: order.id, order_number: order.order_number },
@@ -133,7 +145,7 @@ export function sharedData(context: ApprovalRequestContext): Record<string, unkn
     customerName: context.customer.name,
     orderNumber: context.order.order_number,
     productNumber: context.product.product_number,
-    productLabel: productLabel(context.product.type, 'de'),
+    productLabel: context.product.label,
   }
 }
 
