@@ -119,7 +119,7 @@ export function NavbarUserMenu() {
 
         <DropdownMenuSeparator />
         <div className="px-2 py-1 text-center text-sm text-muted-foreground select-none">
-          Print And More v{__APP_VERSION__}
+          {`Print And More v${__APP_VERSION__}`}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -110,7 +110,7 @@ export function Login() {
             className="h-10 w-auto select-none"
           />
           <span className="absolute top-0 left-full ml-1.5 text-[10px] leading-none text-muted-foreground select-none">
-            v{__APP_VERSION__}
+            {`v${__APP_VERSION__}`}
           </span>
         </div>
 
