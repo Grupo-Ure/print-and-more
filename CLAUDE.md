@@ -57,7 +57,9 @@ body is generated from the user-facing sections of the PRs it ships.
 
 The goal is to remove German from the codebase. German is legacy, not a
 convention to preserve. Do **not** introduce or re-introduce German
-identifiers, names, or strings.
+identifiers, names, or strings. The one place German belongs is what a person
+reads: the app's German texts in the catalog and the wording of the mails (see
+"Texts" below).
 
 - All prose (docs, comments, commit messages, PRs) is **English**.
 - **Code is English** — table/column names, enum types, function/RPC names,
@@ -70,14 +72,56 @@ identifiers, names, or strings.
   renamed something again, its own plan is the newer word (the job elimination
   is the one that has, see [.plans/JOB_ELIMINATION.md](.plans/JOB_ELIMINATION.md)).
 - **Known remaining German** (deferred, tracked — not "the convention"):
-  1. **Stored enum VALUE strings** inside product specs (e.g. binding colour
-     `'SCHWARZ'`, fold `'MITTELFALZ'`, the material list in
-     `src/config/materialien.ts`). Columns are plain `text`; UI labels already
-     show English. Deferred to a shop-confirmed value-rename pass.
-  2. **UI display strings** still hardcoded in components — the i18next pass
-     is not yet done.
+  **stored enum VALUE strings** inside product specs (e.g. binding colour
+  `'SCHWARZ'`, fold `'MITTELFALZ'`, the material list in
+  `src/config/materialien.ts`). Columns are plain `text`; the app shows each
+  value by its glossary word. Deferred to a shop-confirmed value-rename pass.
 - The product name **"Auftragssystem"** is a proper noun (repo/product name) and
   is left as-is.
+
+**Texts — the app is German or English, per user.**
+
+Every text a person reads comes from the catalog, never from a literal in a
+component. The catalog is `src/i18n/locales/{en,de}/`, one file per area
+(`orders`, `settings`, `glossary`, …); a text's key is its path
+(`orders.header.startProcessing`). A user's language is `users.language`
+(German by default), chosen on the profile page.
+
+- **Adding a text:** add the key with its English to the area's file under
+  `en/`, and its German to the same file under `de/` — the German files are
+  typed against the English ones, so a key without German does not compile.
+  Then add where it appears to `src/i18n/descriptions/en.ts` and `de.ts`
+  (what Settings → *Translations* shows beside it), and a row to the Notion
+  *Translations* table. Every new text ships with its German in the same
+  change.
+- **Using it:** a component takes `const { t, language } = useWording()`
+  ([useWording.ts](src/i18n/useWording.ts)); a pure function that words
+  something (history sentences, the PDFs, label helpers) is handed `t`.
+  A text with values names them in single curly brackets (`{customer}`); one
+  with a count has `_one` / `_other` keys; one that needs a piece of the page
+  inside it (a link, a coloured status) goes through
+  [`fillSlots`](src/i18n/slots.ts).
+- **A stored value is named by the glossary:** a status, department, product
+  type or option shows through `glossaryLabel(t, group, value)`
+  ([glossary.ts](src/i18n/glossary.ts)), keyed by the value
+  (`glossary.productStatus.PREPRESS`). A new enum value without its word does
+  not compile.
+- **A validation message is a key:** a Zod schema is built before a language
+  is known, so its message is the key of its text and the form's error line
+  translates it.
+- **A changed meaning is a new key.** The shop's admins reword the German in
+  Settings (see *Translation overrides*); an override belongs to its key. A
+  corrected typo keeps the key; a text that now says something else gets a
+  new one, so an old override does not apply to it.
+- **What stays out of the catalog:** the mails (German, in `email_settings`
+  and the function templates), the customer app (its own
+  `lib/messages.ts`), and names that read the same in both languages (a
+  paper size, a brand).
+- `npm run lint` refuses a literal in a component's markup — as text, or in
+  an attribute a person reads (`title`, `placeholder`, `aria-label`, …)
+  (`i18next/no-literal-string`; the vendored `src/components/ui/*` are not
+  checked). It does not see a literal handed to a function, such as a toast:
+  that one is on the author.
 
 **Issue tracking** — work is tracked in **Jira**, project **Print And More**
 (issue key prefix `MKS`). When asked about tasks/tickets, look there first.
@@ -1067,8 +1111,8 @@ The rules live in one place each:
 - A schema or master-data change is a new migration
   file, verified locally and by the e2e suite, followed by regenerated types
   — never a dashboard edit or a change to an applied migration.
-- **Open refactor streams** (see `.plans/`): value-rename of stored enum strings
-  to English; the i18next UI-string pass. Don't fold these into unrelated work.
+- **Open refactor stream** (see `.plans/`): value-rename of stored enum strings
+  to English. Don't fold it into unrelated work.
 - Business and client-facing documentation is in Notion (`pam` → *App
   documentation*), process maps in the Obsidian vault `Print And More/`;
   neither is in this repo. Read the relevant page before planning a feature
