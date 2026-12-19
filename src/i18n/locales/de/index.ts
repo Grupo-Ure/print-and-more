@@ -1,0 +1,23 @@
+import type { Translated } from '../../catalog'
+import type { en } from '../en'
+import { account } from './account'
+import { auditExport } from './auditExport'
+import { desktop } from './desktop'
+import { failure } from './failure'
+import { files } from './files'
+import { glossary } from './glossary'
+import { history } from './history'
+import { orders } from './orders'
+import { production } from './production'
+import { productForms } from './productForms'
+import { productionSheet } from './productionSheet'
+import { products } from './products'
+import { settings } from './settings'
+import { shared } from './shared'
+import { stampStock } from './stampStock'
+import { stock } from './stock'
+import { textileStock } from './textileStock'
+import { timeLogs } from './timeLogs'
+
+/** Every German text the app ships with, under the keys the English files define. */
+export const de = { account, auditExport, desktop, failure, files, glossary, history, orders, production, productForms, productionSheet, products, settings, shared, stampStock, stock, textileStock, timeLogs } satisfies Translated<typeof en>

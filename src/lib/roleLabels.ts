@@ -1,8 +1,7 @@
+import type { TFunction } from 'i18next'
+import { glossaryLabel } from '../i18n/glossary'
 import type { UserRole } from '../types/database'
 
-/** UI display labels for the `user_role` enum. */
-export const ROLE_LABELS: Record<UserRole, string> = {
-  EMPLOYEE: 'Employee',
-  ADMIN: 'Admin',
-  SUPER_ADMIN: 'Super admin',
+export function roleLabel(t: TFunction, role: UserRole): string {
+  return glossaryLabel(t, 'role', role)
 }

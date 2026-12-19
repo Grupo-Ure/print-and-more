@@ -76,6 +76,17 @@ function launchEnv(): Record<string, string> {
   return env
 }
 
+/**
+ * A fresh profile opens in German, and the suite reads English texts. The
+ * logins are set to English themselves; this covers the sign-in screen, which
+ * only has the language last used on the computer to go by.
+ */
+async function showInEnglish(page: Page): Promise<void> {
+  await page.waitForLoadState('domcontentloaded')
+  await page.evaluate(() => localStorage.setItem('pam.language', 'en'))
+  await page.reload()
+}
+
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   electronApp: [
     // eslint-disable-next-line no-empty-pattern -- Playwright fixtures declare dependencies by destructuring
@@ -90,6 +101,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       if (process.getuid?.() === 0) args.push('--no-sandbox')
 
       const app = await electron.launch({ executablePath: electronBinary, args, cwd: projectRoot, env })
+      await showInEnglish(await app.firstWindow())
       await use(app)
       await app.close()
       fs.rmSync(userDataDir, { recursive: true, force: true })

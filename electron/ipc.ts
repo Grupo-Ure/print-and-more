@@ -2,10 +2,17 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { consumePendingOrderId } from './deepLinks'
+import type { Failure } from './failures'
 
-type RevealResult = { ok: true } | { ok: false; error: string }
+type RevealResult = { ok: true } | ({ ok: false } & Failure)
 
-type ReadFileResult = { ok: true; data: Uint8Array } | { ok: false; error: string }
+type ReadFileResult = { ok: true; data: Uint8Array } | ({ ok: false } & Failure)
+
+/** Why a URL was not handed to the system browser. Only a defect causes either, so neither has a sentence. */
+type OpenExternalResult = { ok: true } | { ok: false; code: 'INVALID_URL' | 'NOT_HTTPS' }
+
+/** The longest title a native dialog is given. */
+const MAX_TITLE_LENGTH = 200
 
 const MAX_PATH_LENGTH = 2000
 const MAX_URL_LENGTH = 4000
@@ -13,6 +20,11 @@ const MAX_URL_LENGTH = 4000
 // proof but a production file, and would only stall the upload.
 const MAX_READ_MEGABYTES = 100
 const MAX_READ_BYTES = MAX_READ_MEGABYTES * 1024 * 1024
+
+/** The title the renderer worded for a native dialog; without one the system's own shows. */
+function dialogTitle(raw: unknown): string | undefined {
+  return typeof raw === 'string' && raw.length > 0 && raw.length <= MAX_TITLE_LENGTH ? raw : undefined
+}
 
 function isSanePath(value: unknown): value is string {
   if (typeof value !== 'string') return false
@@ -35,7 +47,7 @@ async function exists(target: string): Promise<boolean> {
 
 export function registerIpcHandlers(): void {
   ipcMain.handle('shell:reveal-path', async (_event, rawPath: unknown): Promise<RevealResult> => {
-    if (!isSanePath(rawPath)) return { ok: false, error: 'Invalid path.' }
+    if (!isSanePath(rawPath)) return { ok: false, code: 'INVALID_PATH' }
     const target =
       process.platform === 'win32' ? rawPath.trim().replace(/\//g, '\\') : rawPath.trim()
 
@@ -50,31 +62,28 @@ export function registerIpcHandlers(): void {
       if (openError) {
         // The system's own text stays out of the app's screens.
         console.error('shell.openPath failed', openError)
-        return { ok: false, error: 'The folder could not be opened.' }
+        return { ok: false, code: 'FOLDER_NOT_OPENED' }
       }
       return { ok: true }
     }
 
-    return {
-      ok: false,
-      error: 'The file or its folder cannot be found. Check that the network share is connected.',
-    }
+    return { ok: false, code: 'PATH_NOT_FOUND' }
   })
 
   // Hands a URL to the system browser — used for the OAuth sign-in leg, which
   // must not happen inside the app window. https only: a renderer must never
   // be able to launch an arbitrary program via file: or a foreign scheme.
-  ipcMain.handle('shell:open-external', async (_event, rawUrl: unknown): Promise<RevealResult> => {
+  ipcMain.handle('shell:open-external', async (_event, rawUrl: unknown): Promise<OpenExternalResult> => {
     if (typeof rawUrl !== 'string' || rawUrl.length === 0 || rawUrl.length > MAX_URL_LENGTH) {
-      return { ok: false, error: 'Invalid URL.' }
+      return { ok: false, code: 'INVALID_URL' }
     }
     let parsed: URL
     try {
       parsed = new URL(rawUrl)
     } catch {
-      return { ok: false, error: 'Invalid URL.' }
+      return { ok: false, code: 'INVALID_URL' }
     }
-    if (parsed.protocol !== 'https:') return { ok: false, error: 'Only https links can be opened.' }
+    if (parsed.protocol !== 'https:') return { ok: false, code: 'NOT_HTTPS' }
 
     await shell.openExternal(rawUrl)
     return { ok: true }
@@ -84,39 +93,36 @@ export function registerIpcHandlers(): void {
   // customer's approval page — the edge function cannot reach the share. Only
   // a plain file is read; a path that climbs out with `..` is refused outright.
   ipcMain.handle('fs:read-file', async (_event, rawPath: unknown): Promise<ReadFileResult> => {
-    if (!isSanePath(rawPath)) return { ok: false, error: 'Invalid path.' }
+    if (!isSanePath(rawPath)) return { ok: false, code: 'INVALID_PATH' }
     const target =
       process.platform === 'win32' ? rawPath.trim().replace(/\//g, '\\') : rawPath.trim()
-    if (target.split(/[\\/]/).includes('..')) return { ok: false, error: 'Invalid path.' }
+    if (target.split(/[\\/]/).includes('..')) return { ok: false, code: 'INVALID_PATH' }
 
     let size: number
     try {
       const stat = await fs.stat(target)
-      if (!stat.isFile()) return { ok: false, error: 'Not a file.' }
+      if (!stat.isFile()) return { ok: false, code: 'NOT_A_FILE' }
       size = stat.size
     } catch {
-      return {
-        ok: false,
-        error: 'The file cannot be found. Check that it still exists and that the network share is connected.',
-      }
+      return { ok: false, code: 'FILE_NOT_FOUND' }
     }
     if (size > MAX_READ_BYTES) {
-      return { ok: false, error: `The file is too large to send for approval (at most ${MAX_READ_MEGABYTES} MB).` }
+      return { ok: false, code: 'FILE_TOO_LARGE', params: { megabytes: MAX_READ_MEGABYTES } }
     }
 
     try {
       return { ok: true, data: new Uint8Array(await fs.readFile(target)) }
     } catch {
-      return { ok: false, error: 'The file could not be read.' }
+      return { ok: false, code: 'FILE_NOT_READ' }
     }
   })
 
   ipcMain.handle('deeplink:consume-pending', (): string | null => consumePendingOrderId())
 
-  ipcMain.handle('dialog:pick-files', async (event): Promise<string[]> => {
+  ipcMain.handle('dialog:pick-files', async (event, rawTitle: unknown): Promise<string[]> => {
     const win = BrowserWindow.fromWebContents(event.sender)
     const options = {
-      title: 'Select files to link',
+      title: dialogTitle(rawTitle),
       properties: ['openFile' as const, 'multiSelections' as const],
     }
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)

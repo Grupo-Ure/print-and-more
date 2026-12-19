@@ -24,15 +24,6 @@ export const LASER_TYPES = [
 /** Discriminator for the kind of laser work, stored in `products.type`. */
 export type LaserType = (typeof LASER_TYPES)[number]
 
-/** Display labels for {@link LaserType}, rendered in dropdowns and tabs. */
-export const LASER_TYPE_LABELS: Record<LaserType, string> = {
-  SIGN: 'Sign',
-  TROPHY_PLATE: 'Trophy Plate',
-  NAME_TAG: 'Name Tag',
-  GIFT_ITEM: 'Gift Item',
-  OTHER_LASER: 'Other (Laser)',
-}
-
 /** Material options for the sign types (SIGN / TROPHY_PLATE / NAME_TAG). */
 export const LASER_SIGN_MATERIALS = [
   'ABS_SW',
@@ -44,24 +35,9 @@ export const LASER_SIGN_MATERIALS = [
 
 export type LaserSignMaterial = (typeof LASER_SIGN_MATERIALS)[number]
 
-/** Display labels for {@link LaserSignMaterial}. */
-export const LASER_SIGN_MATERIAL_LABELS: Record<LaserSignMaterial, string> = {
-  ABS_SW: 'ABS black/white',
-  ABS_WS: 'ABS white/black',
-  ABS_GS: 'ABS gold/black',
-  ABS_SS: 'ABS silver/black',
-  SONSTIGE: 'Other',
-}
-
 /**
  * Origin of the workpiece for laser products that aren't on a stock
  * sign material: customer-supplied or pulled from in-house stock.
  */
 export const LASER_ORIGINS = ['KUNDENMATERIAL', 'EIGENMATERIAL'] as const
 export type LaserOrigin = (typeof LASER_ORIGINS)[number]
-
-/** Display labels for {@link LaserOrigin}. */
-export const LASER_ORIGIN_LABELS: Record<LaserOrigin, string> = {
-  KUNDENMATERIAL: 'Customer material',
-  EIGENMATERIAL: 'In-house material',
-}

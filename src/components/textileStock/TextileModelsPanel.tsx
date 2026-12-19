@@ -3,6 +3,7 @@ import { Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useConfirm } from '../ConfirmDialog'
 import { useToast } from '../Toast'
 import { textileMasterDataService } from '../../services/textileMasterDataService'
@@ -21,6 +22,7 @@ type TextileModelsPanelProps = {
 
 /** Model list of the selected brand — master data only; a model's detail lives in the model view. */
 export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelProps) {
+  const { t } = useWording()
   const confirm = useConfirm()
   const { showError } = useToast()
   const modelsQuery = useTextileModelsByBrand(brandId)
@@ -30,21 +32,21 @@ export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelP
 
   const removeModel = async (model: TextileModelRow): Promise<void> => {
     const confirmed = await confirm({
-      title: `Delete model "${model.name}"?`,
-      description: 'The model and all its variants are removed permanently.',
-      confirmLabel: 'Delete',
+      title: t('textileStock.model.deleteTitle', { name: model.name }),
+      description: t('textileStock.model.deleteText'),
+      confirmLabel: t('shared.action.delete'),
       destructive: true,
     })
     if (!confirmed) return
     const variants = await textileMasterDataService.getVariantsByModel(model.id)
     const usedBy = await textileMasterDataService.getProductsUsingVariants(variants.map(variant => variant.id))
     if (usedBy.length > 0) {
-      showError('Model variants are used by products — deactivate the model instead')
+      showError(t('textileStock.model.inUse'))
       return
     }
     deleteModel.mutate(model.id, {
       onError: error =>
-        showError(failureMessage(error, 'Model could not be deleted (variants may have stock history) — deactivate it instead')),
+        showError(failureMessage(error, t('textileStock.model.notDeleted'))),
     })
   }
 
@@ -52,7 +54,7 @@ export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelP
     <div className="mb-2">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Button type="button" onClick={() => setCreatorOpen(true)}>
-          + Add model
+          {t('textileStock.model.add')}
         </Button>
         <Button
           type="button"
@@ -60,8 +62,8 @@ export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelP
           size="icon-sm"
           onClick={() => void modelsQuery.refetch()}
           disabled={modelsQuery.isFetching}
-          title="Reload"
-          aria-label="Reload models"
+          title={t('textileStock.reload')}
+          aria-label={t('textileStock.model.reload')}
         >
           <RefreshCw className={cn(modelsQuery.isFetching && 'animate-spin')} />
         </Button>
@@ -75,15 +77,15 @@ export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelP
           if (result.modelId) onOpenModel(result.modelId)
         }}
       />
-      {modelsQuery.isLoading && <p className="mb-2 text-sm text-muted-foreground">Loading…</p>}
+      {modelsQuery.isLoading && <p className="mb-2 text-sm text-muted-foreground">{t('shared.loading')}</p>}
       {!modelsQuery.isLoading && (
         <div className="overflow-hidden rounded-lg border">
           <Table className="text-sm">
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Name</TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Article number</TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Actions</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('shared.field.name')}</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('stock.field.articleNumber')}</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('textileStock.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -114,8 +116,8 @@ export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelP
                         variant="ghost"
                         size="icon-sm"
                         className="text-blue-600 hover:bg-transparent hover:text-blue-800"
-                        title="Edit"
-                        aria-label={`Edit ${model.name}`}
+                        title={t('shared.action.edit')}
+                        aria-label={t('stock.editNamed', { name: model.name })}
                         onClick={event => {
                           event.stopPropagation()
                           onOpenModel(model.id)
@@ -128,8 +130,8 @@ export function TextileModelsPanel({ brandId, onOpenModel }: TextileModelsPanelP
                         variant="ghost"
                         size="icon-sm"
                         className="text-red-600 hover:bg-transparent hover:text-red-800"
-                        title="Delete"
-                        aria-label={`Delete ${model.name}`}
+                        title={t('shared.action.delete')}
+                        aria-label={t('textileStock.model.deleteNamed', { name: model.name })}
                         onClick={event => {
                           event.stopPropagation()
                           void removeModel(model)

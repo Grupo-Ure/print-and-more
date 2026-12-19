@@ -4,6 +4,7 @@ import { shortProductNumber } from '../lib/productShared'
 import { useNewestApprovalRequest, useWithdrawApprovalRequest } from '../queries/approvalQueries'
 import { useCancelProduct, useDeleteProduct } from '../queries/productQueries'
 import type { LoadedProduct } from '../types/product'
+import { useWording } from '../i18n/useWording'
 import { failureMessage } from '../lib/failureMessage'
 
 export type ProductRemoval = {
@@ -33,6 +34,7 @@ export type ProductRemoval = {
  * link no longer works, and no request is left open on a cancelled product.
  */
 export function useProductRemoval(product: LoadedProduct | null): ProductRemoval {
+  const { t } = useWording()
   const cancelProduct = useCancelProduct()
   const deleteProduct = useDeleteProduct()
   const withdrawRequest = useWithdrawApprovalRequest()
@@ -52,12 +54,15 @@ export function useProductRemoval(product: LoadedProduct | null): ProductRemoval
     // A waiting product always has its open round as the newest one.
     const openRequest =
       product.status === 'AWAITING_APPROVAL' && newestRequest?.status === 'PENDING' ? newestRequest : null
+    const productNumber = shortProductNumber(product.product_number)
     const confirmed = await confirm({
-      title: 'Cancel this product?',
-      description: openRequest
-        ? `${shortProductNumber(product.product_number)} — its approval request is withdrawn first${openRequest.mailed ? ', and the customer is mailed that the link no longer works' : ''}.`
-        : shortProductNumber(product.product_number),
-      confirmLabel: 'Cancel product',
+      title: t('products.cancel.title'),
+      description: !openRequest
+        ? productNumber
+        : openRequest.mailed
+          ? t('products.cancel.withdrawsMailedRequest', { product: productNumber })
+          : t('products.cancel.withdrawsRequest', { product: productNumber }),
+      confirmLabel: t('products.cancel.confirm'),
       destructive: true,
     })
     if (!confirmed) return
@@ -69,30 +74,30 @@ export function useProductRemoval(product: LoadedProduct | null): ProductRemoval
           productId: product.id,
         })
       } catch (error) {
-        showError(failureMessage(error, 'The approval request could not be withdrawn — the product was not cancelled'))
+        showError(failureMessage(error, t('products.cancel.withdrawFailed')))
         return
       }
     }
     try {
       await cancelProduct.mutateAsync({ id: product.id, orderId: product.order_id })
     } catch (error) {
-      showError(failureMessage(error, 'Product could not be cancelled'))
+      showError(failureMessage(error, t('products.cancel.failed')))
     }
   }
 
   const requestDelete = async (): Promise<void> => {
     if (!product) return
     const confirmed = await confirm({
-      title: 'Permanently delete this product?',
+      title: t('products.delete.title'),
       description: shortProductNumber(product.product_number),
-      confirmLabel: 'Delete product',
+      confirmLabel: t('products.delete.confirm'),
       destructive: true,
     })
     if (!confirmed) return
     try {
       await deleteProduct.mutateAsync({ id: product.id, orderId: product.order_id })
     } catch (error) {
-      showError(failureMessage(error, 'Product could not be deleted'))
+      showError(failureMessage(error, t('products.delete.failed')))
     }
   }
 

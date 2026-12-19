@@ -1,5 +1,9 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { Archive, FolderSearch, SlidersHorizontal } from 'lucide-react'
+import type { AppLanguage } from '../../types/database'
+import { DATE_STYLES } from '../../i18n/languages'
+import { useWording } from '../../i18n/useWording'
+import { backupFailureMessage, desktopFailureMessage } from '../../lib/desktopFailure'
 import { formatDateTimeHuman } from '../../lib/formatDate'
 import { useBackupJobs, useBackupMachine } from '../../queries/backupJobQueries'
 import { useBackupSettings, useUpdateBackupSettings } from '../../queries/backupSettingsQueries'
@@ -44,13 +48,14 @@ type BackupTab = 'settings' | 'jobs'
  * live), loaded a page at a time as it is scrolled.
  */
 export function BackupSettings() {
+  const { t } = useWording()
   const [tab, setTab] = useState<BackupTab>('settings')
   const { showError } = useToast()
   const { data: settings } = useBackupSettings()
   const updateSettings = useUpdateBackupSettings()
 
   const save = (patch: BackupSettingsPatch): Promise<unknown> =>
-    updateSettings.mutateAsync(patch).catch(error => showError(failureMessage(error, 'Backup setting could not be saved')))
+    updateSettings.mutateAsync(patch).catch(error => showError(failureMessage(error, t('settings.backups.notSaved'))))
 
   const isSaving = (setting: keyof BackupSettingsPatch): boolean =>
     updateSettings.isPending && updateSettings.variables?.[setting] !== undefined
@@ -88,28 +93,28 @@ export function BackupSettings() {
   /** Has the shop folder picked in the system's file dialog and stores the server, share and folder it stands for. */
   const browseShare = async () => {
     if (!window.pam) {
-      showError('Only the desktop app can browse for the shop folder')
+      showError(t('settings.backups.shopFolder.desktopOnly'))
       return
     }
-    const picked = await window.pam.backups.pickFolder()
-    if (picked.status === 'refused') showError(picked.reason)
+    const picked = await window.pam.backups.pickFolder(t('desktop.dialog.pickShopFolder'))
+    if (picked.status === 'refused') showError(desktopFailureMessage(t, picked))
     if (picked.status !== 'picked') return
     await save({ share_server: picked.server, share_name: picked.share, share_folder: picked.folder })
   }
 
   return (
     <>
-      <h1>Backups</h1>
+      <h1>{t('settings.backups.title')}</h1>
 
       <Tabs value={tab} onValueChange={value => setTab(value as BackupTab)} className="gap-3">
-        <TabsList aria-label="Backup sections">
+        <TabsList aria-label={t('settings.backups.tabs')}>
           <TabsTrigger value="settings" data-testid={IDS.tabs.settings} className="px-3 text-sm">
             <SlidersHorizontal />
-            Settings
+            {t('glossary.term.settings')}
           </TabsTrigger>
           <TabsTrigger value="jobs" data-testid={IDS.tabs.jobs} className="px-3 text-sm">
             <Archive />
-            All backups
+            {t('settings.backups.all')}
           </TabsTrigger>
         </TabsList>
 
@@ -117,12 +122,12 @@ export function BackupSettings() {
           <section data-testid={IDS.root} className="rounded-md border border-neutral-200">
             <SettingRow
               descriptionAsHint
-              title="Make backups"
-              description="Off pauses new backups and their announcement. A backup already made is still brought to the shop folder."
+              title={t('settings.backups.enabled.title')}
+              description={t('settings.backups.enabled.text')}
             >
               <Switch
                 data-testid={IDS.enabled}
-                aria-label="Make backups"
+                aria-label={t('settings.backups.enabled.title')}
                 checked={settings?.enabled ?? false}
                 disabled={!settings || isSaving('enabled')}
                 onCheckedChange={checked => void save({ enabled: checked })}
@@ -130,109 +135,108 @@ export function BackupSettings() {
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Back up every (days)"
-              description="A new backup is made once the newest one is this many days old."
+              title={t('settings.backups.interval.title')}
+              description={t('settings.backups.interval.text')}
             >
-              {numberField('dump_interval_days', IDS.dumpIntervalDays, 'Make a backup every so many days', MAX_DAYS)}
+              {numberField('dump_interval_days', IDS.dumpIntervalDays, t('settings.backups.interval.field'), MAX_DAYS)}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Wait for a started backup (minutes)"
-              description="How long no new backup is started while one that was started has not finished or reported a failure. A backup normally takes under an hour."
+              title={t('settings.backups.startWait.title')}
+              description={t('settings.backups.startWait.text')}
             >
               {numberField(
                 'start_wait_minutes',
                 IDS.startWaitMinutes,
-                'Wait so many minutes for a started backup before starting another',
+                t('settings.backups.startWait.field'),
                 MAX_MINUTES,
               )}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Claim holds for (minutes)"
-              description="How long a computer that took a backup has to bring it to the shop folder before another may try. Fixed when it is taken."
+              title={t('settings.backups.claim.title')}
+              description={t('settings.backups.claim.text')}
             >
-              {numberField('lease_minutes', IDS.leaseMinutes, 'A claim on a backup holds for so many minutes', MAX_MINUTES)}
+              {numberField('lease_minutes', IDS.leaseMinutes, t('settings.backups.claim.field'), MAX_MINUTES)}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Announce again after (minutes)"
-              description="How long a backup may wait untaken before the running computers are asked again."
+              title={t('settings.backups.reannounce.title')}
+              description={t('settings.backups.reannounce.text')}
             >
               {numberField(
                 'reannounce_minutes',
                 IDS.reannounceMinutes,
-                'Announce a waiting backup again after so many minutes',
+                t('settings.backups.reannounce.field'),
                 MAX_MINUTES,
               )}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Keep the online copy for (days after delivery)"
-              description="How long a backup stays in online storage once it has reached the shop folder. The copy in the shop folder has its own keep, below."
+              title={t('settings.backups.onlineCopy.title')}
+              description={t('settings.backups.onlineCopy.text')}
             >
               {numberField(
                 'holding_retention_days',
                 IDS.holdingRetentionDays,
-                'Keep the online copy for so many days after delivery',
+                t('settings.backups.onlineCopy.field'),
                 MAX_DAYS,
               )}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Warn when undelivered for (days)"
-              description="A mail goes out when a backup has not reached the shop folder for this many days."
+              title={t('settings.backups.undeliveredAlert.title')}
+              description={t('settings.backups.undeliveredAlert.text')}
             >
               {numberField(
                 'undelivered_alert_days',
                 IDS.undeliveredAlertDays,
-                'Warn when a backup is undelivered for so many days',
+                t('settings.backups.undeliveredAlert.field'),
                 MAX_DAYS,
               )}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Warn when no backup for (days)"
-              description="A mail goes out when no new backup has been made for this many days."
+              title={t('settings.backups.missingAlert.title')}
+              description={t('settings.backups.missingAlert.text')}
             >
               {numberField(
                 'missing_backup_alert_days',
                 IDS.missingBackupAlertDays,
-                'Warn when no backup has been made for so many days',
+                t('settings.backups.missingAlert.field'),
                 MAX_DAYS,
               )}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Keep backups in the shop folder for (days)"
-              description="How long after it was made a backup is deleted from the shop folder. The last backup of each month is kept longer, and the newest one always stays."
+              title={t('settings.backups.shopCopy.title')}
+              description={t('settings.backups.shopCopy.text')}
             >
               {numberField(
                 'weekly_retention_days',
                 IDS.weeklyRetentionDays,
-                'Keep a backup in the shop folder for so many days',
+                t('settings.backups.shopCopy.field'),
                 MAX_DAYS,
               )}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Keep each month's last backup for (years)"
-              description="How long the last backup of a month stays in the shop folder before it is deleted too."
+              title={t('settings.backups.monthlyCopy.title')}
+              description={t('settings.backups.monthlyCopy.text')}
             >
               {numberField(
                 'monthly_retention_years',
                 IDS.monthlyRetentionYears,
-                'Keep the last backup of a month for so many years',
+                t('settings.backups.monthlyCopy.field'),
                 MAX_YEARS,
               )}
             </SettingRow>
             {/* A group heading, not a setting: the button only fills in the three fields under it. */}
             <div className="flex items-center justify-between gap-6 border-b border-neutral-200 bg-neutral-50 px-4 py-2">
               <div className="flex items-center gap-1.5">
-                <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">Shop folder</h3>
-                <InfoHint label="Shop folder">
-                  The folder on the shop's share that backups are brought to, in three parts. Pick the folder to fill
-                  them all in at once, or type them by hand.
+                <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">{t('settings.backups.shopFolder.title')}</h3>
+                <InfoHint label={t('settings.backups.shopFolder.title')}>
+                  {t('settings.backups.shopFolder.text')}
                 </InfoHint>
               </div>
               <Button
@@ -244,29 +248,29 @@ export function BackupSettings() {
                 onClick={() => void browseShare()}
               >
                 <FolderSearch />
-                Fill in from a folder…
+                {t('settings.backups.shopFolder.browse')}
               </Button>
             </div>
             <SettingRow
               descriptionAsHint
-              title="Server"
-              description="The file server the shop folder is on. While server, share or folder is empty, no computer brings backups in."
+              title={t('settings.backups.server.title')}
+              description={t('settings.backups.server.text')}
             >
-              {shareField('share_server', IDS.shareServer, 'Server of the shop folder', 'Server')}
+              {shareField('share_server', IDS.shareServer, t('settings.backups.server.field'), t('settings.backups.server.title'))}
             </SettingRow>
-            <SettingRow descriptionAsHint title="Share" description="The shared drive on that server.">
-              {shareField('share_name', IDS.shareName, 'Share of the shop folder', 'Server A-Z')}
+            <SettingRow descriptionAsHint title={t('settings.backups.share.title')} description={t('settings.backups.share.text')}>
+              {shareField('share_name', IDS.shareName, t('settings.backups.share.field'), t('settings.backups.share.example'))}
             </SettingRow>
             <SettingRow
               descriptionAsHint
-              title="Folder"
-              description="The app's folder on that share. Backups go in its Backups subfolder, created when missing."
+              title={t('settings.backups.folder.title')}
+              description={t('settings.backups.folder.text')}
             >
-              {shareField('share_folder', IDS.shareFolder, 'Folder of the app on the share', 'Print And More')}
+              {shareField('share_folder', IDS.shareFolder, t('settings.backups.folder.field'), 'Print And More')}
             </SettingRow>
           </section>
 
-          <h2>This computer</h2>
+          <h2>{t('settings.backups.computer.title')}</h2>
           <ThisMachine settings={settings ?? null} />
         </TabsContent>
 
@@ -279,14 +283,11 @@ export function BackupSettings() {
   )
 }
 
-const STATE_LABELS: Record<BackupJob['state'], string> = {
-  WAITING: 'Waiting',
-  TAKEN: 'Being delivered',
-  DELIVERED: 'Delivered',
-}
+/** The states a backup goes through (the check on `backup_jobs.state`). */
+type BackupJobState = 'WAITING' | 'TAKEN' | 'DELIVERED'
 
-/** Bytes in the unit a person reads: "820 KB", "1.8 MB", "2.4 GB". */
-function formatSize(bytes: number): string {
+/** Bytes in the unit a person reads: "820 KB", "1.8 MB" ("1,8 MB" in German), "2.4 GB". */
+function formatSize(bytes: number, language: AppLanguage): string {
   const units = ['B', 'KB', 'MB', 'GB']
   let value = bytes
   let unit = 0
@@ -294,7 +295,13 @@ function formatSize(bytes: number): string {
     value /= 1000
     unit += 1
   }
-  return `${unit === 0 || value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`
+  const digits = unit === 0 || value >= 10 ? 0 : 1
+  const number = new Intl.NumberFormat(DATE_STYLES[language].numeric, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    useGrouping: false,
+  })
+  return `${number.format(value)} ${units[unit]}`
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -317,6 +324,7 @@ function madeMoreThan(job: BackupJob, days: number, now: number): boolean {
  * past `missing_backup_alert_days`.
  */
 function BackupJobList({ settings }: { settings: BackupSettingsRow | null }) {
+  const { t } = useWording()
   // The ages are judged as of the list's last fetch, which every change to a job triggers.
   const { data, isLoading, dataUpdatedAt: now, hasNextPage, isFetchingNextPage, fetchNextPage } = useBackupJobs()
   const jobs = data?.pages.flat()
@@ -340,23 +348,23 @@ function BackupJobList({ settings }: { settings: BackupSettingsRow | null }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Week</TableHead>
-            <TableHead>Made</TableHead>
-            <TableHead>Size</TableHead>
-            <TableHead>State</TableHead>
-            <TableHead>Taken by</TableHead>
-            <TableHead>Delivered</TableHead>
-            <TableHead>Failed tries</TableHead>
-            <TableHead>Last error</TableHead>
-            <TableHead>Online copy</TableHead>
-            <TableHead className="pr-4">Shop folder copy</TableHead>
+            <TableHead className="pl-4">{t('settings.backups.list.week')}</TableHead>
+            <TableHead>{t('settings.backups.list.made')}</TableHead>
+            <TableHead>{t('settings.backups.list.size')}</TableHead>
+            <TableHead>{t('settings.backups.list.state')}</TableHead>
+            <TableHead>{t('settings.backups.list.takenBy')}</TableHead>
+            <TableHead>{t('settings.backups.list.delivered')}</TableHead>
+            <TableHead>{t('settings.backups.list.failedTries')}</TableHead>
+            <TableHead>{t('settings.backups.list.lastError')}</TableHead>
+            <TableHead>{t('settings.backups.list.onlineCopy')}</TableHead>
+            <TableHead className="pr-4">{t('settings.backups.list.shopFolderCopy')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {!isLoading && jobs?.length === 0 && (
             <TableRow>
               <TableCell data-testid={JOB_IDS.empty} colSpan={10} className="pl-4 text-neutral-500">
-                No backup has been made yet.
+                {t('settings.backups.list.empty')}
               </TableCell>
             </TableRow>
           )}
@@ -381,7 +389,7 @@ function BackupJobList({ settings }: { settings: BackupSettingsRow | null }) {
         </TableBody>
       </Table>
       {hasNextPage && <div ref={setSentinel} aria-hidden className="h-px" />}
-      {isFetchingNextPage && <p className="px-4 py-2 text-xs text-neutral-500">Loading more backups…</p>}
+      {isFetchingNextPage && <p className="px-4 py-2 text-xs text-neutral-500">{t('settings.backups.list.loadingMore')}</p>}
     </section>
   )
 }
@@ -399,6 +407,9 @@ function BackupJobRow({
   /** The newest job, made longer ago than the missing-backup alert threshold: the next one is overdue. */
   isMissingNext: boolean
 }) {
+  const wording = useWording()
+  const { t } = wording
+  const lastError = job.last_error === null ? '' : backupFailureMessage(t, job.last_error)
   const isPurged = job.purged_at !== null
   const isRemoved = job.removed_at !== null
   const days = daysSinceMade(job, now)
@@ -406,50 +417,50 @@ function BackupJobRow({
     <TableRow data-testid={JOB_IDS.row} data-job-id={job.id} data-state={job.state}>
       <TableCell className="pl-4 font-medium">{job.period}</TableCell>
       <TableCell>
-        {formatDateTimeHuman(job.created_at)}
+        {formatDateTimeHuman(job.created_at, wording)}
         {isMissingNext && (
           <span data-testid={JOB_IDS.rowMissingFlag} data-days={days} className="block text-xs font-medium text-red-600">
-            No backup for {days} days
+            {t('settings.backups.list.missing', { count: days })}
           </span>
         )}
       </TableCell>
-      <TableCell>{formatSize(job.size_bytes)}</TableCell>
+      <TableCell>{formatSize(job.size_bytes, wording.language)}</TableCell>
       <TableCell>
-        {STATE_LABELS[job.state as BackupJob['state']] ?? job.state}
+        {t(`settings.backups.state.${job.state as BackupJobState}`)}
         {isUndelivered && (
           <span data-testid={JOB_IDS.rowUndeliveredFlag} data-days={days} className="block text-xs font-medium text-red-600">
-            Undelivered for {days} days
+            {t('settings.backups.list.undelivered', { count: days })}
           </span>
         )}
       </TableCell>
       <TableCell>
         <span data-testid={JOB_IDS.rowTakenBy}>{job.claimed_by_machine ?? ''}</span>
         {job.state === 'TAKEN' && job.lease_until && (
-          <span className="block text-xs text-neutral-500">until {formatDateTimeHuman(job.lease_until)}</span>
+          <span className="block text-xs text-neutral-500">{t('settings.backups.list.until', { datetime: formatDateTimeHuman(job.lease_until, wording) })}</span>
         )}
       </TableCell>
       <TableCell>
         <span data-testid={JOB_IDS.rowDeliveredBy}>{job.delivered_by_machine ?? ''}</span>
         {job.delivered_at && (
-          <span className="block text-xs text-neutral-500">{formatDateTimeHuman(job.delivered_at)}</span>
+          <span className="block text-xs text-neutral-500">{formatDateTimeHuman(job.delivered_at, wording)}</span>
         )}
       </TableCell>
       <TableCell data-testid={JOB_IDS.rowAttempts} data-value={job.attempts}>
         {job.attempts}
       </TableCell>
-      <TableCell data-testid={JOB_IDS.rowLastError} className="max-w-64 truncate" title={job.last_error ?? undefined}>
-        {job.last_error ?? ''}
+      <TableCell data-testid={JOB_IDS.rowLastError} className="max-w-64 truncate" title={lastError || undefined}>
+        {lastError}
       </TableCell>
       <TableCell data-testid={JOB_IDS.rowHoldingCopy} data-purged={isPurged}>
-        {isPurged ? `Deleted ${formatDateTimeHuman(job.purged_at!)}` : 'Kept'}
+        {isPurged ? t('settings.backups.list.deletedAt', { datetime: formatDateTimeHuman(job.purged_at!, wording) }) : t('settings.backups.list.kept')}
       </TableCell>
       <TableCell
         data-testid={JOB_IDS.rowShopCopy}
         data-removed={job.state === 'DELIVERED' ? isRemoved : undefined}
         className="pr-4"
       >
-        {job.state === 'DELIVERED' && (isRemoved ? `Deleted ${formatDateTimeHuman(job.removed_at!)}` : 'Kept')}
-        {isRemoved && <span className="block text-xs text-neutral-500">by {job.removed_by_machine}</span>}
+        {job.state === 'DELIVERED' && (isRemoved ? t('settings.backups.list.deletedAt', { datetime: formatDateTimeHuman(job.removed_at!, wording) }) : t('settings.backups.list.kept'))}
+        {isRemoved && <span className="block text-xs text-neutral-500">{t('settings.backups.list.deletedBy', { computer: job.removed_by_machine ?? '' })}</span>}
       </TableCell>
     </TableRow>
   )
@@ -460,12 +471,13 @@ function ThisMachine({ settings }: { settings: BackupSettingsRow | null }) {
   const share = settings
     ? { server: settings.share_server, share: settings.share_name, folder: settings.share_folder }
     : null
+  const { t } = useWording()
   const { data } = useBackupMachine(share)
 
   if (!window.pam) {
     return (
       <section data-testid={MACHINE_IDS.root} className="rounded-md border border-neutral-200 px-4 py-3 text-neutral-500">
-        Only the desktop app brings backups to the shop folder.
+        {t('settings.backups.computer.desktopOnly')}
       </section>
     )
   }
@@ -473,25 +485,25 @@ function ThisMachine({ settings }: { settings: BackupSettingsRow | null }) {
   const reachable = data?.folder.reachable ?? false
   return (
     <section data-testid={MACHINE_IDS.root} className="rounded-md border border-neutral-200">
-      <SettingRow descriptionAsHint title="Name" description="How this computer appears under All backups when it takes a backup.">
+      <SettingRow descriptionAsHint title={t('shared.field.name')} description={t('settings.backups.computer.nameText')}>
         <span data-testid={MACHINE_IDS.name} className="font-medium">
           {data?.machine ?? '…'}
         </span>
       </SettingRow>
-      <SettingRow descriptionAsHint title="Shop folder" description="Whether this computer can bring backups in right now.">
+      <SettingRow descriptionAsHint title={t('settings.backups.shopFolder.title')} description={t('settings.backups.computer.shopFolderText')}>
         <div className="min-w-0 text-right">
           <span
             data-testid={MACHINE_IDS.status}
             data-reachable={reachable}
             className={cn('font-medium', reachable ? 'text-green-700' : 'text-neutral-500')}
           >
-            {data ? (reachable ? 'Reachable' : 'Not reachable') : '…'}
+            {data ? t(reachable ? 'settings.backups.computer.reachable' : 'settings.backups.computer.notReachable') : '…'}
           </span>
           {/* Why it cannot be reached is the thing to act on, so it stays in view rather than behind the hint. */}
-          {data && !data.folder.reachable && <p className="text-xs text-neutral-500">{data.folder.reason}</p>}
+          {data && !data.folder.reachable && <p className="text-xs text-neutral-500">{desktopFailureMessage(t, data.folder)}</p>}
         </div>
       </SettingRow>
-      <SettingRow descriptionAsHint title="Folder" description="Where backups go on this computer.">
+      <SettingRow descriptionAsHint title={t('settings.backups.folder.title')} description={t('settings.backups.computer.folderText')}>
         <span data-testid={MACHINE_IDS.path} className="font-mono text-xs break-all">
           {data?.folder.path ?? '—'}
         </span>

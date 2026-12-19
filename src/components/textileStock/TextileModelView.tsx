@@ -3,6 +3,7 @@ import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import { useTextileVariantsByModel, useUpdateTextileModel } from '../../queries/textileStockQueries'
 import { stockInputClass } from '../stock/stockShared'
@@ -15,13 +16,15 @@ import { failureMessage } from '../../lib/failureMessage'
 
 type EditableFieldProps = {
   label: string
+  /** Names the pencil: "Edit name". */
+  editLabel: string
   value: string | null
   onSave: (value: string | null) => void
   required?: boolean
 }
 
 /** Read-only value with a pencil that switches to an in-place input. */
-function EditableField({ label, value, onSave, required = false }: EditableFieldProps) {
+function EditableField({ label, editLabel, value, onSave, required = false }: EditableFieldProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
 
@@ -61,8 +64,8 @@ function EditableField({ label, value, onSave, required = false }: EditableField
               setEditing(true)
             }}
             className="shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
-            title={`Edit ${label.toLowerCase()}`}
-            aria-label={`Edit ${label.toLowerCase()}`}
+            title={editLabel}
+            aria-label={editLabel}
           >
             <Pencil className="size-3" />
           </button>
@@ -84,6 +87,7 @@ type TextileModelViewProps = {
  * stock operations live on the Stock tab; variant creation is a dialog.
  */
 export function TextileModelView({ model, breadcrumb, onBack }: TextileModelViewProps) {
+  const { t } = useWording()
   const { showError } = useToast()
   const { setVariantIdForDetail } = useTextileStockUi()
   const variantsQuery = useTextileVariantsByModel(model.id)
@@ -97,7 +101,7 @@ export function TextileModelView({ model, breadcrumb, onBack }: TextileModelView
   const saveField = (patch: Partial<TextileModelRow>): void => {
     updateModel.mutate(
       { modelId: model.id, patch },
-      { onError: error => showError(failureMessage(error, 'Model could not be saved')) },
+      { onError: error => showError(failureMessage(error, t('textileStock.model.notSaved'))) },
     )
   }
 
@@ -106,25 +110,28 @@ export function TextileModelView({ model, breadcrumb, onBack }: TextileModelView
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" size="sm" onClick={onBack}>
           <ArrowLeft />
-          Models
+          {t('textileStock.model.list')}
         </Button>
         <TextileBreadcrumb segments={breadcrumb} />
       </div>
 
       <div className="mb-4 grid grid-cols-1 gap-1.5 rounded-lg border border-border p-3 desktop:grid-cols-2">
         <EditableField
-          label="Name"
+          label={t('shared.field.name')}
+          editLabel={t('textileStock.model.editName')}
           value={model.name}
           required
           onSave={value => saveField({ name: value ?? model.name })}
         />
         <EditableField
-          label="Article number"
+          label={t('stock.field.articleNumber')}
+          editLabel={t('textileStock.model.editArticleNumber')}
           value={model.article_number}
           onSave={value => saveField({ article_number: value })}
         />
         <EditableField
-          label="Description"
+          label={t('textileStock.description')}
+          editLabel={t('textileStock.model.editDescription')}
           value={model.description}
           onSave={value => saveField({ description: value })}
         />
@@ -134,35 +141,34 @@ export function TextileModelView({ model, breadcrumb, onBack }: TextileModelView
             checked={model.is_active}
             onChange={event => saveField({ is_active: event.target.checked })}
           />
-          Active
+          {t('textileStock.active')}
         </label>
       </div>
 
       <div className="mb-2.5">
         <Button type="button" onClick={() => setCreatorOpen(true)}>
-          + Add variants
+          {t('textileStock.variant.add')}
         </Button>
       </div>
 
-      {variantsQuery.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+      {variantsQuery.isLoading && <p className="text-sm text-muted-foreground">{t('shared.loading')}</p>}
       {!variantsQuery.isLoading && (
         <div className="overflow-hidden rounded-lg border">
           <Table className="text-sm">
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Colour</TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Colour code</TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Size</TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Samples</TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Actions</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('stock.field.color')}</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('textileStock.variant.colorCode')}</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('stock.field.size')}</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('textileStock.samples')}</TableHead>
+                <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t('textileStock.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {variants.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="px-3 py-4 text-center text-sm text-muted-foreground">
-                    No variants yet — this model stays invisible to the stock list until colours
-                    and sizes are added.
+                    {t('textileStock.variant.none')}
                   </TableCell>
                 </TableRow>
               )}
@@ -179,7 +185,7 @@ export function TextileModelView({ model, breadcrumb, onBack }: TextileModelView
                       type="button"
                       className="cursor-pointer font-medium hover:underline"
                       onClick={() => setVariantIdForDetail(variant.id)}
-                      aria-label={`Open variant ${variant.color} ${variant.size}`}
+                      aria-label={t('textileStock.variant.openNamed', { color: variant.color, size: variant.size })}
                     >
                       {variant.color}
                     </button>
@@ -208,8 +214,8 @@ export function TextileModelView({ model, breadcrumb, onBack }: TextileModelView
                         variant="ghost"
                         size="icon-sm"
                         className="text-blue-600 hover:bg-transparent hover:text-blue-800"
-                        title="Edit"
-                        aria-label={`Edit variant ${variant.color} ${variant.size}`}
+                        title={t('shared.action.edit')}
+                        aria-label={t('textileStock.variant.editNamed', { color: variant.color, size: variant.size })}
                         onClick={event => {
                           event.stopPropagation()
                           setVariantIdForDetail(variant.id)
@@ -222,8 +228,8 @@ export function TextileModelView({ model, breadcrumb, onBack }: TextileModelView
                         variant="ghost"
                         size="icon-sm"
                         className="text-red-600 hover:bg-transparent hover:text-red-800"
-                        title="Delete"
-                        aria-label={`Delete variant ${variant.color} ${variant.size}`}
+                        title={t('shared.action.delete')}
+                        aria-label={t('textileStock.variant.deleteNamed', { color: variant.color, size: variant.size })}
                         onClick={event => {
                           event.stopPropagation()
                           void deleteVariantFlow(variant, variants.length)

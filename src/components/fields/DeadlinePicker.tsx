@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { format, parse, startOfToday } from 'date-fns'
 import { CalendarIcon, ChevronsUpDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { DATE_STYLES } from '../../i18n/languages'
+import { useWording } from '../../i18n/useWording'
+import { formatDateLong } from '../../lib/formatDate'
 import { Button } from '../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Calendar } from '../ui/calendar'
@@ -21,8 +24,9 @@ type DeadlinePickerProps = {
 
 export function DeadlinePicker({ value, onChange, disabled = false, label, testId, calendarTestId }: DeadlinePickerProps) {
   const [open, setOpen] = useState(false)
+  const { t, language } = useWording()
   const selectedDate = value ? parse(value, 'yyyy-MM-dd', new Date()) : undefined
-  const triggerLabel = selectedDate ? format(selectedDate, 'PPP') : 'No deadline'
+  const triggerLabel = selectedDate ? formatDateLong(selectedDate, language) : t('shared.deadline.none')
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -31,8 +35,8 @@ export function DeadlinePicker({ value, onChange, disabled = false, label, testI
         <Button
           variant="combobox"
           size="sm"
-          title="Deadline"
-          aria-label="Deadline"
+          title={t('glossary.term.deadline')}
+          aria-label={t('glossary.term.deadline')}
           data-testid={testId}
           data-value={value || undefined}
           disabled={disabled}
@@ -49,6 +53,7 @@ export function DeadlinePicker({ value, onChange, disabled = false, label, testI
       <PopoverContent align="start" className="w-auto p-0" data-testid={calendarTestId}>
         <Calendar
           mode="single"
+          locale={DATE_STYLES[language].locale}
           // Clicking the selected day keeps it: a deadline cannot be cleared.
           required
           selected={selectedDate}

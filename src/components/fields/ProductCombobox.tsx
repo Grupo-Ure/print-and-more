@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { departmentIcon } from '../../lib/departmentIcons'
-import { PRODUCT_TYPE_LABELS } from '../../lib/productTypeLabels'
+import { useWording } from '../../i18n/useWording'
+import { productTypeLabel } from '../../lib/productTypeLabels'
 import { shortProductNumber } from '../../lib/productShared'
 import type { LoadedProduct } from '../../types/product'
 import { Button } from '../ui/button'
@@ -25,8 +27,8 @@ type ProductComboboxProps = {
 }
 
 /** "ST-04 · Stand stamp" — the short number and what the product is. */
-function productLabel(product: LoadedProduct): string {
-  return `${shortProductNumber(product.product_number)} · ${PRODUCT_TYPE_LABELS[product.type] ?? product.type}`
+function productLabel(t: TFunction, product: LoadedProduct): string {
+  return `${shortProductNumber(product.product_number)} · ${productTypeLabel(t, product.type)}`
 }
 
 /**
@@ -38,11 +40,13 @@ export function ProductCombobox({
   products,
   value,
   onChange,
-  emptyLabel = 'All products',
+  emptyLabel,
   testId,
   emptyOptionTestId,
   optionTestId,
 }: ProductComboboxProps) {
+  const { t } = useWording()
+  const emptyText = emptyLabel ?? t('shared.productPicker.all')
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
 
@@ -51,8 +55,8 @@ export function ProductCombobox({
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase()
     if (!needle) return products
-    return products.filter(product => productLabel(product).toLowerCase().includes(needle))
-  }, [products, search])
+    return products.filter(product => productLabel(t, product).toLowerCase().includes(needle))
+  }, [products, search, t])
 
   const pick = (productId: string | null) => {
     setOpen(false)
@@ -77,7 +81,7 @@ export function ProductCombobox({
           size="sm"
           role="combobox"
           aria-expanded={open}
-          aria-label="Product"
+          aria-label={t('glossary.term.product')}
           data-testid={testId}
           data-value={value ?? undefined}
           className="w-44 justify-between"
@@ -86,7 +90,7 @@ export function ProductCombobox({
             {selected && SelectedIcon && (
               <SelectedIcon className={cn('size-4 shrink-0', departmentIcon(selected.department).colorClassName)} />
             )}
-            <span className="truncate">{selected ? productLabel(selected) : emptyLabel}</span>
+            <span className="truncate">{selected ? productLabel(t, selected) : emptyText}</span>
           </span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
@@ -94,7 +98,7 @@ export function ProductCombobox({
       <PopoverContent align="start" className="w-56 min-w-70 p-4">
         <Input
           autoFocus
-          placeholder="Search product…"
+          placeholder={t('shared.productPicker.search')}
           className="mb-1 h-10 text-base outline-primary!"
           value={search}
           onChange={e => setSearch(e.target.value)}
@@ -106,7 +110,7 @@ export function ProductCombobox({
             className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-primary/10"
             onClick={() => pick(null)}
           >
-            <p>{emptyLabel}</p>
+            <p>{emptyText}</p>
             {value === null && <Check className="ml-auto size-4" />}
           </button>
           {filtered.map(product => {
@@ -124,12 +128,12 @@ export function ProductCombobox({
                 onClick={() => pick(product.id)}
               >
                 <Icon className={cn('size-4 shrink-0', colorClassName)} />
-                <p className="truncate">{productLabel(product)}</p>
+                <p className="truncate">{productLabel(t, product)}</p>
                 {product.id === value && <Check className="ml-auto size-4 shrink-0" />}
               </button>
             )
           })}
-          {filtered.length === 0 && <p className="px-2 py-1.5 text-sm text-muted-foreground">No products found</p>}
+          {filtered.length === 0 && <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('shared.productPicker.notFound')}</p>}
         </div>
       </PopoverContent>
     </Popover>

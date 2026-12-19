@@ -1,4 +1,5 @@
 import Handlebars from 'handlebars'
+import type { TFunction } from 'i18next'
 
 /**
  * Why a mail's wording (`email_settings.subject` / `.body`) cannot be saved.
@@ -60,16 +61,19 @@ export function checkWording(text: string, placeholders: readonly string[]): Wor
   return { ok: true }
 }
 
+/** How a placeholder is written, as the messages show it. */
+const SLOT_EXAMPLE = '{{name}}'
+
 /** What the wording dialog says about a problem. */
-export function wordingProblemMessage(problem: WordingProblem): string {
+export function wordingProblemMessage(t: TFunction, problem: WordingProblem): string {
   switch (problem.kind) {
     case 'blank':
-      return 'This field cannot be empty.'
+      return t('settings.emailWording.problem.blank')
     case 'unparsable':
-      return 'The braces do not match up. Use a placeholder as {{name}}, with two braces on each side.'
+      return t('settings.emailWording.problem.unparsable', { slot: SLOT_EXAMPLE })
     case 'not_a_slot':
-      return `${problem.source} is not a placeholder. Only {{name}} with one of this mail's placeholders may stand in braces.`
+      return t('settings.emailWording.problem.notASlot', { source: problem.source, slot: SLOT_EXAMPLE })
     case 'unknown_slot':
-      return `This mail has no placeholder {{${problem.name}}}.`
+      return t('settings.emailWording.problem.unknownSlot', { slot: `{{${problem.name}}}` })
   }
 }

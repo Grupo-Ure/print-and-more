@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { RotateCcw } from 'lucide-react'
-import type { HistoryFeedFilter, HistoryFeedRow } from '../services/historyService'
+import type { HistoryFeedFilter, HistoryFeedRow, HistoryRecord } from '../services/historyService'
+import { useWording } from '../i18n/useWording'
 import { useHistoryFeed } from '../queries/historyQueries'
 import { useIsAdmin, useUsers } from '../queries/userQueries'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
@@ -23,7 +24,10 @@ import { TEST_IDS } from '@e2e/support/testIds'
 const IDS = TEST_IDS.historyPage
 const FILTER_IDS = IDS.filters
 
-const NO_FILTER: HistoryFeedFilter = { from: '', to: '', userId: null, event: null, record: null, productId: null }
+/** The filter as the page holds it: the record whole, so its picker can name it. */
+type PageFilter = HistoryFeedFilter & { record: HistoryRecord | null }
+
+const NO_FILTER: PageFilter = { from: '', to: '', userId: null, event: null, record: null, productId: null }
 
 /**
  * The whole history, for admins: every entry, whatever it concerns — the
@@ -34,18 +38,20 @@ const NO_FILTER: HistoryFeedFilter = { from: '', to: '', userId: null, event: nu
  * an order to admins; the gate here only spares an employee an empty page.
  */
 export function HistoryPage() {
+  const { t } = useWording()
   const { session, loading } = useSupabaseSession()
   const { isAdmin, isLoading: roleLoading } = useIsAdmin()
 
   if (loading) return null
   if (!session) return <Login />
   if (roleLoading) return null
-  if (!isAdmin) return <AccessDenied description="The history of every record requires an admin account." />
+  if (!isAdmin) return <AccessDenied description={t('history.adminOnly')} />
   return <HistoryFeed />
 }
 
 function HistoryFeed() {
-  const [filter, setFilter] = useState<HistoryFeedFilter>(NO_FILTER)
+  const { t } = useWording()
+  const [filter, setFilter] = useState<PageFilter>(NO_FILTER)
   const feed = useHistoryFeed(filter)
   const { data: users } = useUsers()
   const { navigate, setActiveOrder, openProductInOrders } = useNavigation()
@@ -61,8 +67,8 @@ function HistoryFeed() {
   }
 
   return (
-    <main data-testid={IDS.root} aria-label="History" className="flex h-full flex-col gap-3 p-3">
-      <FilterBar label="Filter the history">
+    <main data-testid={IDS.root} aria-label={t('glossary.term.history')} className="flex h-full flex-col gap-3 p-3">
+      <FilterBar label={t('history.filter')}>
         <DateRangeFilter
           from={filter.from}
           to={filter.to}
@@ -73,7 +79,7 @@ function HistoryFeed() {
         <EmployeeCombobox
           value={filter.userId}
           onChange={user => setFilter(prev => ({ ...prev, userId: user?.id ?? null }))}
-          emptyLabel="Everyone"
+          emptyLabel={t('history.everyone')}
           testId={FILTER_IDS.user}
           emptyOptionTestId={FILTER_IDS.userAll}
           userOptionTestId={FILTER_IDS.userOption}
@@ -104,19 +110,19 @@ function HistoryFeed() {
             onClick={() => setFilter(NO_FILTER)}
           >
             <RotateCcw />
-            Clear
+            {t('shared.action.clearFilter')}
           </Button>
         )}
       </FilterBar>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {feed.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-        {feed.isError && <p className="text-sm text-destructive">History could not be loaded</p>}
+        {feed.isLoading && <p className="text-sm text-muted-foreground">{t('shared.loading')}</p>}
+        {feed.isError && <p className="text-sm text-destructive">{t('history.notLoaded')}</p>}
         {feed.isSuccess && entries.length === 0 && !isFiltered && (
-          <p data-testid={IDS.empty} className="text-sm text-muted-foreground">No history entries yet</p>
+          <p data-testid={IDS.empty} className="text-sm text-muted-foreground">{t('history.empty')}</p>
         )}
         {feed.isSuccess && entries.length === 0 && isFiltered && (
-          <p data-testid={IDS.noMatch} className="text-sm text-muted-foreground">No entries match the filters</p>
+          <p data-testid={IDS.noMatch} className="text-sm text-muted-foreground">{t('history.noMatch')}</p>
         )}
         {entries.length > 0 && (
           <ul data-testid={IDS.list} className="divide-y divide-border">
@@ -151,25 +157,26 @@ function HistoryFeed() {
  * sentence names the product.
  */
 function EntryRecord({ entry, onOpenOrder }: { entry: HistoryFeedRow; onOpenOrder: (orderId: string) => void }) {
+  const { t } = useWording()
   const orderId = entry.order_id
   if (orderId && entry.orders) {
     return (
       <button
         type="button"
-        title="Open this order"
+        title={t('history.openOrder')}
         data-testid={IDS.record}
         data-record-kind="order"
         className="cursor-pointer font-medium text-sky-600 hover:underline dark:text-sky-400"
         onClick={() => onOpenOrder(orderId)}
       >
-        Order {entry.orders.order_number}
+        {t('history.record.order', { number: entry.orders.order_number })}
       </button>
     )
   }
   if (entry.customers) return <RecordText kind="customer">{entry.customers.name}</RecordText>
-  if (entry.stamp_model_id || entry.textile_variant_id) return <RecordText kind="stockItem">{stockItemLabel(entry)}</RecordText>
+  if (entry.stamp_model_id || entry.textile_variant_id) return <RecordText kind="stockItem">{stockItemLabel(t, entry)}</RecordText>
   if (entry.file_id) {
-    return <RecordText kind="file">{entry.files?.display_name ?? historyFileName(historyMeta(entry))}</RecordText>
+    return <RecordText kind="file">{entry.files?.display_name ?? historyFileName(t, historyMeta(entry))}</RecordText>
   }
   return null
 }

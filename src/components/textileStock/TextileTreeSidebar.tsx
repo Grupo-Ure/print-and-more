@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronRight, Pencil, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import {
   useTextileBrands,
@@ -28,11 +29,12 @@ const treeRowClass =
   'flex w-full min-w-0 items-center gap-1 rounded-md px-1 py-0.5 text-left text-sm hover:bg-muted'
 
 function ExpandChevron({ expanded, onToggle, label }: { expanded: boolean; onToggle: () => void; label: string }) {
+  const { t } = useWording()
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-label={`${expanded ? 'Collapse' : 'Expand'} ${label}`}
+      aria-label={t(expanded ? 'textileStock.tree.collapse' : 'textileStock.tree.expand', { name: label })}
       aria-expanded={expanded}
       className="w-4 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
     >
@@ -42,12 +44,13 @@ function ExpandChevron({ expanded, onToggle, label }: { expanded: boolean; onTog
 }
 
 function VariantLeafList({ modelId, onSelectVariant }: { modelId: string; onSelectVariant: (variantId: string) => void }) {
+  const { t } = useWording()
   const { variantIdForDetail } = useTextileStockUi()
   const variantsQuery = useTextileVariantsByModel(modelId)
   const variants = variantsQuery.data ?? []
 
-  if (variantsQuery.isLoading) return <p className="pl-10 text-xs opacity-70">Loading…</p>
-  if (!variants.length) return <p className="pl-10 text-xs italic text-muted-foreground">No variants yet</p>
+  if (variantsQuery.isLoading) return <p className="pl-10 text-xs opacity-70">{t('shared.loading')}</p>
+  if (!variants.length) return <p className="pl-10 text-xs italic text-muted-foreground">{t('textileStock.tree.noVariants')}</p>
 
   return (
     <ul className="m-0 list-none p-0">
@@ -71,6 +74,7 @@ function VariantLeafList({ modelId, onSelectVariant }: { modelId: string; onSele
 }
 
 function ModelTreeNode({ model }: { model: TextileModelRow }) {
+  const { t } = useWording()
   const {
     modelIdForVariants,
     variantIdForDetail,
@@ -104,7 +108,7 @@ function ModelTreeNode({ model }: { model: TextileModelRow }) {
           onClick={selectModel}
           aria-expanded={expanded}
           className={cn('min-w-0 flex-1 cursor-pointer truncate text-left', !model.is_active && 'opacity-60')}
-          title={model.is_active ? model.name : `${model.name} (inactive)`}
+          title={model.is_active ? model.name : t('textileStock.tree.inactive', { name: model.name })}
         >
           {model.name}
         </button>
@@ -115,11 +119,12 @@ function ModelTreeNode({ model }: { model: TextileModelRow }) {
 }
 
 function BrandModelList({ brandId }: { brandId: string }) {
+  const { t } = useWording()
   const modelsQuery = useTextileModelsByBrand(brandId)
   const models = modelsQuery.data ?? []
 
-  if (modelsQuery.isLoading) return <p className="pl-5 text-xs opacity-70">Loading…</p>
-  if (!models.length) return <p className="pl-5 text-xs italic text-muted-foreground">No models yet</p>
+  if (modelsQuery.isLoading) return <p className="pl-5 text-xs opacity-70">{t('shared.loading')}</p>
+  if (!models.length) return <p className="pl-5 text-xs italic text-muted-foreground">{t('textileStock.tree.noModels')}</p>
 
   return (
     <ul className="m-0 list-none p-0">
@@ -131,6 +136,7 @@ function BrandModelList({ brandId }: { brandId: string }) {
 }
 
 function BrandTreeNode({ brand }: { brand: BrandRow }) {
+  const { t } = useWording()
   const { showError } = useToast()
   const {
     brandIdForModels,
@@ -166,7 +172,7 @@ function BrandTreeNode({ brand }: { brand: BrandRow }) {
       { brandId: brand.id, patch: { name: trimmedName } },
       {
         onSuccess: () => setEditing(false),
-        onError: error => showError(failureMessage(error, 'Brand could not be renamed')),
+        onError: error => showError(failureMessage(error, t('textileStock.brand.notRenamed'))),
       },
     )
   }
@@ -185,7 +191,7 @@ function BrandTreeNode({ brand }: { brand: BrandRow }) {
               if (event.key === 'Enter') saveRename()
               if (event.key === 'Escape') setEditing(false)
             }}
-            aria-label={`Rename brand ${brand.name}`}
+            aria-label={t('textileStock.brand.renameNamed', { name: brand.name })}
             autoFocus
           />
         ) : (
@@ -195,7 +201,7 @@ function BrandTreeNode({ brand }: { brand: BrandRow }) {
               onClick={selectBrand}
               aria-expanded={expanded}
               className={cn('min-w-0 flex-1 cursor-pointer truncate text-left', !brand.is_active && 'opacity-60')}
-              title={brand.is_active ? brand.name : `${brand.name} (inactive)`}
+              title={brand.is_active ? brand.name : t('textileStock.tree.inactive', { name: brand.name })}
             >
               {brand.name}
             </button>
@@ -206,8 +212,8 @@ function BrandTreeNode({ brand }: { brand: BrandRow }) {
                 setEditName(brand.name)
               }}
               className="shrink-0 cursor-pointer text-muted-foreground opacity-0 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
-              title="Rename brand"
-              aria-label={`Rename brand ${brand.name}`}
+              title={t('textileStock.brand.rename')}
+              aria-label={t('textileStock.brand.renameNamed', { name: brand.name })}
             >
               <Pencil className="size-3" />
             </button>
@@ -221,23 +227,24 @@ function BrandTreeNode({ brand }: { brand: BrandRow }) {
 
 /** Brands ▸ models ▸ variants as a file-tree — the Models tab's local sidebar. */
 export function TextileTreeSidebar() {
+  const { t } = useWording()
   const brandsQuery = useTextileBrands()
   const { setBrandIdForModels, setModelIdForVariants, setVariantIdForDetail } = useTextileStockUi()
 
   const [creatorOpen, setCreatorOpen] = useState(false)
 
   return (
-    <nav aria-label="Textile catalog">
+    <nav aria-label={t('textileStock.tree.label')}>
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Catalog</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('glossary.term.catalog')}</span>
         <Button
           type="button"
           variant="ghost"
           size="icon-xs"
           onClick={() => void brandsQuery.refetch()}
           disabled={brandsQuery.isFetching}
-          title="Reload"
-          aria-label="Reload catalog"
+          title={t('textileStock.reload')}
+          aria-label={t('textileStock.tree.reload')}
         >
           <RefreshCw className={cn(brandsQuery.isFetching && 'animate-spin')} />
         </Button>
@@ -250,7 +257,7 @@ export function TextileTreeSidebar() {
         className="mb-1.5 w-full justify-start text-muted-foreground"
         onClick={() => setCreatorOpen(true)}
       >
-        + New brand
+        {t('textileStock.brand.add')}
       </Button>
 
       <TextileCreatorDialog
@@ -265,7 +272,7 @@ export function TextileTreeSidebar() {
         }}
       />
 
-      {brandsQuery.isLoading && <p className="text-sm opacity-75">Loading…</p>}
+      {brandsQuery.isLoading && <p className="text-sm opacity-75">{t('shared.loading')}</p>}
       <ul className="m-0 list-none p-0">
         {(brandsQuery.data ?? []).map(brand => (
           <BrandTreeNode key={brand.id} brand={brand} />

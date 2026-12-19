@@ -1,3 +1,4 @@
+import { useWording } from '../../i18n/useWording'
 import {
   useCustomerApprovalSettings,
   useUpdateCustomerApprovalSettings,
@@ -24,28 +25,29 @@ const MAX_RETENTION_DAYS = 3650
  * moment it is left.
  */
 export function ApprovalSettings() {
+  const { t } = useWording()
   const { showError } = useToast()
   const { data: settings } = useCustomerApprovalSettings()
   const updateSettings = useUpdateCustomerApprovalSettings()
 
   const save = (patch: CustomerApprovalSettingsPatch): Promise<unknown> =>
-    updateSettings.mutateAsync(patch).catch(error => showError(failureMessage(error, 'Approval setting could not be saved')))
+    updateSettings.mutateAsync(patch).catch(error => showError(failureMessage(error, t('settings.approval.notSaved'))))
 
   const isSaving = (setting: keyof CustomerApprovalSettingsPatch): boolean =>
     updateSettings.isPending && updateSettings.variables?.[setting] !== undefined
 
   return (
     <>
-      <h1>Customer approval</h1>
+      <h1>{t('settings.approval.title')}</h1>
 
       <section data-testid={IDS.root} className="rounded-md border border-neutral-200">
         <SettingRow
-          title="Link valid for (days)"
-          description="How long a customer may answer an approval request. The expiry is fixed when a request is sent, so a change applies to requests sent afterwards."
+          title={t('settings.approval.expiry.title')}
+          description={t('settings.approval.expiry.text')}
         >
           <WholeNumberField
             testId={IDS.expiryDays}
-            label="Approval link valid for so many days"
+            label={t('settings.approval.expiry.field')}
             value={settings?.expiry_days ?? null}
             min={1}
             max={MAX_EXPIRY_DAYS}
@@ -54,12 +56,12 @@ export function ApprovalSettings() {
           />
         </SettingRow>
         <SettingRow
-          title="Keep proofs for (days after billing)"
-          description="How long the copies of the files sent for approval are kept once the order is billed. The files on the network share are not touched."
+          title={t('settings.approval.retention.title')}
+          description={t('settings.approval.retention.text')}
         >
           <WholeNumberField
             testId={IDS.retentionDays}
-            label="Keep approval proofs for so many days after billing"
+            label={t('settings.approval.retention.field')}
             value={settings?.retention_days ?? null}
             min={1}
             max={MAX_RETENTION_DAYS}

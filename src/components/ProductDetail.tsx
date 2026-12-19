@@ -11,6 +11,7 @@ import { useStockAvailability } from '../queries/stockQueries'
 import { generateAndDownloadProductionSheet } from '../lib/pdf/productionSheet'
 import { useOrderById } from '../queries/orderQueries'
 import { useOrderSelection } from '../hooks/useOrderSelection'
+import { useWording } from '../i18n/useWording'
 import { departmentLabel } from '../lib/departmentLabels'
 import { isMissingAssignee } from '../lib/productShared'
 import { EmployeeCombobox } from './fields/EmployeeCombobox'
@@ -21,7 +22,7 @@ import { useToast } from './Toast'
 import { ProductBasicInfo } from './products/ProductBasicInfo'
 import type { FileRow } from '../services/fileService'
 import { StatusBadge } from './StatusBadge'
-import { PRODUCT_STATUS_META } from '../lib/statusLabels'
+import { PRODUCT_STATUS_META, productStatusLabel } from '../lib/statusLabels'
 import { ProductReleaseButton } from './ProductReleaseButton'
 import { ProductProductionBanner } from './ProductProductionBanner'
 import { Button } from './ui/button'
@@ -59,6 +60,7 @@ export function ProductDetail({
   const { data: fileAssignments = [] } = useProductFilesByOrderId(activeOrderId)
   // Only fetched for a STAMP/TEXTILE product in pre-press; empty otherwise.
   const { data: shortages = [] } = useStockAvailability(product)
+  const { t } = useWording()
   const { showError } = useToast()
   // Not reset on a product switch: stepping through the products keeps the same
   // tab open (e.g. checking every product's time logs in turn).
@@ -67,8 +69,8 @@ export function ProductDetail({
   if (!order || !product || !effectiveProduct) return null
 
   const handleDownloadPdf = async () => {
-    const ok = await generateAndDownloadProductionSheet(product.id, order.id)
-    if (!ok) showError('PDF could not be generated')
+    const ok = await generateAndDownloadProductionSheet(product.id, order.id, t)
+    if (!ok) showError(t('products.header.pdfFailed'))
   }
 
   // Any role may reassign a product; the database records the change (ASSIGNEE_CHANGED).
@@ -76,7 +78,7 @@ export function ProductDetail({
     if ((assignee?.id ?? null) === (product.assignee_id ?? null)) return
     setProductAssignee.mutate(
       { id: product.id, orderId: product.order_id, assigneeId: assignee?.id ?? null },
-      { onError: error => showError(failureMessage(error, 'Assignee could not be changed')) },
+      { onError: error => showError(failureMessage(error, t('products.header.assigneeFailed'))) },
     )
   }
 
@@ -112,17 +114,17 @@ export function ProductDetail({
     >
       {/* One row: what the product is and who has it on the left, what can be
           done with it on the right. It wraps only where the pane is too narrow. */}
-      <div aria-label="Product" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div aria-label={t('glossary.term.product')} className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 data-testid={IDS.title} className="flex items-baseline gap-2">
-          {departmentLabel(product.department)}
+          {departmentLabel(t, product.department)}
           <span>-</span>
           {product.product_number}
         </h1>
         <span data-testid={IDS.status} data-status={product.status} className="contents">
-          <StatusBadge meta={PRODUCT_STATUS_META[product.status]} />
+          <StatusBadge label={productStatusLabel(t, product.status)} meta={PRODUCT_STATUS_META[product.status]} />
         </span>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-muted-foreground">Assigned to</span>
+          <span className="text-[11px] font-medium text-muted-foreground">{t('products.header.assignedTo')}</span>
           <EmployeeCombobox
             // A fresh picker per product, so switching to an assigned product
             // does not play the settle meant for assigning this one.
@@ -139,7 +141,7 @@ export function ProductDetail({
               data-testid={IDS.assigneeHint}
               className="animate-in fade-in zoom-in-75 text-xs font-medium text-destructive"
             >
-              Assign this product
+              {t('products.header.assignHint')}
             </span>
           )}
         </div>
@@ -151,8 +153,8 @@ export function ProductDetail({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                title="More product actions"
-                aria-label="More product actions"
+                title={t('products.header.moreActions')}
+                aria-label={t('products.header.moreActions')}
                 data-testid={IDS.actionsMenu}
               >
                 <MoreVertical />
@@ -161,7 +163,7 @@ export function ProductDetail({
             <DropdownMenuContent align="end" className="w-auto min-w-44">
               <DropdownMenuItem data-testid={IDS.pdfButton} onSelect={() => void handleDownloadPdf()}>
                 <FileDown />
-                Download PDF
+                {t('products.header.downloadPdf')}
               </DropdownMenuItem>
               {removal.canDelete ? (
                 <DropdownMenuItem
@@ -171,7 +173,7 @@ export function ProductDetail({
                   onSelect={() => void removal.requestDelete()}
                 >
                   <Trash2 />
-                  Delete product
+                  {t('products.delete.confirm')}
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem
@@ -181,7 +183,7 @@ export function ProductDetail({
                   onSelect={() => void removal.requestCancel()}
                 >
                   <Ban />
-                  Cancel product
+                  {t('products.cancel.confirm')}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
@@ -192,22 +194,22 @@ export function ProductDetail({
       <Separator />
 
       <Tabs value={tab} onValueChange={value => setTab(value as ProductTab)} className="flex-1 gap-3">
-        <TabsList aria-label="Product sections">
+        <TabsList aria-label={t('products.header.tabs')}>
           <TabsTrigger value="basicInfo" data-testid={IDS.tabs.basicInfo} className="px-3 text-sm">
             <Package />
-            Basic info
+            {t('products.header.basicInfo')}
           </TabsTrigger>
           <TabsTrigger value="timeLogs" data-testid={IDS.tabs.timeLogs} className="px-3 text-sm">
             <Clock />
-            Time logs
+            {t('glossary.term.timeLogs')}
           </TabsTrigger>
           <TabsTrigger value="settings" data-testid={IDS.tabs.settings} className="px-3 text-sm">
             <SlidersHorizontal />
-            Settings
+            {t('glossary.term.settings')}
           </TabsTrigger>
           <TabsTrigger value="files" data-testid={IDS.tabs.files} className="px-3 text-sm">
             <Paperclip />
-            Files
+            {t('files.title')}
           </TabsTrigger>
         </TabsList>
 
@@ -244,7 +246,7 @@ export function ProductDetail({
 
         <TabsContent value="settings" className="flex flex-col gap-3">
           <p className="text-xs text-muted-foreground">
-            These settings override the order's settings for this product only.
+            {t('products.settings.intro')}
           </p>
           <ProductSettingsSection
             order={order}

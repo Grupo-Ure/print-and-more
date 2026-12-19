@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
+import './i18n'
 import App from './App.tsx'
 import { NavigationProvider } from './context/navigation.context'
 import { AppErrorFallback } from './components/AppErrorFallback'
@@ -33,7 +34,7 @@ createRoot(root, {
   onRecoverableError: Sentry.reactErrorHandler(),
 }).render(
   <StrictMode>
-    <Sentry.ErrorBoundary fallback={AppErrorFallback}>
+    <Sentry.ErrorBoundary fallback={crash => <AppErrorFallback {...crash} />}>
       <QueryClientProvider client={queryClient}>
         <NavigationProvider>
           <App />

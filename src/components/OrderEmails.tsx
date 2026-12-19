@@ -1,9 +1,13 @@
 import { useState, type ReactNode } from 'react'
+import type { TFunction } from 'i18next'
 import { Eye, RotateCcw } from 'lucide-react'
 import type { FailedEmailRow, QueuedEmailRow, SentEmailRow } from '../services/emailService'
 import { useFailedEmails, useQueuedEmails, useSentEmails } from '../queries/emailQueries'
 import { useProductsByOrderId } from '../queries/productQueries'
 import { emailTemplateLabel } from '../lib/emailTemplateLabels'
+import type { Wording } from '../i18n'
+import { fillSlots } from '../i18n/slots'
+import { useWording } from '../i18n/useWording'
 import { formatDateTimeHuman } from '../lib/formatDate'
 import { shortProductNumber } from '../lib/productShared'
 import { isInDateRange } from '../lib/dateRange'
@@ -37,6 +41,7 @@ export function OrderEmails({
   /** Shows the product on the order's Products tab; makes the product numbers links. */
   onOpenProduct?: (productId: string) => void
 }) {
+  const { t } = useWording()
   const queuedQuery = useQueuedEmails(orderId)
   const sentQuery = useSentEmails(orderId)
   const failedQuery = useFailedEmails(orderId)
@@ -67,14 +72,14 @@ export function OrderEmails({
   const productOf = (productId: string | null): EmailProduct | null => {
     if (!productId) return null
     const product = products.find(candidate => candidate.id === productId)
-    if (!product) return { id: null, label: 'Product' }
+    if (!product) return { id: null, label: t('glossary.term.product') }
     return { id: product.is_cancelled ? null : productId, label: shortProductNumber(product.product_number) }
   }
 
   return (
-    <section data-testid={IDS.root} aria-label="Order emails" className="flex h-full flex-col gap-3">
+    <section data-testid={IDS.root} aria-label={t('orders.emails.label')} className="flex h-full flex-col gap-3">
       {total > 0 && (
-        <FilterBar label="Filter the emails">
+        <FilterBar label={t('orders.emails.filter')}>
           <DateRangeFilter
             from={filter.from}
             to={filter.to}
@@ -100,28 +105,28 @@ export function OrderEmails({
               onClick={() => setFilter(NO_FILTER)}
             >
               <RotateCcw />
-              Clear
+              {t('shared.action.clearFilter')}
             </Button>
           )}
         </FilterBar>
       )}
 
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
-        {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-        {isError && <p className="text-sm text-destructive">Emails could not be loaded</p>}
+        {isLoading && <p className="text-sm text-muted-foreground">{t('shared.loading')}</p>}
+        {isError && <p className="text-sm text-destructive">{t('orders.emails.notLoaded')}</p>}
         {isEmpty && (
           <p data-testid={IDS.empty} className="text-sm text-muted-foreground">
-            No emails for this order yet
+            {t('orders.emails.empty')}
           </p>
         )}
         {noMatch && (
           <p data-testid={IDS.noMatch} className="text-sm text-muted-foreground">
-            No emails match the filters
+            {t('orders.emails.noMatch')}
           </p>
         )}
 
         {queued.length > 0 && (
-          <EmailGroup title="Waiting to go">
+          <EmailGroup title={t('orders.emails.waiting')}>
             {queued.map(email => (
               <QueuedEmailItem
                 key={email.msg_id}
@@ -134,7 +139,7 @@ export function OrderEmails({
         )}
 
         {failed.length > 0 && (
-          <EmailGroup title="Failed">
+          <EmailGroup title={t('orders.emails.failed')}>
             {failed.map(email => (
               <FailedEmailItem
                 key={email.id}
@@ -147,7 +152,7 @@ export function OrderEmails({
         )}
 
         {sent.length > 0 && (
-          <EmailGroup title="Sent">
+          <EmailGroup title={t('orders.emails.sent')}>
             {sent.map(email => (
               <SentEmailItem
                 key={email.id}
@@ -202,12 +207,13 @@ type EmailLineProps = EmailProductProps & {
  * quote, the recipient highlighted, and the detail last. Truncates with the full line in the tooltip.
  */
 function EmailLine({ time, template, product, onOpenProduct, subject, recipient, detail, alert = false }: EmailLineProps) {
-  const label = emailTemplateLabel(template)
+  const { t } = useWording()
+  const label = emailTemplateLabel(t, template)
   const plain = [
     `${time} — ${label}`,
     product && ` (${product.label})`,
-    subject && ` “${subject}”`,
-    recipient && ` to ${recipient}`,
+    subject && ` ${t('shared.log.quote', { text: subject })}`,
+    recipient && ` ${t('orders.emails.to', { recipient })}`,
     detail && ` — ${detail}`,
   ]
     .filter(Boolean)
@@ -233,8 +239,14 @@ function EmailLine({ time, template, product, onOpenProduct, subject, recipient,
       )}
       {recipient && (
         <>
-          {' to '}
-          <span className="font-medium text-pink-800">{recipient}</span>
+          {' '}
+          {fillSlots(slots => t('orders.emails.to', slots), {
+            recipient: (
+              <span key="recipient" className="font-medium text-pink-800">
+                {recipient}
+              </span>
+            ),
+          })}
         </>
       )}
       {detail && <span className={alert ? 'text-destructive' : 'text-muted-foreground'}> — {detail}</span>}
@@ -242,18 +254,21 @@ function EmailLine({ time, template, product, onOpenProduct, subject, recipient,
   )
 }
 
-function queuedTime(email: QueuedEmailRow): string {
+function queuedTime(email: QueuedEmailRow, wording: Wording): string {
   const isDue = new Date(email.due_at).getTime() <= Date.now()
-  return isDue ? 'Due now' : `Due ${formatDateTimeHuman(email.due_at)}`
+  return isDue
+    ? wording.t('orders.emails.dueNow')
+    : wording.t('orders.emails.due', { datetime: formatDateTimeHuman(email.due_at, wording) })
 }
 
 function QueuedEmailItem({ email, ...productProps }: EmailProductProps & { email: QueuedEmailRow }) {
+  const wording = useWording()
   // A claim that did not end in a send leaves the count above zero: the provider refused it, and it comes back.
-  const retry = email.attempts > 0 ? `retrying after ${email.attempts} failed attempts` : null
+  const retry = email.attempts > 0 ? wording.t('orders.emails.retrying', { count: email.attempts }) : null
   return (
     <li data-testid={IDS.queuedItem} data-msg-id={email.msg_id} data-template={email.template} className="flex py-1.5 text-sm">
       <EmailLine
-        time={queuedTime(email)}
+        time={queuedTime(email, wording)}
         template={email.template}
         {...productProps}
         detail={retry}
@@ -273,14 +288,19 @@ type SentEmailItemProps = EmailProductProps & {
  * a bounce outranks a delivery (a mail can be delivered first and bounce from
  * a forward later), a spam complaint likewise.
  */
-function deliveryState(email: SentEmailRow): string | null {
-  if (email.bounced_at) return `bounced: ${email.bounce_reason ?? 'no reason given'}`
-  if (email.complained_at) return 'marked as spam'
-  if (email.delivered_at) return 'delivered'
+function deliveryState(t: TFunction, email: SentEmailRow): string | null {
+  if (email.bounced_at) {
+    return email.bounce_reason
+      ? t('orders.emails.bounced', { reason: email.bounce_reason })
+      : t('orders.emails.bouncedNoReason')
+  }
+  if (email.complained_at) return t('orders.emails.markedAsSpam')
+  if (email.delivered_at) return t('orders.emails.delivered')
   return null
 }
 
 function SentEmailItem({ email, onView, ...productProps }: SentEmailItemProps) {
+  const wording = useWording()
   return (
     <li
       data-testid={IDS.sentItem}
@@ -289,49 +309,54 @@ function SentEmailItem({ email, onView, ...productProps }: SentEmailItemProps) {
       className="flex items-center gap-2 py-1 text-sm"
     >
       <EmailLine
-        time={formatDateTimeHuman(email.sent_at)}
+        time={formatDateTimeHuman(email.sent_at, wording)}
         template={email.template}
         {...productProps}
         subject={email.subject}
         recipient={email.recipient}
-        detail={deliveryState(email)}
+        detail={deliveryState(wording.t, email)}
         alert={!!email.bounced_at || !!email.complained_at}
       />
       <Button data-testid={IDS.viewSent} variant="ghost" size="sm" onClick={onView}>
         <Eye />
-        View
+        {wording.t('orders.emails.view')}
       </Button>
     </li>
   )
 }
 
 /** Why the sender gave the mail up, from the row's reason code, with the error's wording where there is one. */
-function failureReason(email: FailedEmailRow): string {
-  const error = email.error ? `: ${email.error}` : ''
-  const attempts = email.attempts > 1 ? ` after ${email.attempts} attempts` : ''
+function failureReason(t: TFunction, email: FailedEmailRow): string {
+  const withError = (text: string) => (email.error ? `${text}: ${email.error}` : text)
+  const isRepeated = email.attempts > 1
   switch (email.reason) {
     case 'unknown_template':
-      return 'the template does not exist'
+      return t('orders.emails.unknownTemplate')
     case 'no_settings_row':
-      return 'the mail has no wording in Settings'
+      return t('orders.emails.noWording')
     case 'render_failed':
-      return `the wording does not render${error}`
+      return withError(t('orders.emails.renderFailed'))
     case 'resolve_failed':
-      return `looking its data up failed${attempts}${error}`
+      return withError(
+        isRepeated ? t('orders.emails.lookupFailedAfter', { count: email.attempts }) : t('orders.emails.lookupFailed'),
+      )
     case 'provider_refused':
-      return `refused${attempts}${error}`
+      return withError(
+        isRepeated ? t('orders.emails.refusedAfter', { count: email.attempts }) : t('orders.emails.refused'),
+      )
   }
 }
 
 function FailedEmailItem({ email, ...productProps }: EmailProductProps & { email: FailedEmailRow }) {
+  const wording = useWording()
   return (
     <li data-testid={IDS.failedItem} data-failed-email-id={email.id} className="flex py-1.5 text-sm">
       <EmailLine
-        time={formatDateTimeHuman(email.failed_at)}
+        time={formatDateTimeHuman(email.failed_at, wording)}
         template={email.template}
         {...productProps}
         recipient={email.recipient}
-        detail={`not sent: ${failureReason(email)}`}
+        detail={failureReason(wording.t, email)}
         alert
       />
     </li>
@@ -368,6 +393,7 @@ function forPreview(html: string): string {
  * {@link PREVIEW_STYLE} for the two things the preview changes.
  */
 function SentEmailDialog({ email, onClose }: SentEmailDialogProps) {
+  const wording = useWording()
   return (
     <Dialog open={email !== null} onOpenChange={open => !open && onClose()}>
       <DialogContent data-testid={IDS.sentDialog} className="sm:max-w-2xl">
@@ -376,7 +402,10 @@ function SentEmailDialog({ email, onClose }: SentEmailDialogProps) {
             <DialogHeader>
               <DialogTitle>{email.subject}</DialogTitle>
               <DialogDescription>
-                To {email.recipient}, {formatDateTimeHuman(email.sent_at)}
+                {wording.t('orders.emails.sentTo', {
+                  recipient: email.recipient,
+                  datetime: formatDateTimeHuman(email.sent_at, wording),
+                })}
               </DialogDescription>
             </DialogHeader>
             <iframe

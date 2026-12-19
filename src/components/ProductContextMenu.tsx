@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { ArrowRight, Ban, Trash2 } from 'lucide-react'
 import { useProductRelease } from '../hooks/useProductRelease'
 import { useProductRemoval } from '../hooks/useProductRemoval'
+import { useWording } from '../i18n/useWording'
 import type { LoadedProduct } from '../types/product'
 import {
   ContextMenu,
@@ -38,6 +39,7 @@ export function ProductContextMenu({ product, children }: Props) {
 }
 
 function ProductContextMenuItems({ product }: Omit<Props, 'children'>) {
+  const { t } = useWording()
   const release = useProductRelease(product)
   const removal = useProductRemoval(product)
 
@@ -65,7 +67,7 @@ function ProductContextMenuItems({ product }: Omit<Props, 'children'>) {
           onSelect={() => void removal.requestDelete()}
         >
           <Trash2 />
-          Delete product
+          {t('products.delete.confirm')}
         </ContextMenuItem>
       ) : (
         <ContextMenuItem
@@ -75,7 +77,7 @@ function ProductContextMenuItems({ product }: Omit<Props, 'children'>) {
           onSelect={() => void removal.requestCancel()}
         >
           <Ban />
-          Cancel product
+          {t('products.cancel.confirm')}
         </ContextMenuItem>
       )}
     </>

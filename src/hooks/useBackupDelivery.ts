@@ -3,6 +3,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { backupJobKeys } from '../queries/backupJobQueries'
 import { backupJobService, type BackupJob } from '../services/backupJobService'
 import { backupSettingsService } from '../services/backupSettingsService'
+import { storedBackupFailure, type DesktopFailure } from '../lib/desktopFailure'
+import { reportError } from '../lib/sentry'
 import { useSupabaseSession } from './useSupabaseSession'
 
 /**
@@ -51,7 +53,7 @@ export function useBackupDelivery(): void {
       const claimed = await backupJobService.claim(job.id, sessionId, machine)
       if (claimed === null) return true
 
-      let failure: string
+      let failure: DesktopFailure
       try {
         const url = await backupJobService.signedUrl(claimed)
         const result = await bridge.deliver({
@@ -65,11 +67,13 @@ export function useBackupDelivery(): void {
           await backupJobService.reportDelivered(claimed.id, sessionId, result.sha256)
           return true
         }
-        failure = result.error
+        failure = { code: result.code, params: result.params }
       } catch (error) {
-        failure = error instanceof Error ? error.message : 'The delivery failed.'
+        // The raw text of what was thrown is not the app's to show: the list gets the general sentence.
+        reportError(error, { backupJob: claimed.id })
+        failure = { code: 'DELIVERY_FAILED' }
       }
-      await backupJobService.reportFailed(claimed.id, sessionId, failure)
+      await backupJobService.reportFailed(claimed.id, sessionId, storedBackupFailure(failure))
       return false
     }
 

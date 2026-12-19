@@ -1,0 +1,58 @@
+import type { Translated } from '../../catalog'
+import type { account as english } from '../en/account'
+
+export const account = {
+  signIn: {
+    title: 'Willkommen zurück',
+    text: 'Melden Sie sich an, um fortzufahren',
+    emailExample: 'name@beispiel.de',
+    password: 'Passwort',
+    submit: 'Anmelden',
+    submitting: 'Anmeldung läuft…',
+    or: 'oder',
+    google: 'Mit Google anmelden',
+    redirecting: 'Weiterleitung…',
+    failed: 'Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+    googleFailed: 'Anmeldung mit Google fehlgeschlagen. Bitte versuchen Sie es erneut.',
+  },
+  password: {
+    change: 'Passwort ändern',
+    changeText: 'Wählen Sie ein Passwort mit mindestens {count} Zeichen.',
+    choose: 'Passwort festlegen',
+    chooseText:
+      'Ihr Konto wurde mit einem vorläufigen Passwort angelegt. Legen Sie ein eigenes fest, um fortzufahren.',
+    new: 'Neues Passwort',
+    repeat: 'Neues Passwort wiederholen',
+    save: 'Passwort speichern',
+    tooShort: 'Verwenden Sie mindestens {count} Zeichen.',
+    mismatch: 'Die beiden Eingaben stimmen nicht überein.',
+    saved: 'Passwort geändert',
+    notSaved: 'Das Passwort konnte nicht geändert werden.',
+  },
+  menu: {
+    greeting: 'Hallo, {name}',
+    since: 'Seit {date}',
+    profileSettings: 'Profileinstellungen',
+    signOut: 'Abmelden',
+  },
+  profile: {
+    title: 'Profil',
+    details: 'Kontodaten',
+    managedByAdmin: 'E-Mail und Rolle werden von einem Admin verwaltet.',
+    role: 'Rolle',
+    memberSince: 'Mitglied seit',
+    editName: 'Namen bearbeiten',
+    saveName: 'Namen speichern',
+    nameNotSaved: 'Der Name konnte nicht gespeichert werden.',
+    language: 'Sprache',
+    languageNotSaved: 'Die Sprache konnte nicht gespeichert werden.',
+    pictureButton: 'Profilbild ändern',
+    changePicture: 'Bild ändern',
+    removePicture: 'Bild entfernen',
+    uploadingPicture: 'Wird hochgeladen…',
+    pictureNotSaved: 'Das Profilbild konnte nicht gespeichert werden.',
+    pictureNotRemoved: 'Das Profilbild konnte nicht entfernt werden.',
+    notAnImage: 'Bitte wählen Sie eine Bilddatei aus.',
+    imageUnreadable: 'Dieses Bild konnte nicht gelesen werden. Wählen Sie ein anderes.',
+  },
+} satisfies Translated<typeof english>

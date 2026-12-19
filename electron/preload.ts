@@ -13,6 +13,7 @@ import type {
   BackupShare,
 } from './backups'
 import type { AuthCallback } from './deepLinks'
+import type { Failure } from './failures'
 
 /** Subscribes to a main→renderer channel and returns its unsubscribe. */
 function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {
@@ -26,16 +27,17 @@ function subscribe<T>(channel: string, listener: (payload: T) => void): () => vo
 // The renderer-facing native API surface — the only thing that may cross the
 // sandbox boundary. Mirrored for the renderer in src/types/electron-api.d.ts.
 contextBridge.exposeInMainWorld('pam', {
-  revealPath: (path: string): Promise<{ ok: true } | { ok: false; error: string }> =>
+  revealPath: (path: string): Promise<{ ok: true } | ({ ok: false } & Failure)> =>
     ipcRenderer.invoke('shell:reveal-path', path),
-  pickFiles: (): Promise<string[]> => ipcRenderer.invoke('dialog:pick-files'),
+  // The dialog's title is worded by the renderer, in the user's language.
+  pickFiles: (title: string): Promise<string[]> => ipcRenderer.invoke('dialog:pick-files', title),
   // Real disk path of a dropped/selected File object (the web platform hides it).
   getPathForFile: (file: File): string => webUtils.getPathForFile(file),
   // Bytes of a linked file, for the approval proof upload; validated in main.
-  readFile: (path: string): Promise<{ ok: true; data: Uint8Array } | { ok: false; error: string }> =>
+  readFile: (path: string): Promise<{ ok: true; data: Uint8Array } | ({ ok: false } & Failure)> =>
     ipcRenderer.invoke('fs:read-file', path),
   // Opens the OAuth sign-in page in the system browser; https only, enforced in main.
-  openExternal: (url: string): Promise<{ ok: true } | { ok: false; error: string }> =>
+  openExternal: (url: string): Promise<{ ok: true } | { ok: false; code: 'INVALID_URL' | 'NOT_HTTPS' }> =>
     ipcRenderer.invoke('shell:open-external', url),
   deepLinks: {
     /** Returns the order id a pam://order/<id> link parked, and clears it. */
@@ -50,7 +52,7 @@ contextBridge.exposeInMainWorld('pam', {
   // Delivery of backups into the shop folder and their deletion from it; the file never passes through the renderer.
   backups: {
     identity: (): Promise<BackupIdentity> => ipcRenderer.invoke('backups:identity'),
-    pickFolder: (): Promise<BackupPickResult> => ipcRenderer.invoke('backups:pick-folder'),
+    pickFolder: (title: string): Promise<BackupPickResult> => ipcRenderer.invoke('backups:pick-folder', title),
     probeFolder: (share: BackupShare, requiredBytes?: number): Promise<BackupProbeResult> =>
       ipcRenderer.invoke('backups:probe-folder', share, requiredBytes),
     deliver: (request: BackupDeliverRequest): Promise<BackupDeliverResult> =>

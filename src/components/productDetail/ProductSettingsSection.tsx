@@ -1,5 +1,5 @@
 import { useUpdateProduct } from '../../queries/productQueries'
-import { validateProductCommonFields } from '../../lib/productShared'
+import { invalidProductFields } from '../../lib/productShared'
 import { toDateOnly, todayDateOnly } from '../../lib/formatDate'
 import {
   type DeliveryChoice,
@@ -12,6 +12,7 @@ import { DeadlinePicker } from '../fields/DeadlinePicker'
 import { DeliverySelect } from '../fields/DeliverySelect'
 import { PrioritySelect } from '../fields/PrioritySelect'
 import { Switch } from '../ui/switch'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { failureMessage } from '../../lib/failureMessage'
@@ -33,6 +34,7 @@ export function ProductSettingsSection({
   product: LoadedProduct
   effectiveProduct: LoadedProduct
 }) {
+  const { t } = useWording()
   const updateProduct = useUpdateProduct()
   const { showError } = useToast()
 
@@ -56,7 +58,7 @@ export function ProductSettingsSection({
   const effectiveDeadline = effectiveProduct.deadline
   const deadlineIso = toDateOnly(effectiveDeadline) ?? ''
 
-  const validationErrors = validateProductCommonFields(effectiveProduct, orderIsQuote)
+  const invalidFields = invalidProductFields(effectiveProduct, orderIsQuote)
   // In production the deadline is locked; once DONE everything is read-only,
   // and so it is while the customer is asked to approve — the request was sent
   // against these settings (the database refuses the change either way).
@@ -71,7 +73,7 @@ export function ProductSettingsSection({
   const handleUpdateProduct = (patch: ProductUpdate) => {
     updateProduct.mutate(
       { id: product.id, orderId: product.order_id, patch },
-      { onError: error => showError(failureMessage(error, 'Save failed')) },
+      { onError: error => showError(failureMessage(error, t('products.settings.failed'))) },
     )
   }
 
@@ -82,7 +84,7 @@ export function ProductSettingsSection({
     // even though it no longer wraps its switch.
     <div data-testid={IDS.root} className="grid w-fit grid-cols-[auto_auto_1fr] items-center gap-x-10 gap-y-3">
       <label htmlFor={IDS.separateDeadline} className="text-sm select-none">
-        Separate deadline
+        {t('products.settings.separateDeadline')}
       </label>
       <Switch
         id={IDS.separateDeadline}
@@ -113,7 +115,7 @@ export function ProductSettingsSection({
       </div>
 
       <label htmlFor={IDS.separateDelivery} className="text-sm select-none">
-        Separate delivery type
+        {t('products.settings.separateDelivery')}
       </label>
       <Switch
         id={IDS.separateDelivery}
@@ -141,11 +143,13 @@ export function ProductSettingsSection({
             }
           }}
         />
-        {hasSeparateDelivery && validationErrors.delivery && <p className="text-destructive text-xs mt-1">{validationErrors.delivery}</p>}
+        {hasSeparateDelivery && invalidFields.has('delivery') && (
+          <p className="text-destructive text-xs mt-1">{t('glossary.term.required')}</p>
+        )}
       </div>
 
       <label htmlFor={IDS.separatePriority} className="text-sm select-none">
-        Separate priority
+        {t('products.settings.separatePriority')}
       </label>
       <Switch
         id={IDS.separatePriority}
@@ -173,7 +177,9 @@ export function ProductSettingsSection({
             }
           }}
         />
-        {hasSeparatePriority && validationErrors.priority && <p className="text-destructive text-xs mt-1">{validationErrors.priority}</p>}
+        {hasSeparatePriority && invalidFields.has('priority') && (
+          <p className="text-destructive text-xs mt-1">{t('glossary.term.required')}</p>
+        )}
       </div>
     </div>
   )

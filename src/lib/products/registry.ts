@@ -3,11 +3,12 @@
  *
  * `SCHEMA_BY_TYPE` covers every product type — the 30 keys of
  * `CHILD_TABLE_BY_TYPE` plus `TEXTILE_GARMENT`, whose batch has no single child
- * table. `validateProduct` returns a `Record<string, field-key → message>`,
- * the contract the per-type forms consume.
+ * table. `validateProduct` returns `field-key → key of the message`, the
+ * contract the per-type forms consume.
  */
 
 import type { z } from 'zod'
+import type { FieldErrorKey } from './schemas/_shared'
 import { zodIssuesToFieldMap } from './zodErrors'
 
 import {
@@ -95,8 +96,9 @@ export const SCHEMA_BY_TYPE: Record<string, z.ZodTypeAny> = {
  * Validate a product's flat fields (child columns + parent `quantity`) for its
  * `type`.
  *
- * - missing / unknown type → `{ type: 'Select type' }`.
- * - otherwise the type's schema runs; issues are mapped to `field-key → message`.
+ * - missing / unknown type → an error on `type`.
+ * - otherwise the type's schema runs; issues are mapped to
+ *   `field-key → key of the message`.
  *
  * The order's status plays no part: a product of a chosen type carries that
  * type's required fields whether or not the order is still a quote.
@@ -104,8 +106,8 @@ export const SCHEMA_BY_TYPE: Record<string, z.ZodTypeAny> = {
 export function validateProduct(
   type: string | null,
   fields: unknown,
-): Record<string, string> {
-  if (!type || !(type in SCHEMA_BY_TYPE)) return { type: 'Select type' }
+): Record<string, FieldErrorKey> {
+  if (!type || !(type in SCHEMA_BY_TYPE)) return { type: 'glossary.term.required' }
   const result = SCHEMA_BY_TYPE[type].safeParse(fields)
   return result.success ? {} : zodIssuesToFieldMap(result.error)
 }

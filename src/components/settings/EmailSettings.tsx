@@ -4,6 +4,7 @@ import { emailTemplateLabel } from '../../lib/emailTemplateLabels'
 import { checkWording, wordingProblemMessage } from '../../lib/emailWording'
 import { useEmailSettings, useUpdateEmailSetting } from '../../queries/emailSettingsQueries'
 import type { EmailSetting, EmailSettingPatch } from '../../services/emailSettingsService'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import { WholeNumberField } from '../fields/WholeNumberField'
 import { Button } from '@/components/ui/button'
@@ -48,54 +49,52 @@ const MAX_SENDS = 32_767
  * its dialog.
  */
 export function EmailSettings() {
+  const { t } = useWording()
   const { showError } = useToast()
   const { data: settings, isLoading } = useEmailSettings()
   const updateSetting = useUpdateEmailSetting()
   const [editingWording, setEditingWording] = useState<EmailSetting | null>(null)
 
   const save = (template: string, patch: EmailSettingPatch): Promise<unknown> =>
-    updateSetting.mutateAsync({ template, patch }).catch(error => showError(failureMessage(error, 'Email setting could not be saved')))
+    updateSetting.mutateAsync({ template, patch }).catch(error => showError(failureMessage(error, t('settings.emails.notSaved'))))
 
   const isSaving = (template: string): boolean =>
     updateSetting.isPending && updateSetting.variables?.template === template
 
   return (
     <>
-      <h1>Emails</h1>
+      <h1>{t('settings.emails.title')}</h1>
 
       <section data-testid={IDS.root} className="rounded-md border border-neutral-200">
         <div className="border-b border-neutral-200 px-4 py-3">
-          <h2 className="font-semibold">Mails</h2>
+          <h2 className="font-semibold">{t('settings.emails.mails')}</h2>
           <p className="text-xs text-neutral-500 desktop:text-sm">
-            A changed delay applies to mail queued afterwards; a mail already waiting keeps the time
-            it was queued with. The repeat interval and the maximum count from the next send on. A
-            mail switched off is not sent, not even one already waiting. Changed wording goes out
-            with the next mail sent, waiting ones included.
+            {t('settings.emails.mailsText')}
           </p>
         </div>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Mail</TableHead>
-              <TableHead>On</TableHead>
-              <TableHead>Delay (days)</TableHead>
-              <TableHead>Repeat every (days)</TableHead>
-              <TableHead>Sent at most</TableHead>
-              <TableHead className="pr-4">Wording</TableHead>
+              <TableHead className="pl-4">{t('settings.emails.mail')}</TableHead>
+              <TableHead>{t('settings.emails.on')}</TableHead>
+              <TableHead>{t('settings.emails.delay')}</TableHead>
+              <TableHead>{t('settings.emails.repeat')}</TableHead>
+              <TableHead>{t('settings.emails.maxSends')}</TableHead>
+              <TableHead className="pr-4">{t('settings.emails.wording')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading && (
               <TableRow>
                 <TableCell colSpan={6} className="pl-4 text-neutral-500">
-                  Loading…
+                  {t('shared.loading')}
                 </TableCell>
               </TableRow>
             )}
             {!isLoading && (settings ?? []).length === 0 && (
               <TableRow data-testid={IDS.empty}>
                 <TableCell colSpan={6} className="pl-4 text-neutral-500">
-                  No mail is set up yet. A mail appears here once the feature that sends it is added.
+                  {t('settings.emails.empty')}
                 </TableCell>
               </TableRow>
             )}
@@ -136,7 +135,8 @@ function EmailSettingRow({
   onSave: (patch: EmailSettingPatch) => Promise<unknown>
   onEditWording: () => void
 }) {
-  const label = emailTemplateLabel(setting.template)
+  const { t } = useWording()
+  const label = emailTemplateLabel(t, setting.template)
   const repeats = setting.repeat_days !== null
 
   return (
@@ -145,7 +145,7 @@ function EmailSettingRow({
       <TableCell>
         <Switch
           data-testid={IDS.rowEnabled}
-          aria-label={`Send ${label}`}
+          aria-label={t('settings.emails.sendMail', { mail: label })}
           checked={setting.is_enabled}
           disabled={isSaving}
           onCheckedChange={checked => void onSave({ is_enabled: checked })}
@@ -154,7 +154,7 @@ function EmailSettingRow({
       <TableCell>
         <WholeNumberField
           testId={IDS.rowDelay}
-          label={`${label}: delay in days`}
+          label={t('settings.emails.delayOf', { mail: label })}
           value={setting.delay_days}
           min={0}
           max={MAX_DAYS}
@@ -165,12 +165,12 @@ function EmailSettingRow({
       <TableCell>
         <WholeNumberField
           testId={IDS.rowRepeat}
-          label={`${label}: repeat every so many days`}
+          label={t('settings.emails.repeatOf', { mail: label })}
           value={setting.repeat_days}
           min={1}
           max={MAX_DAYS}
           allowEmpty
-          placeholder="Once"
+          placeholder={t('settings.emails.once')}
           disabled={isSaving}
           onSave={next => onSave({ repeat_days: next })}
         />
@@ -178,12 +178,12 @@ function EmailSettingRow({
       <TableCell>
         <WholeNumberField
           testId={IDS.rowMaxSends}
-          label={`${label}: sent at most so many times`}
+          label={t('settings.emails.maxSendsOf', { mail: label })}
           value={setting.max_sends}
           min={1}
           max={MAX_SENDS}
           disabled={isSaving || !repeats}
-          title={repeats ? undefined : 'Sent once — set a repeat interval first'}
+          title={repeats ? undefined : t('settings.emails.sentOnce')}
           onSave={next => onSave({ max_sends: next ?? 1 })}
         />
       </TableCell>
@@ -196,7 +196,7 @@ function EmailSettingRow({
           title={setting.subject}
           onClick={onEditWording}
         >
-          Edit wording
+          {t('settings.emails.editWording')}
         </Button>
       </TableCell>
     </TableRow>
@@ -220,7 +220,8 @@ function WordingDialog({
   onClose: () => void
   onSave: (patch: EmailSettingPatch) => Promise<unknown>
 }) {
-  const label = emailTemplateLabel(setting.template)
+  const { t } = useWording()
+  const label = emailTemplateLabel(t, setting.template)
   const [subject, setSubject] = useState(setting.subject)
   const [body, setBody] = useState(setting.body)
   const [target, setTarget] = useState<WordingField>('body')
@@ -249,12 +250,12 @@ function WordingDialog({
     event.preventDefault()
     const subjectCheck = checkWording(subject, setting.placeholders)
     if (!subjectCheck.ok) {
-      setError(`Subject: ${wordingProblemMessage(subjectCheck.problem)}`)
+      setError(t('settings.emailWording.subjectProblem', { problem: wordingProblemMessage(t, subjectCheck.problem) }))
       return
     }
     const bodyCheck = checkWording(body, setting.placeholders)
     if (!bodyCheck.ok) {
-      setError(`Text: ${wordingProblemMessage(bodyCheck.problem)}`)
+      setError(t('settings.emailWording.bodyProblem', { problem: wordingProblemMessage(t, bodyCheck.problem) }))
       return
     }
 
@@ -264,7 +265,7 @@ function WordingDialog({
       await onSave({ subject, body })
       onClose()
     } catch {
-      setError('The wording could not be saved.')
+      setError(t('settings.emailWording.notSaved'))
       setSaving(false)
     }
   }
@@ -273,16 +274,13 @@ function WordingDialog({
     <Dialog open onOpenChange={open => !open && !saving && onClose()}>
       <DialogContent data-testid={DIALOG_IDS.root} data-template={setting.template} className="desktop:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Wording: {label}</DialogTitle>
-          <DialogDescription>
-            Plain text. A blank line starts a new paragraph. A placeholder is filled in when the mail
-            is sent; click one to insert it where the cursor is.
-          </DialogDescription>
+          <DialogTitle>{t('settings.emailWording.title', { mail: label })}</DialogTitle>
+          <DialogDescription>{t('settings.emailWording.text')}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email-wording-subject">Subject</Label>
+            <Label htmlFor="email-wording-subject">{t('settings.emailWording.subject')}</Label>
             <Input
               id="email-wording-subject"
               data-testid={DIALOG_IDS.subject}
@@ -294,7 +292,7 @@ function WordingDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email-wording-body">Text</Label>
+            <Label htmlFor="email-wording-body">{t('settings.emailWording.body')}</Label>
             <Textarea
               id="email-wording-body"
               data-testid={DIALOG_IDS.body}
@@ -309,7 +307,7 @@ function WordingDialog({
 
           {setting.placeholders.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-neutral-500">Placeholders:</span>
+              <span className="text-xs text-neutral-500">{t('settings.emailWording.placeholders')}</span>
               {setting.placeholders.map(name => (
                 <Button
                   key={name}
@@ -345,10 +343,10 @@ function WordingDialog({
               disabled={saving}
               onClick={onClose}
             >
-              Cancel
+              {t('shared.action.cancel')}
             </Button>
             <Button type="submit" data-testid={DIALOG_IDS.submit} disabled={saving}>
-              {saving ? 'Saving…' : 'Save wording'}
+              {t(saving ? 'shared.action.saving' : 'settings.emailWording.save')}
             </Button>
           </DialogFooter>
         </form>

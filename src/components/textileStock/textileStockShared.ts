@@ -10,24 +10,12 @@ export const SIZE_RUNS = {
 
 export type SizeRunPreset = keyof typeof SIZE_RUNS | 'CUSTOM'
 
+/** The size runs in the order the variant fields offer them. */
+export const SIZE_RUN_PRESETS: readonly SizeRunPreset[] = ['STANDARD', 'REDUCED', 'KIDS', 'UNISEX', 'CUSTOM']
+
 export function sizesForPreset(preset: SizeRunPreset, customSizes: readonly string[]): string[] {
   if (preset === 'CUSTOM') return [...customSizes]
   return [...SIZE_RUNS[preset]]
-}
-
-export function sizeRunLabel(preset: SizeRunPreset, customSizes: readonly string[]): string {
-  switch (preset) {
-    case 'STANDARD':
-      return 'XS–5XL'
-    case 'REDUCED':
-      return 'XS–3XL'
-    case 'KIDS':
-      return 'Kids'
-    case 'UNISEX':
-      return 'Unisex (XS–5XL)'
-    case 'CUSTOM':
-      return customSizes.length ? customSizes.join(' · ') : 'Custom'
-  }
 }
 
 function oneNested<T>(value: T | T[] | null | undefined): T | null {

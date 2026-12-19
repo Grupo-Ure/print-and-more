@@ -1,11 +1,10 @@
 import { Wallet } from 'lucide-react'
 import { type PaymentMethod } from '../../types/database'
+import { glossaryOptions } from '../../i18n/glossary'
+import { useWording } from '../../i18n/useWording'
 import { SettingSelect } from './SettingSelect'
 
-const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
-  { value: 'INVOICE', label: 'Invoice' },
-  { value: 'CASH', label: 'Cash' },
-]
+const PAYMENT_VALUES: readonly PaymentMethod[] = ['INVOICE', 'CASH']
 
 type PaymentSelectProps = {
   value: PaymentMethod
@@ -18,13 +17,14 @@ type PaymentSelectProps = {
 }
 
 export function PaymentSelect({ value, onChange, disabled = false, label, testId }: PaymentSelectProps) {
+  const { t } = useWording()
   return (
     <SettingSelect
       value={value}
       onChange={onChange}
-      options={PAYMENT_OPTIONS}
+      options={glossaryOptions(t, 'paymentMethod', PAYMENT_VALUES)}
       icon={Wallet}
-      title="Payment method"
+      title={t('glossary.term.paymentMethod')}
       label={label}
       disabled={disabled}
       testId={testId}

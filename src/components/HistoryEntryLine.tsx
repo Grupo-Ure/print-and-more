@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useWording } from '../i18n/useWording'
 import type { HistoryRow } from '../services/historyService'
 import { historySegments, segmentText } from '../lib/historySentences'
 import { formatDateTimeHuman } from '../lib/formatDate'
@@ -36,9 +37,10 @@ export function HistoryEntryLine({
   record,
   testId,
 }: HistoryEntryLineProps) {
-  const segments = historySegments(entry, productLabel, productId, staffById)
-  const time = formatDateTimeHuman(entry.created_at)
-  const plain = `${time} — ${segments.map(segmentText).join('')}${entry.reason ? ` — ${entry.reason}` : ''}`
+  const wording = useWording()
+  const segments = historySegments(entry, productLabel, productId, staffById, wording)
+  const time = formatDateTimeHuman(entry.created_at, wording)
+  const plain = `${time} — ${segments.map(segment => segmentText(wording.t, segment)).join('')}${entry.reason ? ` — ${entry.reason}` : ''}`
 
   return (
     <li data-testid={testId} data-event-type={entry.event_type} data-history-id={entry.id} className="py-1.5 text-sm">
@@ -74,7 +76,7 @@ export function HistoryEntryLine({
             )
           return (
             <span key={i} className={cn('font-medium', segment.meta.textColor)}>
-              {segment.meta.label}
+              {segment.text}
             </span>
           )
         })}

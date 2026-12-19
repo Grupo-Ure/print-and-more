@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import {
   useAllTextileVariants,
@@ -31,22 +33,22 @@ import { describeFailure, failureMessage } from '../../lib/failureMessage'
 
 const IDS = TEST_IDS.textileStock
 
-const REORDER_COLUMNS: StockColumn<TextileReorderRow>[] = [
-  { key: 'brand', header: 'Brand', render: row => brandFromVariant(row) || '—' },
+const reorderColumns = (t: TFunction): StockColumn<TextileReorderRow>[] => [
+  { key: 'brand', header: t('glossary.term.brand'), render: row => brandFromVariant(row) || '—' },
   {
     key: 'model',
-    header: 'Model',
+    header: t('glossary.term.model'),
     render: row => modelNameFromVariant(row),
     cellClassName: 'font-semibold',
   },
-  { key: 'color', header: 'Colour', render: row => row.color || '—' },
-  { key: 'size', header: 'Size', render: row => row.size || '—' },
-  { key: 'stock', header: 'Stock', align: 'right', render: row => availableStock(row) },
-  { key: 'open', header: 'Open', align: 'right', render: row => row.openQuantity },
-  { key: 'min_stock', header: 'Min. stock', align: 'right', render: row => row.min_stock ?? 0 },
+  { key: 'color', header: t('stock.field.color'), render: row => row.color || '—' },
+  { key: 'size', header: t('stock.field.size'), render: row => row.size || '—' },
+  { key: 'stock', header: t('glossary.term.stock'), align: 'right', render: row => availableStock(row) },
+  { key: 'open', header: t('textileStock.reorder.open'), align: 'right', render: row => row.openQuantity },
+  { key: 'min_stock', header: t('stock.field.minStock'), align: 'right', render: row => row.min_stock ?? 0 },
   {
     key: 'order',
-    header: 'Order qty',
+    header: t('stock.field.orderQuantity'),
     align: 'right',
     render: row => row.orderQuantity,
     cellClassName: 'font-semibold text-red-600',
@@ -64,6 +66,7 @@ type TextileStockListProps = {
  * dialogs. Master data lives on its own subpage behind the cog button.
  */
 export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
+  const { t } = useWording()
   const { showError } = useToast()
   const {
     stockSearch,
@@ -89,7 +92,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
     try {
       await bookStock.mutateAsync({ variantId: itemId, quantity, type })
     } catch (error) {
-      showError(failureMessage(error, 'The booking could not be saved.'))
+      showError(failureMessage(error, t('stock.booking.failed')))
       throw error
     }
   })
@@ -140,7 +143,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
   const reorderRows = useMemo(() => reorderQuery.data ?? [], [reorderQuery.data])
 
   const clipboardText = useMemo(() => {
-    const header = 'Brand | Model | Colour | Size | Stock | Open | Min. Stock | Order qty'
+    const header = t('textileStock.reorder.copyHeader')
     const body = reorderRows
       .map(row =>
         [
@@ -156,37 +159,37 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
       )
       .join('\n')
     return body ? `${header}\n${body}` : header
-  }, [reorderRows])
+  }, [reorderRows, t])
 
   const columns: StockColumn<VariantWithDetails>[] = [
     {
       key: 'brand',
-      header: 'Brand',
+      header: t('glossary.term.brand'),
       sortValue: brandFromVariant,
       render: brandFromVariant,
     },
     {
       key: 'model',
-      header: 'Model',
+      header: t('glossary.term.model'),
       sortValue: modelNameFromVariant,
       render: modelNameFromVariant,
       cellClassName: 'font-semibold',
     },
     {
       key: 'color',
-      header: 'Colour',
+      header: t('stock.field.color'),
       sortValue: variant => variant.color,
       render: variant => variant.color,
     },
     {
       key: 'size',
-      header: 'Size',
+      header: t('stock.field.size'),
       sortValue: variant => variant.size,
       render: variant => variant.size,
     },
     {
       key: 'sample',
-      header: 'Samples',
+      header: t('textileStock.samples'),
       align: 'right',
       sortValue: variant => variant.sample_stock,
       render: variant => (
@@ -196,7 +199,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
           onSave={sampleStock =>
             saveSampleStock.mutate(
               { variantId: variant.id, sampleStock },
-              { onError: error => showError(failureMessage(error, 'Samples could not be saved')) },
+              { onError: error => showError(failureMessage(error, t('textileStock.samplesNotSaved'))) },
             )
           }
         />
@@ -205,7 +208,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
     {
       // Available (stock − samples): what bookings and releases may consume.
       key: 'stock',
-      header: 'Stock',
+      header: t('glossary.term.stock'),
       align: 'right',
       sortValue: availableStock,
       render: row => (
@@ -216,7 +219,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
     },
     {
       key: 'min_stock',
-      header: 'Min. stock',
+      header: t('stock.field.minStock'),
       align: 'right',
       sortValue: variant => variant.min_stock ?? 0,
       render: variant => (
@@ -225,7 +228,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
           onSave={minimumStock =>
             saveMinimumStock.mutate(
               { variantId: variant.id, minimumStock },
-              { onError: error => showError(failureMessage(error, 'Min. stock could not be saved')) },
+              { onError: error => showError(failureMessage(error, t('textileStock.minStockNotSaved'))) },
             )
           }
         />
@@ -233,13 +236,13 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('stock.field.status'),
       sortValue: variant => variantStatus(variant).rank,
       render: variant => <StockStatusBadge status={variantStatus(variant)} />,
     },
     {
       key: 'booking',
-      header: 'Update stock',
+      header: t('stock.field.booking'),
       render: variant => <BookingField item={variant} booking={booking} />,
     },
   ]
@@ -249,19 +252,19 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
       <StockToolbar>
         <input
           type="search"
-          placeholder="Brand, model, colour, size…"
+          placeholder={t('textileStock.searchPlaceholder')}
           data-testid={IDS.search}
           value={stockSearch}
           onChange={event => setStockSearch(event.target.value)}
           className={cn(stockInputClass, 'min-w-55 max-w-80')}
-          aria-label="Search stock"
+          aria-label={t('textileStock.search')}
         />
         <Select value={stockBrandFilter} onValueChange={setStockBrandFilter}>
-          <SelectTrigger className="w-auto" aria-label="Filter brand" data-testid={IDS.brandFilter}>
+          <SelectTrigger className="w-auto" aria-label={t('textileStock.filterBrand')} data-testid={IDS.brandFilter}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All brands</SelectItem>
+            <SelectItem value="ALL">{t('textileStock.allBrands')}</SelectItem>
             {brandOptions.map(brandName => (
               <SelectItem key={brandName} value={brandName}>
                 {brandName}
@@ -277,24 +280,24 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
             checked={filterWithSamples}
             onChange={event => setFilterWithSamples(event.target.checked)}
           />
-          With samples
+          {t('textileStock.withSamples')}
         </label>
         <Button type="button" variant="outline" data-testid={IDS.reorder} onClick={() => setReorderOpen(true)}>
-          Reorder list
+          {t('stock.reorder.title')}
         </Button>
         <div className="ml-auto flex items-center gap-2">
-          <StockHistoryDialog title="Stock movements">
+          <StockHistoryDialog title={t('stock.movements.title')}>
             <TextileMovements />
           </StockHistoryDialog>
           <Button type="button" variant="outline" data-testid={IDS.masterData} onClick={onOpenMasterData}>
             <Settings />
-            Manage brands and models
+            {t('textileStock.manageCatalog')}
           </Button>
         </div>
       </StockToolbar>
 
       {variantsQuery.isError && (
-        <p className="mb-2 text-sm text-destructive">{describeFailure(variantsQuery.error, 'The stock list could not be loaded.')}</p>
+        <p className="mb-2 text-sm text-destructive">{describeFailure(variantsQuery.error, t('stock.listNotLoaded'))}</p>
       )}
 
       <StockTable<VariantWithDetails, StockSortKey>
@@ -307,7 +310,7 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
           // Same red tint as the shortage rows on the orders page.
           isStockWarning(variantStatus(variant)) ? 'bg-red-500/10 hover:bg-red-500/15' : undefined
         }
-        emptyMessage={variantsQuery.isLoading ? 'Loading…' : 'No variants match the current filters.'}
+        emptyMessage={t(variantsQuery.isLoading ? 'shared.loading' : 'textileStock.noMatch')}
       />
 
       <ReorderListDialog
@@ -315,8 +318,8 @@ export function TextileStockList({ onOpenMasterData }: TextileStockListProps) {
         onOpenChange={setReorderOpen}
         rows={reorderRows}
         isLoading={reorderQuery.isLoading}
-        error={reorderQuery.isError ? describeFailure(reorderQuery.error, 'The reorder list could not be loaded.') : null}
-        columns={REORDER_COLUMNS}
+        error={reorderQuery.isError ? describeFailure(reorderQuery.error, t('stock.reorder.notLoaded')) : null}
+        columns={reorderColumns(t)}
         rowKey={row => row.id}
         clipboardText={clipboardText}
       />

@@ -1,9 +1,10 @@
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { CalendarClock, LayoutGrid, ListFilter, RotateCcw, type LucideProps } from 'lucide-react'
 import { ORDER_STATUS_LIST } from '../../types/database'
-import { DEPARTMENT_LABELS } from '../../lib/departmentLabels'
+import { useWording } from '../../i18n/useWording'
+import { departmentLabel } from '../../lib/departmentLabels'
 import { departmentIcon, DEPARTMENT_ORDER } from '../../lib/departmentIcons'
-import { ORDER_STATUS_META } from '../../lib/statusLabels'
+import { ORDER_STATUS_META, orderStatusLabel } from '../../lib/statusLabels'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
@@ -84,6 +85,7 @@ function FilterPopoverButton({
 }
 
 function ResetRow({ testId, disabled, onClick }: { testId: string; disabled: boolean; onClick: () => void }) {
+  const { t } = useWording()
   return (
     <>
       <Separator className="my-3" />
@@ -96,31 +98,32 @@ function ResetRow({ testId, disabled, onClick }: { testId: string; disabled: boo
         className="w-full text-muted-foreground"
       >
         <RotateCcw />
-        Reset
+        {t('orders.filter.reset')}
       </Button>
     </>
   )
 }
 
 export function StatusFilterButton({ filter, actions }: Props) {
+  const { t } = useWording()
   const active = isStatusFilterActive(filter)
   const { statusAll, statusToggles } = filter
   return (
     <FilterPopoverButton
       icon={ListFilter}
-      label="Filter by status"
+      label={t('orders.filter.byStatus')}
       testId={TOGGLE_IDS.statusFilterToggle}
       contentTestId={IDS.status.root}
       active={active}
     >
-      <FilterSectionLabel>Status</FilterSectionLabel>
+      <FilterSectionLabel>{t('orders.filter.status')}</FilterSectionLabel>
       <label className="flex items-center gap-2 text-sm cursor-pointer select-none pb-1.5">
         <Checkbox
           data-testid={IDS.status.allStatuses}
           checked={statusAll}
           onCheckedChange={checked => actions.setStatusAll(checked === true)}
         />
-        All statuses
+        {t('orders.filter.allStatuses')}
       </label>
       <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
         {ORDER_STATUS_LIST.map(status => (
@@ -139,7 +142,7 @@ export function StatusFilterButton({ filter, actions }: Props) {
               onCheckedChange={checked => actions.toggleStatus(status, checked === true)}
             />
             <span className={cn('size-2 shrink-0 rounded-full', ORDER_STATUS_META[status].color)} />
-            {ORDER_STATUS_META[status].label}
+            {orderStatusLabel(t, status)}
           </label>
         ))}
       </div>
@@ -149,20 +152,21 @@ export function StatusFilterButton({ filter, actions }: Props) {
 }
 
 export function DepartmentFilterButton({ filter, actions }: Props) {
+  const { t } = useWording()
   const active = isDepartmentFilterActive(filter)
   return (
     <FilterPopoverButton
       icon={LayoutGrid}
-      label="Filter by department"
+      label={t('orders.filter.byDepartment')}
       testId={TOGGLE_IDS.departmentFilterToggle}
       contentTestId={IDS.department.root}
       active={active}
     >
-      <FilterSectionLabel>Department</FilterSectionLabel>
+      <FilterSectionLabel>{t('glossary.term.department')}</FilterSectionLabel>
       <div className="grid grid-cols-3 gap-1.5">
         {DEPARTMENT_ORDER.map(department => {
           const { icon: Icon, colorClassName } = departmentIcon(department)
-          const label = DEPARTMENT_LABELS[department]
+          const label = departmentLabel(t, department)
           const selected = filter.departments.includes(department)
           return (
             <button
@@ -192,30 +196,31 @@ export function DepartmentFilterButton({ filter, actions }: Props) {
 }
 
 export function DeadlineFilterButton({ filter, actions }: Props) {
+  const { t } = useWording()
   const active = isDeadlineFilterActive(filter)
   const { deadlineFrom, deadlineTo, intakeFrom, intakeTo } = filter
   return (
     <FilterPopoverButton
       icon={CalendarClock}
-      label="Filter by deadline"
+      label={t('orders.filter.byDeadline')}
       testId={TOGGLE_IDS.deadlineFilterToggle}
       contentTestId={IDS.deadline.root}
       active={active}
     >
       <div className="space-y-3.5">
         <div>
-          <FilterSectionLabel>Deadline (from / to)</FilterSectionLabel>
+          <FilterSectionLabel>{t('orders.filter.deadline')}</FilterSectionLabel>
           <div className="grid grid-cols-2 gap-2">
             <DateInput
               className={DATE_INPUT_CLASSES}
-              aria-label="Deadline from"
+              aria-label={t('orders.filter.deadlineFrom')}
               data-testid={IDS.deadline.deadlineFrom}
               value={deadlineFrom}
               onChange={e => actions.setDeadlineFrom(e.target.value)}
             />
             <DateInput
               className={DATE_INPUT_CLASSES}
-              aria-label="Deadline to"
+              aria-label={t('orders.filter.deadlineTo')}
               data-testid={IDS.deadline.deadlineTo}
               value={deadlineTo}
               onChange={e => actions.setDeadlineTo(e.target.value)}
@@ -223,18 +228,18 @@ export function DeadlineFilterButton({ filter, actions }: Props) {
           </div>
         </div>
         <div>
-          <FilterSectionLabel>Intake (from / to)</FilterSectionLabel>
+          <FilterSectionLabel>{t('orders.filter.intake')}</FilterSectionLabel>
           <div className="grid grid-cols-2 gap-2">
             <DateInput
               className={DATE_INPUT_CLASSES}
-              aria-label="Intake from"
+              aria-label={t('orders.filter.intakeFrom')}
               data-testid={IDS.deadline.intakeFrom}
               value={intakeFrom}
               onChange={e => actions.setIntakeFrom(e.target.value)}
             />
             <DateInput
               className={DATE_INPUT_CLASSES}
-              aria-label="Intake to"
+              aria-label={t('orders.filter.intakeTo')}
               data-testid={IDS.deadline.intakeTo}
               value={intakeTo}
               onChange={e => actions.setIntakeTo(e.target.value)}

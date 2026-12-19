@@ -254,7 +254,7 @@ test.describe('in progress, stamp product in pre-press, model in stock', () => {
       expect.objectContaining({
         product_id: product.id,
         action_id: releaseActionId,
-        meta: releaseDeductionEntry(order.orderNumber),
+        meta: releaseDeductionEntry(),
       }),
     ])
     expect(await database.stampModelStock(IN_STOCK_STAMP_MODEL.id)).toBe(IN_STOCK_MODEL_STOCK_AFTER_RELEASE)

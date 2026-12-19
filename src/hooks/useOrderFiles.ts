@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react'
 import type { FileRow } from '../services/fileService'
 import { useFilesByOrderId } from '../queries/fileQueries'
+import { useWording } from '../i18n/useWording'
 import { useToast } from '../components/Toast'
 
 const NO_FILES: FileRow[] = []
@@ -19,11 +20,12 @@ export function useOrderFiles(orderId: string | null): {
   reload: () => Promise<void>
 } {
   const query = useFilesByOrderId(orderId)
+  const { t } = useWording()
   const { showError } = useToast()
 
   useEffect(() => {
-    if (query.isError) showError('Files could not be loaded')
-  }, [query.isError, showError])
+    if (query.isError) showError(t('files.failed.load'))
+  }, [query.isError, showError, t])
 
   const refetch = query.refetch
   const reload = useCallback(async () => {

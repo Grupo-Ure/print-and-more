@@ -1,4 +1,4 @@
-import type { UserRole } from '../../src/types/database'
+import type { AppLanguage, UserRole } from '../../src/types/database'
 
 export type TestUser = {
   email: string
@@ -6,6 +6,8 @@ export type TestUser = {
   /** Display name; the navbar greets by its first word. */
   name: string
   role: UserRole
+  /** The language the app shows itself in for this login. The suite reads English texts. */
+  language: AppLanguage
 }
 
 /**
@@ -18,12 +20,14 @@ export const TEST_USERS = {
     password: 'Employee.e2e.11',
     name: 'Employee E2E',
     role: 'EMPLOYEE',
+    language: 'en',
   },
   admin: {
     email: 'admin@e2e.local',
     password: 'Admin.e2e.11',
     name: 'Admin E2E',
     role: 'ADMIN',
+    language: 'en',
   },
 } as const satisfies Record<string, TestUser>
 

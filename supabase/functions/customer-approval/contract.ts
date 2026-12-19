@@ -4,9 +4,16 @@
 // declares the same shapes in its lib/api.ts, so a change here is a change
 // there, and its e2e suite fails when the two drift apart.
 //
-//   GET  ?token=…                → ApprovalView (404 ApprovalError for an unknown token)
+//   GET  ?token=…&lang=…         → ApprovalView (404 ApprovalError for an unknown token)
 //   GET  ?token=…&file=<file id> → the file, as an attachment (404 when not served)
 //   POST ApprovalDecisionBody    → ApprovalView (400 ApprovalError for a malformed body)
+
+/**
+ * The languages the page shows itself in. The page sends its own as `lang`,
+ * and the answer names the product in it; without one, or with any other
+ * value, the answer is German.
+ */
+export type PageLanguage = 'de' | 'en'
 
 /** Every state a request can be in, as the customer sees it. */
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'CHANGES_REQUESTED' | 'EXPIRED' | 'WITHDRAWN'
@@ -40,7 +47,7 @@ export interface ApprovalView {
   status: ApprovalStatus
   order_number: string
   product_number: string
-  /** The product type in words, e.g. "Trodat printy". */
+  /** The product type's name in the page's language, e.g. "Visitenkarte". */
   product_label: string
   /** The employee's note to the customer. */
   message: string | null
@@ -56,6 +63,8 @@ export interface ApprovalDecisionBody {
   token: string
   decision: ApprovalDecision
   note: string | null
+  /** The page's language, for the product's name in the answer. */
+  lang?: PageLanguage
 }
 
 /** Every non-2xx JSON answer. */

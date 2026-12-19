@@ -2,8 +2,9 @@
  * Shared form-field components on TanStack Form + Shadcn primitives.
  *
  * Each widget binds a Shadcn input to a TanStack `field` (for value state) and
- * shows an explicit `error` string. The error map comes from the form calling
+ * shows an explicit `error`. The error map comes from the form calling
  * `validateProduct(...)` directly — the widgets do no validation themselves.
+ * An error is the key of its message; `FieldError` is where it becomes text.
  */
 
 import { type AnyFieldApi } from '@tanstack/react-form'
@@ -25,6 +26,9 @@ import {
 import type { FileRow } from '../../../services/fileService'
 import { FilePicker } from '../../FilePicker'
 import { useRevealFile } from '../../../hooks/useRevealFile'
+import { useWording } from '../../../i18n/useWording'
+import type { FieldErrorKey } from '../../../lib/products/schemas/_shared'
+import { optionLabel, type SpecOption } from '../../../lib/products/specOptions'
 import { cn } from '@/lib/utils'
 import { TEST_IDS } from '@e2e/support/testIds'
 
@@ -33,6 +37,13 @@ const FILE_IDS = IDS.files
 
 /** Marks an input for the e2e suite: one shared test ID, the field name as the instance key. */
 const fieldTestAttrs = (field: AnyFieldApi) => ({ 'data-testid': IDS.field, 'data-field': field.name })
+
+/** The error line under a field, in the language the app is shown in. Nothing while there is no error. */
+export function FieldError({ error }: { error?: FieldErrorKey }) {
+  const { t } = useWording()
+  if (!error) return null
+  return <p className="text-xs text-destructive">{t(error)}</p>
+}
 
 export function FieldRow({
   label,
@@ -44,7 +55,7 @@ export function FieldRow({
 }: {
   label: string
   htmlFor?: string
-  error?: string
+  error?: FieldErrorKey
   hint?: string
   /** `col-span-full` for a field that takes a whole row of the form grid. */
   className?: string
@@ -54,7 +65,7 @@ export function FieldRow({
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      <FieldError error={error} />
       {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   )
@@ -101,13 +112,13 @@ export function FormShell({ children, onSubmit, className = 'grid grid-cols-[rep
  * required-field error up front. The raw error map still blocks the save, so
  * nothing invalid is written regardless.
  */
-function useShownError(field: AnyFieldApi, error?: string): string | undefined {
+function useShownError(field: AnyFieldApi, error?: FieldErrorKey): FieldErrorKey | undefined {
   const attempted = useSubmitAttempted()
   return field.state.meta.isBlurred || attempted ? error : undefined
 }
 
 /** Single-line text (or numeric-as-text, to allow comma decimals). */
-export function TextField({ field, label, error, hint, autoFocus }: { field: AnyFieldApi; label: string; error?: string; hint?: string; autoFocus?: boolean }) {
+export function TextField({ field, label, error, hint, autoFocus }: { field: AnyFieldApi; label: string; error?: FieldErrorKey; hint?: string; autoFocus?: boolean }) {
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
@@ -125,7 +136,7 @@ export function TextField({ field, label, error, hint, autoFocus }: { field: Any
   )
 }
 
-export function TextareaField({ field, label, error, rows = 6, hint }: { field: AnyFieldApi; label: string; error?: string; rows?: number; hint?: string }) {
+export function TextareaField({ field, label, error, rows = 6, hint }: { field: AnyFieldApi; label: string; error?: FieldErrorKey; rows?: number; hint?: string }) {
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint} className="col-span-full">
@@ -144,10 +155,11 @@ export function TextareaField({ field, label, error, rows = 6, hint }: { field: 
 }
 
 /** Optional integer input (e.g. quantity). Stores the raw string; the schema coerces. */
-export function QuantityField({ field, label = 'Quantity', error, hint }: { field: AnyFieldApi; label?: string; error?: string; hint?: string }) {
+export function QuantityField({ field, label, error, hint }: { field: AnyFieldApi; label?: string; error?: FieldErrorKey; hint?: string }) {
+  const { t } = useWording()
   const shown = useShownError(field, error)
   return (
-    <FieldRow label={label} htmlFor={field.name} error={shown} hint={hint}>
+    <FieldRow label={label ?? t('glossary.term.quantity')} htmlFor={field.name} error={shown} hint={hint}>
       <FieldInput
         id={field.name}
         name={field.name}
@@ -164,7 +176,7 @@ export function QuantityField({ field, label = 'Quantity', error, hint }: { fiel
   )
 }
 
-export function DateField({ field, label, error }: { field: AnyFieldApi; label: string; error?: string }) {
+export function DateField({ field, label, error }: { field: AnyFieldApi; label: string; error?: FieldErrorKey }) {
   const shown = useShownError(field, error)
   return (
     <FieldRow label={label} htmlFor={field.name} error={shown}>
@@ -182,10 +194,9 @@ export function DateField({ field, label, error }: { field: AnyFieldApi; label: 
   )
 }
 
-export type Option = { value: string; label: string }
-
 /** Shadcn Select bound to a string field. */
-export function SelectField({ field, label, options, error, placeholder = '—' }: { field: AnyFieldApi; label: string; options: Option[]; error?: string; placeholder?: string }) {
+export function SelectField({ field, label, options, error, placeholder = '—' }: { field: AnyFieldApi; label: string; options: SpecOption[]; error?: FieldErrorKey; placeholder?: string }) {
+  const { t } = useWording()
   const current = asString(field.state.value)
   const shown = useShownError(field, error)
   return (
@@ -197,7 +208,7 @@ export function SelectField({ field, label, options, error, placeholder = '—' 
         <SelectContent>
           {options.map(o => (
             <SelectItem key={o.value} value={o.value}>
-              {o.label}
+              {optionLabel(t, o)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -207,7 +218,8 @@ export function SelectField({ field, label, options, error, placeholder = '—' 
 }
 
 /** Tri-state boolean (— / Yes / No) — preserves the explicit-unset semantics. */
-export function BooleanField({ field, label, error }: { field: AnyFieldApi; label: string; error?: string }) {
+export function BooleanField({ field, label, error }: { field: AnyFieldApi; label: string; error?: FieldErrorKey }) {
+  const { t } = useWording()
   const v = field.state.value
   const current = v === true ? 'true' : v === false ? 'false' : undefined
   const shown = useShownError(field, error)
@@ -218,8 +230,8 @@ export function BooleanField({ field, label, error }: { field: AnyFieldApi; labe
           <SelectValue placeholder="—" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="true">Yes</SelectItem>
-          <SelectItem value="false">No</SelectItem>
+          <SelectItem value="true">{t('shared.answer.yes')}</SelectItem>
+          <SelectItem value="false">{t('shared.answer.no')}</SelectItem>
         </SelectContent>
       </Select>
     </FieldRow>
@@ -236,27 +248,28 @@ export function DimensionFields({
 }: {
   widthField: AnyFieldApi
   heightField: AnyFieldApi
-  formatError?: string
+  formatError?: FieldErrorKey
   unit?: string
 }) {
+  const { t } = useWording()
   // The dimension error is a synthetic OR-required message spanning both inputs;
   // reveal it once either has been blurred, or once Save has been pressed.
   const attempted = useSubmitAttempted()
   const shown = attempted || widthField.state.meta.isBlurred || heightField.state.meta.isBlurred ? formatError : undefined
   return (
-    <FieldRow label={`Dimensions (${unit})`} error={shown}>
+    <FieldRow label={t('productForms.field.dimensions', { unit })} error={shown}>
       <div className="flex items-center gap-2">
         <FieldInput
-          aria-label="Width"
-          placeholder="Width"
+          aria-label={t('productForms.field.width')}
+          placeholder={t('productForms.field.width')}
           value={asString(widthField.state.value)}
           onChange={e => widthField.handleChange(e.target.value === '' ? null : e.target.value)}
           onBlur={widthField.handleBlur}
         />
         <span className="text-muted-foreground">×</span>
         <FieldInput
-          aria-label="Height"
-          placeholder="Height"
+          aria-label={t('productForms.field.height')}
+          placeholder={t('productForms.field.height')}
           value={asString(heightField.state.value)}
           onChange={e => heightField.handleChange(e.target.value === '' ? null : e.target.value)}
           onBlur={heightField.handleBlur}
@@ -274,11 +287,12 @@ export function DimensionFields({
  * In view mode only the chips remain (a dash while there are none).
  */
 export function FilePickerField({ orderId, value, onChange, orderFiles }: { orderId: string; value: string[]; onChange: (next: string[]) => void; orderFiles: FileRow[] }) {
+  const { t } = useWording()
   const viewing = useContext(ProductViewContext)
   const attached = new Set(value)
   const revealFile = useRevealFile()
   return (
-    <FieldRow label="Files" className="col-span-full">
+    <FieldRow label={t('files.title')} className="col-span-full">
       <div data-testid={FILE_IDS.root} className="flex flex-col gap-2">
         {(value.length > 0 || viewing) && (
           <div className="flex flex-wrap items-center gap-2">
@@ -291,7 +305,7 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
                 {file ? (
                   <button
                     type="button"
-                    title={`Open in file manager\n${file.path}`}
+                    title={`${t('files.table.open')}\n${file.path}`}
                     onClick={() => void revealFile(file.path)}
                     className="max-w-45 cursor-pointer truncate rounded-sm hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
@@ -301,7 +315,7 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
                   <span className="max-w-45 truncate">{fid}</span>
                 )}
                 {!viewing && (
-                  <button type="button" data-testid={FILE_IDS.chipRemove} className="cursor-pointer" title="Remove" onClick={() => onChange(value.filter(id => id !== fid))}>
+                  <button type="button" data-testid={FILE_IDS.chipRemove} className="cursor-pointer" title={t('shared.action.remove')} onClick={() => onChange(value.filter(id => id !== fid))}>
                     ×
                   </button>
                 )}
@@ -315,10 +329,10 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
             orderId={orderId}
             orderFiles={orderFiles}
             hasPicks={value.length > 0}
-            collapsedLabel="Attach another file"
+            collapsedLabel={t('productForms.attachedFiles.attachAnother')}
             // A product holds a file once, so an attached one is listed as taken.
             isFilePicked={file => attached.has(file.id)}
-            fileBadge={file => (attached.has(file.id) ? <Badge variant="outline">Attached</Badge> : null)}
+            fileBadge={file => (attached.has(file.id) ? <Badge variant="outline">{t('productForms.attachedFiles.attached')}</Badge> : null)}
             onPick={fileIds => onChange([...value, ...fileIds.filter(fid => !attached.has(fid))])}
           />
         )}
@@ -333,11 +347,12 @@ export function FilePickerField({ orderId, value, onChange, orderFiles }: { orde
  * is sent. Renders nothing where no switch is provided (`RequestApprovalContext`).
  */
 export function RequestApprovalShortcut() {
+  const { t } = useWording()
   const requestApproval = useContext(RequestApprovalContext)
   if (!requestApproval) return null
   return (
     <Button type="button" size="xs" variant="outline" data-testid={IDS.requestApproval} onClick={requestApproval}>
-      <Send /> Request approval
+      <Send /> {t('files.approval.request')}
     </Button>
   )
 }
@@ -347,15 +362,16 @@ export function RequestApprovalShortcut() {
  * is how the user asks which fields are missing (`FormShell` then reveals them).
  */
 export function FormActions({ submitting, editing, onCancel }: { submitting: boolean; editing: boolean; onCancel: () => void }) {
+  const { t } = useWording()
   const viewing = useContext(ProductViewContext)
   if (viewing) return null
   return (
     <div className="col-span-full flex gap-2 pt-1">
       <Button type="submit" data-testid={IDS.submit} disabled={submitting}>
-        {submitting ? 'Saving…' : editing ? 'Save' : 'Add product'}
+        {submitting ? t('shared.action.saving') : editing ? t('shared.action.save') : t('products.new.add')}
       </Button>
       <Button type="button" variant="outline" data-testid={IDS.cancel} onClick={onCancel} disabled={submitting}>
-        Cancel
+        {t('shared.action.cancel')}
       </Button>
     </div>
   )

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { useWording } from '../i18n/useWording'
 
 /**
  * The highlights shared by the order's log-like tabs (History, Emails), so a
@@ -37,11 +38,12 @@ export function ProductLink({
   onOpen?: (productId: string) => void
   children: ReactNode
 }) {
+  const { t } = useWording()
   if (!productId || !onOpen) return <span className="font-medium text-sky-600 dark:text-sky-400">{children}</span>
   return (
     <button
       type="button"
-      title="Open this product"
+      title={t('shared.log.openProduct')}
       className="cursor-pointer font-medium text-sky-600 hover:underline dark:text-sky-400"
       onClick={() => onOpen(productId)}
     >
@@ -68,7 +70,12 @@ export function QuoteBlock({ children, placeholder }: { children: string | null;
   )
 }
 
-/** Quoted text in a log line — a subject, the customer's note — in dark yellow, inside curly quotes. */
-export function Quote({ children }: { children: ReactNode }) {
-  return <span className="font-medium text-yellow-700 dark:text-yellow-400">“{children}”</span>
+/** Quoted text in a log line — a subject, the customer's note — in dark yellow, inside the language's quotation marks. */
+export function Quote({ children }: { children: string }) {
+  const { t } = useWording()
+  return (
+    <span className="font-medium text-yellow-700 dark:text-yellow-400">
+      {t('shared.log.quote', { text: children })}
+    </span>
+  )
 }

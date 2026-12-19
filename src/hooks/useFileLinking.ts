@@ -6,6 +6,7 @@ import type { FileRow, FileRole } from '../services/fileService'
 import { useToast } from '../components/Toast'
 import { fileKeys } from '../queries/fileQueries'
 import { productKeys } from '../queries/productQueries'
+import { useWording } from '../i18n/useWording'
 import { failureMessage } from '../lib/failureMessage'
 
 const DEFAULT_ROLE: FileRole = 'PRODUCTION_FILE'
@@ -20,6 +21,7 @@ const DEFAULT_ROLE: FileRole = 'PRODUCTION_FILE'
  * product as well, so it shows among the product's own files at once.
  */
 export function useFileLinking(orderId: string, productId: string | null = null) {
+  const { t } = useWording()
   const { showError, showSuccess } = useToast()
   const queryClient = useQueryClient()
 
@@ -36,12 +38,12 @@ export function useFileLinking(orderId: string, productId: string | null = null)
         if (productId) await productService.assignFileToProduct(productId, data.id)
         added.push(data)
       } catch (err) {
-        showError(failureMessage(err, 'The file could not be added.'))
+        showError(failureMessage(err, t('files.failed.add')))
         break
       }
     }
     if (added.length > 0) {
-      showSuccess(added.length === 1 ? '1 file linked' : `${added.length} files linked`)
+      showSuccess(t('files.link.done', { count: added.length }))
       void queryClient.invalidateQueries({ queryKey: fileKeys.byOrderId(orderId) })
       if (productId) void queryClient.invalidateQueries({ queryKey: productKeys.filesByOrderId(orderId) })
     }
@@ -51,10 +53,10 @@ export function useFileLinking(orderId: string, productId: string | null = null)
   /** Native multi-file picker → link everything picked. */
   const pickAndLink = async (): Promise<FileRow[]> => {
     if (!window.pam) {
-      showError('Linking files requires the desktop app.')
+      showError(t('files.desktopOnly.link'))
       return []
     }
-    const picked = await window.pam.pickFiles()
+    const picked = await window.pam.pickFiles(t('desktop.dialog.pickFiles'))
     return linkPaths(
       picked.map(filePath => ({
         name: filePath.replace(/\\/g, '/').split('/').pop() ?? filePath,
@@ -66,7 +68,7 @@ export function useFileLinking(orderId: string, productId: string | null = null)
   /** Dropped File objects → real paths → link them. */
   const linkDropped = async (e: DragEvent): Promise<FileRow[]> => {
     if (!window.pam) {
-      showError('Linking dropped files requires the desktop app.')
+      showError(t('files.desktopOnly.linkDropped'))
       return []
     }
     const native = window.pam

@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { useToast } from '../Toast'
-import { REFILL_INK_COLORS, STAMP_COLOR_LABELS } from '../../types/stamp'
+import { glossaryLabel } from '../../i18n/glossary'
+import { useWording } from '../../i18n/useWording'
+import { REFILL_INK_COLORS } from '../../types/stamp'
 import {
   useCreateStampModel,
   usePadArticleNumbers,
@@ -11,18 +13,18 @@ import {
 } from '../../queries/stampStockQueries'
 import { stockInputClass } from '../stock/stockShared'
 import { TEST_IDS } from '@e2e/support/testIds'
-import { STAMP_TYPE_FILTER_OPTIONS, typeLabel, type StampModelRow, type StampType } from './stampStockShared'
+import { STAMP_TYPES, typeLabel, type StampModelRow, type StampType } from './stampStockShared'
 import { failureMessage } from '../../lib/failureMessage'
 
 /** Types that are physical stamp bodies with a print area. */
 const STAMP_BODY_TYPES: readonly StampType[] = ['TRODAT_PRINTY', 'WOODEN_STAMP', 'STAND_STAMP', 'DATE_STAMP']
 
 const PAD_SIZES = ['SMALL', 'MEDIUM', 'LARGE'] as const
-const PAD_SIZE_LABELS: Record<(typeof PAD_SIZES)[number], string> = {
-  SMALL: 'Small',
-  MEDIUM: 'Medium',
-  LARGE: 'Large',
-}
+const PAD_SIZE_LABEL_KEYS = {
+  SMALL: 'productForms.option.smallPad',
+  MEDIUM: 'productForms.option.mediumPad',
+  LARGE: 'productForms.option.largePad',
+} as const satisfies Record<(typeof PAD_SIZES)[number], string>
 
 type FormState = {
   type: StampType
@@ -100,6 +102,7 @@ function StampModelForm({
   model?: StampModelRow | null
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useWording()
   const { showError } = useToast()
   const createModel = useCreateStampModel()
   const updateModel = useUpdateStampModel()
@@ -126,37 +129,37 @@ function StampModelForm({
   const save = (): void => {
     const name = form.name.trim()
     if (!name) {
-      showError('Name is required')
+      showError(t('stampStock.model.nameRequired'))
       return
     }
     const articleNumber = form.article_number.trim()
     if (form.type === 'TRODAT_PAD' && !articleNumber) {
-      showError('Trodat pads need an article number — the automatic pad deduction matches on it')
+      showError(t('stampStock.model.padNeedsArticleNumber'))
       return
     }
     if (form.type === 'TRODAT_PAD' && !form.color) {
-      showError('Trodat pads need a colour — the automatic pad deduction matches on it')
+      showError(t('stampStock.model.padNeedsColor'))
       return
     }
     if (form.type === 'INK_PAD_PRODUCT' && !form.size) {
-      showError('Stamp pads need a size')
+      showError(t('stampStock.model.padNeedsSize'))
       return
     }
     const maxWidth = parseOptionalInt(form.max_width_mm)
     const maxHeight = parseOptionalInt(form.max_height_mm)
     if (maxWidth === 'invalid' || maxHeight === 'invalid') {
-      showError('Invalid print-area dimensions')
+      showError(t('stampStock.model.invalidPrintArea'))
       return
     }
     const minStock = parseOptionalInt(form.min_stock)
     if (minStock === 'invalid') {
-      showError('Invalid minimum stock')
+      showError(t('stock.invalidMinimumStock'))
       return
     }
     const netPriceRaw = form.net_price.trim().replace(',', '.')
     const netPrice = netPriceRaw === '' ? null : Number(netPriceRaw)
     if (netPrice != null && (!Number.isFinite(netPrice) || netPrice < 0)) {
-      showError('Invalid net price')
+      showError(t('stampStock.model.invalidNetPrice'))
       return
     }
 
@@ -179,7 +182,7 @@ function StampModelForm({
     const mutationHandlers = {
       onSuccess: () => onOpenChange(false),
       onError: (error: unknown) =>
-        showError(failureMessage(error, isEdit ? 'Model could not be updated' : 'Model could not be created')),
+        showError(failureMessage(error, t(isEdit ? 'stampStock.modelNotUpdated' : 'stampStock.model.notCreated'))),
     }
     if (isEdit) {
       updateModel.mutate({ modelId: model.id, patch: fields }, mutationHandlers)
@@ -195,37 +198,37 @@ function StampModelForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{isEdit ? `Edit ${model.name}` : 'New stamp model'}</DialogTitle>
+        <DialogTitle>{isEdit ? t('stock.editNamed', { name: model.name }) : t('stampStock.model.new')}</DialogTitle>
       </DialogHeader>
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
         <label className="flex flex-col gap-1 text-sm">
-          Type
+          {t('stampStock.field.type')}
           <select
             className={stockInputClass}
             value={form.type}
             disabled={isEdit}
             onChange={event => setField('type')(event.target.value)}
-            title={isEdit ? 'The type cannot be changed — orders reference it' : undefined}
+            title={isEdit ? t('stampStock.model.typeLocked') : undefined}
           >
-            {STAMP_TYPE_FILTER_OPTIONS.map(option => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            {STAMP_TYPES.map(type => (
+              <option key={type} value={type}>
+                {typeLabel(t, type)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Name *
+          {t('shared.field.name')} *
           <input
             className={stockInputClass}
             value={form.name}
             onChange={event => setField('name')(event.target.value)}
-            placeholder={`e.g. ${typeLabel(form.type)} …`}
+            placeholder={t('stampStock.model.nameExample', { type: typeLabel(t, form.type) })}
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Article number{form.type === 'TRODAT_PAD' ? ' *' : ''}
+          {t('stock.field.articleNumber')}{form.type === 'TRODAT_PAD' ? ' *' : ''}
           <input
             className={stockInputClass}
             value={form.article_number}
@@ -233,7 +236,7 @@ function StampModelForm({
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Net price (€)
+          {t('stampStock.model.netPrice')}
           <input
             className={stockInputClass}
             inputMode="decimal"
@@ -245,7 +248,7 @@ function StampModelForm({
         {isBodyType && (
           <>
             <label className="flex flex-col gap-1 text-sm">
-              Max. width (mm)
+              {t('stampStock.model.maxWidth')}
               <input
                 className={stockInputClass}
                 inputMode="numeric"
@@ -254,7 +257,7 @@ function StampModelForm({
               />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              Max. height (mm)
+              {t('stampStock.model.maxHeight')}
               <input
                 className={stockInputClass}
                 inputMode="numeric"
@@ -263,12 +266,12 @@ function StampModelForm({
               />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-              Print area
+              {t('stampStock.field.printArea')}
               <input
                 className={stockInputClass}
                 value={form.print_area}
                 onChange={event => setField('print_area')(event.target.value)}
-                placeholder="e.g. 47 × 18 mm"
+                placeholder={t('stampStock.model.printAreaExample')}
               />
             </label>
           </>
@@ -276,13 +279,13 @@ function StampModelForm({
 
         {showReplacementPad && (
           <label className="flex flex-col gap-1 text-sm">
-            Replacement pad article no.
+            {t('stampStock.model.replacementPad')}
             <input
               className={stockInputClass}
               list="stamp-pad-article-numbers"
               value={form.replacement_pad_article_number}
               onChange={event => setField('replacement_pad_article_number')(event.target.value)}
-              title="Must match a Trodat pad's article number — the release auto-deduction looks the pad up by it"
+              title={t('stampStock.model.replacementPadHint')}
             />
             <datalist id="stamp-pad-article-numbers">
               {(padArticleNumbersQuery.data ?? []).map(articleNumber => (
@@ -294,7 +297,7 @@ function StampModelForm({
 
         {showColor && (
           <label className="flex flex-col gap-1 text-sm">
-            Colour{form.type === 'TRODAT_PAD' ? ' *' : ''}
+            {t('stock.field.color')}{form.type === 'TRODAT_PAD' ? ' *' : ''}
             <select
               className={stockInputClass}
               value={form.color}
@@ -303,7 +306,7 @@ function StampModelForm({
               <option value="">—</option>
               {REFILL_INK_COLORS.map(colorCode => (
                 <option key={colorCode} value={colorCode}>
-                  {STAMP_COLOR_LABELS[colorCode]}
+                  {glossaryLabel(t, 'stampColor', colorCode)}
                 </option>
               ))}
             </select>
@@ -312,7 +315,7 @@ function StampModelForm({
 
         {showSize && (
           <label className="flex flex-col gap-1 text-sm">
-            Size *
+            {t('stock.field.size')} *
             <select
               className={stockInputClass}
               value={form.size}
@@ -321,7 +324,7 @@ function StampModelForm({
               <option value="">—</option>
               {PAD_SIZES.map(sizeCode => (
                 <option key={sizeCode} value={sizeCode}>
-                  {PAD_SIZE_LABELS[sizeCode]}
+                  {t(PAD_SIZE_LABEL_KEYS[sizeCode])}
                 </option>
               ))}
             </select>
@@ -329,7 +332,7 @@ function StampModelForm({
         )}
 
         <label className="flex flex-col gap-1 text-sm">
-          Min. stock
+          {t('stock.field.minStock')}
           <input
             className={stockInputClass}
             inputMode="numeric"
@@ -338,7 +341,7 @@ function StampModelForm({
           />
         </label>
         <label className="col-span-2 flex flex-col gap-1 text-sm">
-          Note
+          {t('shared.field.note')}
           <textarea
             className={cn(stockInputClass, 'h-auto min-h-16 py-1.5')}
             value={form.note}
@@ -349,7 +352,7 @@ function StampModelForm({
 
       {!isEdit && (
         <p className="text-xs text-muted-foreground">
-          New models start with stock 0 — book the initial inventory in the stock table.
+          {t('stampStock.model.startsEmpty')}
         </p>
       )}
 
@@ -360,10 +363,10 @@ function StampModelForm({
           data-testid={TEST_IDS.stampStock.modelDialog.cancel}
           onClick={() => onOpenChange(false)}
         >
-          Cancel
+          {t('shared.action.cancel')}
         </Button>
         <Button type="button" data-testid={TEST_IDS.stampStock.modelDialog.save} onClick={save} disabled={saving}>
-          {isEdit ? 'Save' : 'Create'}
+          {t(isEdit ? 'shared.action.save' : 'stampStock.model.create')}
         </Button>
       </div>
     </>

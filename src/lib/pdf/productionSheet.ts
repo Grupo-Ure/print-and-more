@@ -12,9 +12,11 @@
  * Textile is the exception its batch model makes it: instead of one spec it
  * prints the batch's garment lines and the designs applied to them.
  *
- * Dates stay German (`formatDateDe`) — the sheet is read on the shop floor.
+ * It prints in the language of the person who prints it. Dates stay German
+ * (`formatDateDe`) — the sheet is read on the shop floor.
  */
 
+import type { TFunction } from 'i18next'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { formatDateDe } from '../formatDate'
@@ -22,70 +24,122 @@ import { orderService } from '../../services/orderService'
 import { fileService } from '../../services/fileService'
 import { productService } from '../../services/productService'
 import { stampService } from '../../services/stampService'
-import { PRODUCT_TYPE_LABELS } from '../productTypeLabels'
+import { glossaryLabel, type GlossaryGroup } from '../../i18n/glossary'
+import type { en } from '../../i18n/locales/en'
+import { productTypeLabel } from '../productTypeLabels'
 import { departmentLabel } from '../departmentLabels'
-import {
-  TEXTILE_APPLICATION_SIZE_OPTIONS,
-  TEXTILE_GARMENT_TYPE_OPTIONS,
-  TEXTILE_PLACEMENT_OPTIONS,
-  textileOptionLabel,
-} from '../textileOptions'
 import { specOptionLabel } from '../products/specOptions'
 import { resolveEffectiveProduct } from '../productShared'
-import type { DeliveryChoice, OrderDetailRow, Priority } from '../../types/database'
-import type { LoadedProduct, TextileDesignRow, TextileGarmentLineRow } from '../../types/product'
+import type { OrderDetailRow, Priority } from '../../types/database'
+import type { ChildTable, LoadedProduct, TextileDesignRow, TextileGarmentLineRow } from '../../types/product'
+import type { Tables } from '../../types/supabase'
 
 type PdfDoc = jsPDF & { lastAutoTable?: { finalY: number } }
 
 /** Spec columns that name a row in another table — printed as the name, not the id. */
 const MODEL_REFERENCE_KEYS = ['model_id', 'pad_variant_id'] as const
 
-/**
- * Spec columns whose humanized name would read wrong. Everything else is
- * humanized from the column name, which the forms' own labels already match
- * (`drill_hole_position` → "Drill hole position").
- */
-const SPEC_LABELS: Record<string, string> = {
-  width: 'Width (mm)',
-  height: 'Height (mm)',
-  drill_hole_diameter: 'Drill hole diameter (mm)',
-  color: 'Colour',
-  color_mode: 'Colour mode',
-  color_other: 'Colour (other)',
-  binding_color: 'Binding colour',
-  multiloft_color: 'Multiloft core',
-  material_free_text: 'Material',
-  cc_material: 'CC material',
-  material_variant: '3551 variant',
-  self_adhesive: 'Self-adhesive',
-  model_id: 'Model',
-  pad_variant_id: 'Pad',
-  pad_article_number: 'Article number',
-  offset_weight: 'Weight',
-  offset_finish: 'Finish',
-  rollup_system: 'System',
-  rollup_width: 'Width',
-  area_sides: 'Sides',
-  area_front: 'Front',
-  area_rear: 'Rear',
+/** Every spec column of every product type. */
+type SpecColumn = Exclude<{ [Table in ChildTable]: keyof Tables<Table> }[ChildTable], 'product_id'>
+
+/** A field's name on its form; the two that are filled in (`dimensions`, `otherOf`) name no column by themselves. */
+type FieldWord = Exclude<keyof typeof en.productForms.field, 'dimensions' | 'otherOf'>
+
+/** The text a column is labelled with, or the column whose "Other" this one's free text belongs to. */
+type SpecLabel = `productForms.field.${FieldWord}` | `productionSheet.${'widthMm' | 'heightMm' | 'pad'}` | 'glossary.term.model' | { otherOf: SpecColumn }
+
+/** How the sheet labels each spec column — as its form does. A column added without one does not compile. */
+const SPEC_LABELS: Record<SpecColumn, SpecLabel> = {
+  width: 'productionSheet.widthMm',
+  height: 'productionSheet.heightMm',
+  format: 'productForms.field.format',
+  material: 'productForms.field.material',
+  material_other: 'productForms.field.materialOther',
+  material_free_text: 'productForms.field.material',
+  laminate: 'productForms.field.laminate',
+  round_corners: 'productForms.field.roundCorners',
+  description: 'productForms.field.description',
+  color: 'productForms.field.color',
+  color_other: 'productForms.field.colorOther',
+  production_path: 'productForms.field.productionPath',
+  color_mode: 'productForms.field.colorMode',
+  fold_type: 'productForms.field.foldType',
+  page_count: 'productForms.field.pageCount',
+  full_bleed: 'productForms.field.fullBleed',
+  orientation: 'productForms.field.orientation',
+  cc_material: 'productForms.field.ccMaterial',
+  cc_material_other: { otherOf: 'cc_material' },
+  offset_type: 'productForms.field.offsetType',
+  offset_weight: 'productForms.field.offsetWeight',
+  offset_finish: 'productForms.field.offsetFinish',
+  special_paper: 'productForms.field.specialPaper',
+  special_paper_other: 'productForms.field.specialPaperOther',
+  lamination_finish: 'productForms.field.laminationFinish',
+  lamination_sides: 'productForms.field.laminationSides',
+  recycling_weight: 'productForms.field.recyclingWeight',
+  cover_material: 'productForms.field.coverMaterial',
+  cover_material_other: { otherOf: 'cover_material' },
+  inner_material: 'productForms.field.innerMaterial',
+  inner_material_other: { otherOf: 'inner_material' },
+  binding: 'productForms.field.binding',
+  cover_weight: 'productForms.field.coverWeight',
+  cover_finish: 'productForms.field.coverFinish',
+  inner_weight: 'productForms.field.innerWeight',
+  inner_finish: 'productForms.field.innerFinish',
+  film_laminated: 'productForms.field.filmLaminated',
+  multiloft_color: 'productForms.field.multiloftColor',
+  binding_type: 'productForms.field.bindingType',
+  binding_color: 'productForms.field.bindingColor',
+  hardcover_print: 'productForms.field.hardcoverPrint',
+  hardcover_cover: 'productForms.field.hardcoverCover',
+  punching: 'productForms.field.punching',
+  staple: 'productForms.field.staple',
+  material_variant: 'productForms.field.materialVariant',
+  contour_cut: 'productForms.field.contourCut',
+  output: 'productForms.field.output',
+  print_side: 'productForms.field.printSide',
+  acrylic_print_direction: 'productForms.field.acrylicPrintDirection',
+  drill_holes: 'productForms.field.drillHoles',
+  drill_hole_diameter: 'productForms.field.drillHoleDiameter',
+  drill_hole_position: 'productForms.field.drillHolePosition',
+  hem: 'productForms.field.hem',
+  hem_sides: 'productForms.field.hemSides',
+  eyelets: 'productForms.field.eyelets',
+  eyelet_detail: 'productForms.field.eyeletDetail',
+  rollup_system: 'productForms.field.rollupSystem',
+  rollup_width: 'productForms.field.width',
+  vehicle_make: 'productForms.field.vehicleMake',
+  vehicle_model: 'productForms.field.vehicleModel',
+  area_sides: 'productForms.field.areaSides',
+  area_front: 'productForms.field.areaFront',
+  area_rear: 'productForms.field.areaRear',
+  installation: 'productForms.field.installation',
+  existing_wrap: 'productForms.field.existingWrap',
+  installation_date: 'productForms.field.installationDate',
+  model_id: 'glossary.term.model',
+  pad_variant_id: 'productionSheet.pad',
+  ink_type: 'productForms.field.inkType',
+  pad_size: 'productForms.field.padSize',
+  pad_article_number: 'productForms.field.padArticleNumber',
+  self_adhesive: 'productForms.field.selfAdhesive',
+  motif: 'productForms.field.motif',
+  origin: 'productForms.field.origin',
 }
 
-/** `drill_hole_position` → "Drill hole position"; `(other)` suffixes read as the forms write them. */
-function specLabel(key: string): string {
-  const known = SPEC_LABELS[key]
-  if (known) return known
-  if (key.endsWith('_other')) return `${specLabel(key.slice(0, -'_other'.length))} (other)`
-  const words = key.split('_').join(' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
+/** A column's label. One this version does not know reads as it is stored. */
+function specLabel(t: TFunction, column: string): string {
+  if (!Object.hasOwn(SPEC_LABELS, column)) return column
+  const label = SPEC_LABELS[column as SpecColumn]
+  return typeof label === 'string' ? t(label) : t('productForms.field.otherOf', { field: specLabel(t, label.otherOf) })
 }
 
 function isEmpty(value: unknown): boolean {
   return value === null || value === undefined || value === ''
 }
 
-function valueAsString(value: unknown): string {
+function valueAsString(t: TFunction, value: unknown): string {
   if (value === null || value === undefined) return ''
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  if (typeof value === 'boolean') return value ? t('shared.answer.yes') : t('shared.answer.no')
   if (typeof value === 'object') return JSON.stringify(value)
   return String(value)
 }
@@ -107,7 +161,7 @@ function normalizeFileNameSegment(input: string): string {
   result = result.toLowerCase()
   result = result.replace(/\s+/g, '_')
   result = result.replace(/[^a-z0-9_-]/g, '')
-  return result || 'kunde'
+  return result
 }
 
 function yearMonth(isoDate: string | null | undefined): string {
@@ -127,25 +181,22 @@ function yearMonth(isoDate: string | null | undefined): string {
  */
 function buildFileName({
   customerName,
+  unnamedCustomer,
   deadline,
   createdAt,
   productNumber,
 }: {
   customerName: string
+  /** Stands for a customer whose name has no letter a file name keeps. */
+  unnamedCustomer: string
   deadline: string | null
   createdAt: string
   productNumber: string
 }): string {
-  const customerSegment = normalizeFileNameSegment(customerName)
+  const customerSegment = normalizeFileNameSegment(customerName) || normalizeFileNameSegment(unnamedCustomer)
   const productSegment =
     normalizeFileNameSegment(productNumber) || productNumber.toLowerCase().replace(/\s+/g, '_')
   return `${customerSegment}_${yearMonth(deadline ?? createdAt)}_${productSegment}.pdf`
-}
-
-function formatDelivery(delivery: DeliveryChoice | null | undefined): string {
-  if (delivery === 'PICKUP') return 'Pickup'
-  if (delivery === 'SHIPPING') return 'Shipping'
-  return '—'
 }
 
 /**
@@ -153,8 +204,8 @@ function formatDelivery(delivery: DeliveryChoice | null | undefined): string {
  * nullable. Plain words, no symbol: the sheet prints in Helvetica's WinAnsi
  * encoding, which has no glyph for a lightning bolt.
  */
-function formatPriority(priority: Priority | null): string {
-  return priority === 'HIGH' ? 'HIGH' : 'Normal'
+function formatPriority(t: TFunction, priority: Priority | null): string {
+  return priority === 'HIGH' ? t('productionSheet.highPriority') : t('glossary.priority.NORMAL')
 }
 
 function addText(
@@ -184,17 +235,17 @@ function checkNewPage(doc: jsPDF, cursorY: number, required = 20): number {
  * Columns the type leaves empty are left out — a sheet states what was ordered,
  * not which fields the table has.
  */
-function specRows(product: LoadedProduct, modelNamesById: Map<string, string>): string[][] {
+function specRows(t: TFunction, product: LoadedProduct, modelNamesById: Map<string, string>): string[][] {
   const rows: string[][] = []
-  if (product.quantity != null) rows.push(['Quantity', String(product.quantity)])
+  if (product.quantity != null) rows.push([t('glossary.term.quantity'), String(product.quantity)])
   if (!('child' in product)) return rows
 
   for (const [key, value] of Object.entries(product.child as Record<string, unknown>)) {
     if (key === 'product_id' || isEmpty(value)) continue
     const resolved = MODEL_REFERENCE_KEYS.includes(key as (typeof MODEL_REFERENCE_KEYS)[number])
       ? modelNamesById.get(String(value)) ?? String(value)
-      : specOptionLabel(product.type, key, value) ?? valueAsString(value)
-    rows.push([specLabel(key), resolved])
+      : specOptionLabel(t, product.type, key, value) ?? valueAsString(t, value)
+    rows.push([specLabel(t, key), resolved])
   }
   return rows
 }
@@ -208,29 +259,34 @@ function modelReferenceIds(product: LoadedProduct): string[] {
   )
 }
 
+/** The word for a stored value, a dash for none. */
+function wordOrDash(t: TFunction, group: GlossaryGroup, value: string | null): string {
+  return value ? glossaryLabel(t, group, value) : '—'
+}
+
 /** A garment line as the floor reads it: brand, model and colour are stored on the line itself. */
-function garmentRow(line: TextileGarmentLineRow): string[] {
+function garmentRow(t: TFunction, line: TextileGarmentLineRow): string[] {
   return [
     [line.brand, line.model].filter(Boolean).join(' ') || '—',
-    textileOptionLabel(TEXTILE_GARMENT_TYPE_OPTIONS, line.garment_type),
+    wordOrDash(t, 'garmentType', line.garment_type),
     line.color ?? '—',
     line.size ?? '—',
     // Short forms: the "Supplied by" header already says what they answer.
-    line.origin === 'CUSTOMER_SUPPLIED' ? 'Customer' : 'Shop',
+    line.origin === 'CUSTOMER_SUPPLIED' ? t('productionSheet.byCustomer') : t('productionSheet.byShop'),
     String(line.quantity),
   ]
 }
 
 /** A design row: the file's design or the typed text, and how it is applied. */
-function designRow(design: TextileDesignRow, fileNamesById: Map<string, string>): string[] {
+function designRow(t: TFunction, design: TextileDesignRow, fileNamesById: Map<string, string>): string[] {
   const what =
     design.type === 'TEXT'
-      ? `“${design.content ?? ''}”${design.font_name ? ` · ${design.font_name}` : ''}`
-      : (design.file_id && fileNamesById.get(design.file_id)) || 'File'
+      ? `${t('shared.log.quote', { text: design.content ?? '' })}${design.font_name ? ` · ${design.font_name}` : ''}`
+      : (design.file_id && fileNamesById.get(design.file_id)) || t('glossary.term.file')
   return [
     what,
-    textileOptionLabel(TEXTILE_PLACEMENT_OPTIONS, design.placement),
-    textileOptionLabel(TEXTILE_APPLICATION_SIZE_OPTIONS, design.size),
+    wordOrDash(t, 'designPlacement', design.placement),
+    wordOrDash(t, 'designSize', design.size),
     design.print_method ?? '—',
     design.color ?? '—',
   ]
@@ -250,6 +306,8 @@ type ProductionSheetData = {
   modelNamesById: Map<string, string>
   /** `files.id` → its display name, for a textile batch's FILE designs. */
   fileNamesById: Map<string, string>
+  /** The texts of the language the sheet is printed in. */
+  t: TFunction
 }
 
 /**
@@ -262,13 +320,15 @@ function renderProductionSheet({
   product,
   modelNamesById,
   fileNamesById,
+  t,
 }: ProductionSheetData): { doc: jsPDF; fileName: string } {
   const effective = resolveEffectiveProduct(product, order)
   const customer = order.customers
-  const customerDisplayName = customer?.name?.trim() ? customer.name.trim() : 'Unknown'
+  const customerDisplayName = customer?.name?.trim() ? customer.name.trim() : t('productionSheet.unknownCustomer')
 
   const fileName = buildFileName({
     customerName: customerDisplayName,
+    unnamedCustomer: t('glossary.term.customer'),
     deadline: effective.deadline,
     createdAt: order.created_at,
     productNumber: product.product_number,
@@ -292,7 +352,7 @@ function renderProductionSheet({
   doc.setTextColor(80)
   cursorY = addText(
     doc,
-    `${departmentLabel(product.department)} · ${PRODUCT_TYPE_LABELS[product.type] ?? product.type}`,
+    `${departmentLabel(t, product.department)} · ${productTypeLabel(t, product.type)}`,
     marginLeft,
     cursorY,
     6,
@@ -308,7 +368,7 @@ function renderProductionSheet({
 
   doc.setFontSize(8)
   doc.setTextColor(120)
-  leftColumnY = addText(doc, 'Customer', marginLeft, leftColumnY, 4)
+  leftColumnY = addText(doc, t('glossary.term.customer'), marginLeft, leftColumnY, 4)
   doc.setTextColor(0)
   doc.setFontSize(11)
   doc.setFont('helvetica', 'bold')
@@ -330,11 +390,11 @@ function renderProductionSheet({
   // The product's effective values: its own override, else the order's.
   doc.setFontSize(10)
   doc.setTextColor(0)
-  rightColumnY = addText(doc, `Deadline    ${formatDateDe(effective.deadline)}`, rightColumnX, rightColumnY, 5)
-  rightColumnY = addText(doc, `Delivery    ${formatDelivery(effective.delivery)}`, rightColumnX, rightColumnY, 5)
-  rightColumnY = addText(doc, `Priority    ${formatPriority(effective.priority)}`, rightColumnX, rightColumnY, 5)
-  rightColumnY = addText(doc, `Order    ${order.order_number}`, rightColumnX, rightColumnY, 5)
-  rightColumnY = addText(doc, `Created    ${formatDateDe(order.created_at)}`, rightColumnX, rightColumnY, 5)
+  rightColumnY = addText(doc, `${t('glossary.term.deadline')}    ${formatDateDe(effective.deadline)}`, rightColumnX, rightColumnY, 5)
+  rightColumnY = addText(doc, `${t('glossary.term.delivery')}    ${wordOrDash(t, 'delivery', effective.delivery)}`, rightColumnX, rightColumnY, 5)
+  rightColumnY = addText(doc, `${t('glossary.term.priority')}    ${formatPriority(t, effective.priority)}`, rightColumnX, rightColumnY, 5)
+  rightColumnY = addText(doc, `${t('glossary.term.order')}    ${order.order_number}`, rightColumnX, rightColumnY, 5)
+  rightColumnY = addText(doc, `${t('productionSheet.created')}    ${formatDateDe(order.created_at)}`, rightColumnX, rightColumnY, 5)
 
   cursorY = Math.max(leftColumnY, rightColumnY) + 8
 
@@ -370,35 +430,48 @@ function renderProductionSheet({
 
   if ('garments' in product) {
     const pieces = product.garments.reduce((sum, line) => sum + line.quantity, 0)
-    sectionHeading('Garments', `${pieces} ${pieces === 1 ? 'piece' : 'pieces'}`)
+    sectionHeading(t('productForms.garments.title'), t('productionSheet.pieces', { count: pieces }))
     if (product.garments.length > 0) {
       addTable(
-        ['Model', 'Garment', 'Colour', 'Size', 'Supplied by', 'Qty'],
-        product.garments.map(garmentRow),
+        [
+          t('glossary.term.model'),
+          t('productionSheet.garmentType'),
+          t('productForms.field.color'),
+          t('productForms.garments.size'),
+          t('productionSheet.suppliedBy'),
+          t('productForms.garments.quantityShort'),
+        ],
+        product.garments.map(line => garmentRow(t, line)),
       )
     } else {
-      cursorY = addText(doc, 'No garment lines.', marginLeft, cursorY, 8)
+      cursorY = addText(doc, t('productionSheet.noGarments'), marginLeft, cursorY, 8)
     }
 
-    sectionHeading('Designs')
+    sectionHeading(t('productForms.designs.title'))
     if (product.designs.length > 0) {
       addTable(
-        ['Design', 'Placement', 'Size', 'Print method', 'Colour'],
-        product.designs.map(design => designRow(design, fileNamesById)),
+        [
+          t('glossary.term.design'),
+          t('glossary.term.placement'),
+          t('productForms.garments.size'),
+          t('productForms.designs.printMethod'),
+          t('productForms.field.color'),
+        ],
+        product.designs.map(design => designRow(t, design, fileNamesById)),
       )
     } else {
-      cursorY = addText(doc, 'No designs.', marginLeft, cursorY, 8)
+      cursorY = addText(doc, t('productionSheet.noDesigns'), marginLeft, cursorY, 8)
     }
   } else {
-    const rows = specRows(product, modelNamesById)
+    const rows = specRows(t, product, modelNamesById)
     if (rows.length > 0) {
-      sectionHeading('Specification')
-      addTable(['Field', 'Value'], rows)
+      sectionHeading(t('productionSheet.specification'))
+      addTable([t('productionSheet.field'), t('productionSheet.value')], rows)
     }
   }
 
   if (product.notes?.trim()) {
-    sectionHeading('Notes')
+    sectionHeading(t('glossary.term.notes'))
     doc.setFontSize(10)
     const lines = doc.splitTextToSize(product.notes.trim(), 210 - marginLeft - marginRight)
     for (const line of lines) {
@@ -412,7 +485,7 @@ function renderProductionSheet({
     doc.setPage(page)
     doc.setFontSize(8)
     doc.setTextColor(150)
-    doc.text(`Page ${page} / ${totalPages}`, 210 - marginRight, 290, { align: 'right' })
+    doc.text(t('productionSheet.page', { page, total: totalPages }), 210 - marginRight, 290, { align: 'right' })
   }
 
   return { doc, fileName }
@@ -426,6 +499,7 @@ function renderProductionSheet({
 export async function generateAndDownloadProductionSheet(
   productId: string,
   orderId: string,
+  t: TFunction,
 ): Promise<boolean> {
   try {
     const [order, product] = await Promise.all([
@@ -451,6 +525,7 @@ export async function generateAndDownloadProductionSheet(
       product,
       modelNamesById: new Map(models.map(model => [model.id, model.name])),
       fileNamesById: new Map(designFiles.map(file => [file.id, file.display_name])),
+      t,
     })
     doc.save(fileName)
     return true

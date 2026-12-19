@@ -18,9 +18,11 @@ import { useOrderWorkspace } from '../context/order.context'
 import { useOrderSelection } from '../hooks/useOrderSelection'
 import { defaultOrderDeadline } from '../lib/formatDate'
 import type { Customer } from '../types/database'
+import { useWording } from '../i18n/useWording'
 import { describeFailure } from '../lib/failureMessage'
 
 export function NewOrderDialog() {
+  const { t } = useWording()
   const [open, setOpen] = useState(false)
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
   const [searchInput, setSearchInput] = useState('')
@@ -77,30 +79,30 @@ export function NewOrderDialog() {
             className="h-10 w-full rounded-none text-base desktop:h-16 desktop:text-2xl"
           >
             <Plus strokeWidth={4} />
-            New Order
+            {t('orders.list.newOrder')}
           </Button>
         </DialogTrigger>
         <DialogContent className="max-w-md p-4" data-testid={IDS.root}>
           <DialogHeader>
-            <DialogTitle>New Order</DialogTitle>
+            <DialogTitle>{t('orders.list.newOrder')}</DialogTitle>
           </DialogHeader>
 
           {createOrder.error && (
             <p data-testid={IDS.error} className="text-destructive">
-              {describeFailure(createOrder.error, 'The order could not be created.')}
+              {describeFailure(createOrder.error, t('orders.new.failed'))}
             </p>
           )}
 
           <section className="flex flex-col gap-2 px-2">
             <h2 className="uppercase tracking-[0.06em] text-muted-foreground">
-              Customer
+              {t('glossary.term.customer')}
             </h2>
 
             {selectedCustomer == null ? (
               <>
                 <Input
                   type="search"
-                  placeholder="Search customer…"
+                  placeholder={t('orders.new.searchCustomer')}
                   data-testid={IDS.customerSearch}
                   value={searchInput}
                   onChange={e => setSearchInput(e.target.value)}
@@ -113,7 +115,7 @@ export function NewOrderDialog() {
                   onClick={() => openCustomerDialog(null, { onSaved: setSelectedCustomer })}
                 >
                   <Plus className="size-3.5" />
-                  New Customer
+                  {t('orders.customer.new')}
                 </Button>
               </>
             ) : (
@@ -137,7 +139,7 @@ export function NewOrderDialog() {
                     onClick={() => openCustomerDialog(selectedCustomer, { onSaved: setSelectedCustomer })}
                   >
                     <Pencil className="size-3" />
-                    Edit
+                    {t('shared.action.edit')}
                   </Button>
                   <Button
                     type="button"
@@ -147,7 +149,7 @@ export function NewOrderDialog() {
                     onClick={() => setSelectedCustomer(null)}
                   >
                     <Replace className="size-3" />
-                    Change
+                    {t('orders.new.changeCustomer')}
                   </Button>
                 </div>
               </div>
@@ -162,7 +164,7 @@ export function NewOrderDialog() {
               onClick={() => setOpen(false)}
               disabled={createOrder.isPending}
             >
-              Cancel
+              {t('shared.action.cancel')}
             </Button>
             <Button
               type="button"
@@ -170,7 +172,7 @@ export function NewOrderDialog() {
               onClick={() => void handleSubmit()}
               disabled={!selectedCustomer || createOrder.isPending}
             >
-              {createOrder.isPending ? 'Creating…' : 'Create Order'}
+              {createOrder.isPending ? t('orders.new.submitting') : t('orders.new.submit')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -179,6 +181,7 @@ export function NewOrderDialog() {
 }
 
 function CustomerList({ query, onSelect }: { query: string; onSelect: (customer: Customer) => void }) {
+  const { t } = useWording()
   const {
     data,
     fetchNextPage,
@@ -208,10 +211,10 @@ function CustomerList({ query, onSelect }: { query: string; onSelect: (customer:
   return (
     <div ref={setScrollEl} className="max-h-80 overflow-y-auto rounded-md">
       {isFetching && !isFetchingNextPage && (
-        <p className="px-3 py-2 text-xs text-muted-foreground">Searching…</p>
+        <p className="px-3 py-2 text-xs text-muted-foreground">{t('orders.new.searching')}</p>
       )}
       {!isFetching && results.length === 0 && (
-        <p className="px-3 py-2 text-xs text-muted-foreground">No results</p>
+        <p className="px-3 py-2 text-xs text-muted-foreground">{t('orders.new.noResults')}</p>
       )}
       {results.map(customer => (
         <button
@@ -233,7 +236,7 @@ function CustomerList({ query, onSelect }: { query: string; onSelect: (customer:
       ))}
       <div ref={setSentinelEl} />
       {isFetchingNextPage && (
-        <p className="px-3 py-2 text-xs text-muted-foreground">Loading more…</p>
+        <p className="px-3 py-2 text-xs text-muted-foreground">{t('orders.new.loadingMore')}</p>
       )}
     </div>
   )

@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useWording } from '../i18n/useWording'
 import { TEST_IDS } from '@e2e/support/testIds'
 
 export type ToastType = 'error' | 'success' | 'info'
@@ -89,6 +90,7 @@ export function useToast() {
 }
 
 export function ToastContainer() {
+  const { t } = useWording()
   const context = useContext(ToastListContext)
   if (!context) return null
   const { toasts, dismiss } = context
@@ -135,7 +137,7 @@ export function ToastContainer() {
           <button
             type="button"
             onClick={() => dismiss(toast.id)}
-            aria-label="Close"
+            aria-label={t('shared.action.close')}
             data-testid={TEST_IDS.toast.close}
             style={{
               flexShrink: 0,

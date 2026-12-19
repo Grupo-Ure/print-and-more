@@ -16,6 +16,7 @@ import { validateProduct } from '../../../lib/products/registry'
 import { qtyOut } from '../../../lib/products/schemas/_shared'
 import { useSaveProduct } from '../../../queries/productQueries'
 import { useToast } from '../../Toast'
+import { useWording } from '../../../i18n/useWording'
 import { failureMessage } from '../../../lib/failureMessage'
 
 /** Props every per-type form component receives from its host. */
@@ -76,6 +77,7 @@ export function buildWriteInput(args: {
  * the type's `toChild` coercer, and fires `onSaved` with the fresh list.
  */
 export function useProductSubmit(p: ProductFormProps, type: string, toChild: (v: FormValues) => ProductChildInsert) {
+  const { t } = useWording()
   const saveProduct = useSaveProduct()
   const { showError } = useToast()
   const [fileIds, setFileIds] = useState<string[]>(p.initialFileIds)
@@ -87,7 +89,7 @@ export function useProductSubmit(p: ProductFormProps, type: string, toChild: (v:
         fileIds,
         orderId: p.orderId,
       },
-      { onSuccess: ({ products, productId }) => p.onSaved(products, productId), onError: error => showError(failureMessage(error, p.product ? 'Product could not be saved' : 'Product could not be added')) },
+      { onSuccess: ({ products, productId }) => p.onSaved(products, productId), onError: error => showError(failureMessage(error, t(p.product ? 'productForms.failed.save' : 'productForms.failed.add'))) },
     )
   }
   return { fileIds, setFileIds, submit, submitting: saveProduct.isPending }

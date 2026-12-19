@@ -1,18 +1,34 @@
 import { useEffect, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
+import { departmentLabel } from '../../lib/departmentLabels'
+import { stampModelLabel } from '../../lib/historySentences'
 import type { HistoryRecord } from '../../services/historyService'
 import { useHistoryRecordSearch } from '../../queries/historyQueries'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 
-const KIND_LABELS: Record<HistoryRecord['kind'], string> = {
-  order: 'Order',
-  customer: 'Customer',
-  stampModel: 'Stamp model',
-  textileVariant: 'Textile',
-  file: 'File',
+function kindLabel(t: TFunction, kind: HistoryRecord['kind']): string {
+  return kind === 'textileVariant' ? departmentLabel(t, 'TEXTILE') : t(`glossary.term.${kind}`)
+}
+
+/** The record by the name the shop knows it under; an order or a file says which order it is, or belongs to. */
+function recordLabel(t: TFunction, record: HistoryRecord): string {
+  switch (record.kind) {
+    case 'order':
+      return [t('history.record.order', { number: record.orderNumber }), record.customerName].filter(Boolean).join(' · ')
+    case 'stampModel':
+      return stampModelLabel(t, record)
+    case 'file':
+      return record.orderNumber
+        ? t('history.record.fileOfOrder', { file: record.name, number: record.orderNumber })
+        : record.name
+    default:
+      return record.name
+  }
 }
 
 type HistoryRecordComboboxProps = {
@@ -41,6 +57,7 @@ export function HistoryRecordCombobox({
   emptyOptionTestId,
   optionTestId,
 }: HistoryRecordComboboxProps) {
+  const { t } = useWording()
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [debounced, setDebounced] = useState('')
@@ -73,14 +90,14 @@ export function HistoryRecordCombobox({
           size="sm"
           role="combobox"
           aria-expanded={open}
-          aria-label="Record"
+          aria-label={t('shared.recordPicker.label')}
           data-testid={testId}
           data-value={value?.id}
           data-record-kind={value?.kind}
           className="w-56 justify-between"
         >
           <span className={cn('truncate', !value && 'text-muted-foreground')}>
-            {value ? `${KIND_LABELS[value.kind]}: ${value.label}` : 'Every record'}
+            {value ? `${kindLabel(t, value.kind)}: ${recordLabel(t, value)}` : t('shared.recordPicker.all')}
           </span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
@@ -88,7 +105,7 @@ export function HistoryRecordCombobox({
       <PopoverContent align="start" className="w-72 p-4">
         <Input
           autoFocus
-          placeholder="Order number, customer, stock item, file…"
+          placeholder={t('shared.recordPicker.search')}
           className="mb-1 h-10 text-base outline-primary!"
           data-testid={searchTestId}
           value={search}
@@ -101,7 +118,7 @@ export function HistoryRecordCombobox({
             className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-primary/10"
             onClick={() => pick(null)}
           >
-            <p>Every record</p>
+            <p>{t('shared.recordPicker.all')}</p>
             {value === null && <Check className="ml-auto size-4" />}
           </button>
           {records.map(record => (
@@ -114,16 +131,16 @@ export function HistoryRecordCombobox({
               className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-primary/10"
               onClick={() => pick(record)}
             >
-              <span className="w-20 shrink-0 text-left text-xs text-muted-foreground">{KIND_LABELS[record.kind]}</span>
-              <p className="truncate">{record.label}</p>
+              <span className="w-20 shrink-0 text-left text-xs text-muted-foreground">{kindLabel(t, record.kind)}</span>
+              <p className="truncate">{recordLabel(t, record)}</p>
               {record.kind === value?.kind && record.id === value.id && <Check className="ml-auto size-4 shrink-0" />}
             </button>
           ))}
           {debounced.trim() && !isFetching && records.length === 0 && (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">No records found</p>
+            <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('shared.recordPicker.notFound')}</p>
           )}
           {!debounced.trim() && (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">Type to search</p>
+            <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('shared.recordPicker.typeToSearch')}</p>
           )}
         </div>
       </PopoverContent>

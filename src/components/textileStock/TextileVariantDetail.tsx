@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import { useUpdateTextileVariant } from '../../queries/textileStockQueries'
 import { NeutralChip, StockStatusBadge } from '../stock/StockBadge'
@@ -31,6 +32,7 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 
 /** Display-only view of one variant; changes go through Edit / Delete. */
 export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack }: TextileVariantDetailProps) {
+  const { t } = useWording()
   const { showError } = useToast()
   const updateVariant = useUpdateTextileVariant()
   const deleteVariantFlow = useTextileVariantDelete()
@@ -59,19 +61,19 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
     const colorValue = editColor.trim()
     const sizeValue = editSize.trim()
     if (!colorValue || !sizeValue) {
-      showError('Colour and size are required')
+      showError(t('textileStock.variant.colorAndSizeRequired'))
       return
     }
     const minimumRaw = editMinimum.trim()
     const minimumValue = minimumRaw === '' ? 0 : parseInt(minimumRaw, 10)
     if (!Number.isInteger(minimumValue) || minimumValue < 0) {
-      showError('Invalid minimum stock')
+      showError(t('stock.invalidMinimumStock'))
       return
     }
     const samplesRaw = editSamples.trim()
     const samplesValue = samplesRaw === '' ? 0 : parseInt(samplesRaw, 10)
     if (!Number.isInteger(samplesValue) || samplesValue < 0 || samplesValue > variant.stock) {
-      showError('Samples must be between 0 and the stock')
+      showError(t('textileStock.variant.samplesOutOfRange'))
       return
     }
     updateVariant.mutate(
@@ -88,7 +90,7 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
       },
       {
         onSuccess: () => setEditing(false),
-        onError: error => showError(failureMessage(error, 'Variant could not be saved')),
+        onError: error => showError(failureMessage(error, t('textileStock.variant.notSaved'))),
       },
     )
   }
@@ -103,7 +105,7 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" size="sm" onClick={onBack}>
           <ArrowLeft />
-          Model
+          {t('glossary.term.model')}
         </Button>
         <TextileBreadcrumb segments={breadcrumb} />
       </div>
@@ -116,20 +118,20 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
               {variant.color} / {variant.size}
             </h3>
             <StockStatusBadge status={status} />
-            {!variant.is_active && <NeutralChip label="Inactive" />}
+            {!variant.is_active && <NeutralChip label={t('textileStock.inactive')} />}
             <div className="ml-auto flex gap-2">
               <Button type="button" variant="outline" size="sm" onClick={startEditing}>
                 <Pencil />
-                Edit
+                {t('shared.action.edit')}
               </Button>
               <Button type="button" variant="destructive" size="sm" onClick={() => void deleteVariant()}>
                 <Trash2 />
-                Delete
+                {t('shared.action.delete')}
               </Button>
             </div>
           </div>
           <div className="grid gap-1.5">
-            <DetailRow label="Colour">
+            <DetailRow label={t('stock.field.color')}>
               <span className="inline-flex items-center gap-1.5">
                 {variant.color_hex && (
                   <span
@@ -141,41 +143,41 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
                 {variant.color_hex && <span className="text-muted-foreground">({variant.color_hex})</span>}
               </span>
             </DetailRow>
-            <DetailRow label="Size">{variant.size}</DetailRow>
-            <DetailRow label="Material">{variant.material || '—'}</DetailRow>
-            <DetailRow label="Stock (total)">{variant.stock ?? 0}</DetailRow>
-            <DetailRow label="Samples">{variant.sample_stock}</DetailRow>
-            <DetailRow label="Available">{availableStock(variant)}</DetailRow>
-            <DetailRow label="Min. stock">{variant.min_stock ?? 0}</DetailRow>
+            <DetailRow label={t('stock.field.size')}>{variant.size}</DetailRow>
+            <DetailRow label={t('productForms.field.material')}>{variant.material || '—'}</DetailRow>
+            <DetailRow label={t('textileStock.variant.stockTotal')}>{variant.stock ?? 0}</DetailRow>
+            <DetailRow label={t('textileStock.samples')}>{variant.sample_stock}</DetailRow>
+            <DetailRow label={t('textileStock.variant.available')}>{availableStock(variant)}</DetailRow>
+            <DetailRow label={t('stock.field.minStock')}>{variant.min_stock ?? 0}</DetailRow>
           </div>
         </div>
       )}
 
       {editing && (
         <div className="max-w-xl rounded-lg border border-border p-3">
-          <h3 className="mt-0 text-sm font-semibold">Edit variant</h3>
+          <h3 className="mt-0 text-sm font-semibold">{t('textileStock.variant.edit')}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] items-end gap-2">
             <input
               className={stockInputClass}
               value={editColor}
               onChange={event => setEditColor(event.target.value)}
-              placeholder="Colour"
+              placeholder={t('stock.field.color')}
             />
             <input
               type="color"
               value={editColorHex || '#000000'}
               onChange={event => setEditColorHex(event.target.value)}
               className="h-8 w-11 cursor-pointer rounded-lg border border-input bg-background p-0.5"
-              aria-label="Colour picker"
+              aria-label={t('textileStock.colorPicker')}
             />
             <input
               className={stockInputClass}
               value={editSize}
               onChange={event => setEditSize(event.target.value)}
-              placeholder="Size"
+              placeholder={t('stock.field.size')}
             />
             <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-              Samples
+              {t('textileStock.samples')}
               <input
                 type="number"
                 className={cn(stockInputClass, 'text-sm text-foreground')}
@@ -183,18 +185,18 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
                 max={variant.stock}
                 value={editSamples}
                 onChange={event => setEditSamples(event.target.value)}
-                aria-label="Sample stock"
+                aria-label={t('stock.sampleStock')}
               />
             </label>
             <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-              Min. stock
+              {t('stock.field.minStock')}
               <input
                 type="number"
                 className={cn(stockInputClass, 'text-sm text-foreground')}
                 min={0}
                 value={editMinimum}
                 onChange={event => setEditMinimum(event.target.value)}
-                aria-label="Minimum stock"
+                aria-label={t('stock.minimumStock')}
               />
             </label>
             <label className="flex items-center gap-1.5 text-sm">
@@ -203,14 +205,14 @@ export function TextileVariantDetail({ variant, siblingCount, breadcrumb, onBack
                 checked={editActive}
                 onChange={event => setEditActive(event.target.checked)}
               />
-              Active
+              {t('textileStock.active')}
             </label>
             <div className="flex gap-2">
               <Button type="button" onClick={saveEdits}>
-                Save
+                {t('shared.action.save')}
               </Button>
               <Button type="button" variant="outline" onClick={() => setEditing(false)}>
-                Cancel
+                {t('shared.action.cancel')}
               </Button>
             </div>
           </div>

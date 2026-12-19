@@ -1,11 +1,10 @@
 import { Flag } from 'lucide-react'
 import { type Priority } from '../../types/database'
+import { glossaryOptions } from '../../i18n/glossary'
+import { useWording } from '../../i18n/useWording'
 import { SettingSelect } from './SettingSelect'
 
-const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
-  { value: 'NORMAL', label: 'Normal' },
-  { value: 'HIGH', label: 'High' },
-]
+const PRIORITY_VALUES: readonly Priority[] = ['NORMAL', 'HIGH']
 
 type PrioritySelectProps = {
   value: Priority
@@ -18,13 +17,14 @@ type PrioritySelectProps = {
 }
 
 export function PrioritySelect({ value, onChange, disabled = false, label, testId }: PrioritySelectProps) {
+  const { t } = useWording()
   return (
     <SettingSelect
       value={value}
       onChange={onChange}
-      options={PRIORITY_OPTIONS}
+      options={glossaryOptions(t, 'priority', PRIORITY_VALUES)}
       icon={Flag}
-      title="Priority"
+      title={t('glossary.term.priority')}
       label={label}
       disabled={disabled}
       testId={testId}

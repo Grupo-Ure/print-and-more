@@ -62,7 +62,7 @@ class AuthService {
     if (!data.url) throw new Error('Sign-in could not be started.')
 
     const opened = await bridge.openExternal(data.url)
-    if (!opened.ok) throw new Error(opened.error)
+    if (!opened.ok) throw new Error(`The sign-in page was not opened: ${opened.code}`)
   }
 
   /** Completes the desktop flow: the PKCE code from the deep link → a session. */

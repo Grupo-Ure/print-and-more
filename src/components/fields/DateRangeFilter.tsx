@@ -3,6 +3,9 @@ import { format, parse } from 'date-fns'
 import { CalendarIcon, ChevronsUpDown } from 'lucide-react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from '@/lib/utils'
+import type { Wording } from '../../i18n'
+import { DATE_STYLES } from '../../i18n/languages'
+import { useWording } from '../../i18n/useWording'
 import { formatDateShort } from '../../lib/formatDate'
 import { Button } from '../ui/button'
 import { Calendar } from '../ui/calendar'
@@ -41,10 +44,10 @@ function toValue(date: Date | undefined): string {
 }
 
 /** "Oct 3rd – Oct 17th", "From Oct 3rd", "Until Oct 17th", or null for no range. */
-function rangeLabel(from: string, to: string): string | null {
-  if (from && to) return from === to ? formatDateShort(from) : `${formatDateShort(from)} – ${formatDateShort(to)}`
-  if (from) return `From ${formatDateShort(from)}`
-  if (to) return `Until ${formatDateShort(to)}`
+function rangeLabel(from: string, to: string, { t, language }: Wording): string | null {
+  if (from && to) return from === to ? formatDateShort(from, language) : `${formatDateShort(from, language)} – ${formatDateShort(to, language)}`
+  if (from) return t('shared.dateRange.from', { date: formatDateShort(from, language) })
+  if (to) return t('shared.dateRange.until', { date: formatDateShort(to, language) })
   return null
 }
 
@@ -67,7 +70,9 @@ export function DateRangeFilter({
   endMonth,
 }: DateRangeFilterProps) {
   const [open, setOpen] = useState(false)
-  const label = rangeLabel(from, to)
+  const wording = useWording()
+  const { t, language } = wording
+  const label = rangeLabel(from, to, wording)
   const selected: DateRange | undefined = from || to ? { from: toDate(from), to: toDate(to) } : undefined
 
   return (
@@ -79,7 +84,7 @@ export function DateRangeFilter({
           size="sm"
           role="combobox"
           aria-expanded={open}
-          aria-label="Date range"
+          aria-label={t('shared.dateRange.label')}
           data-testid={testId}
           data-from={from || undefined}
           data-to={to || undefined}
@@ -87,7 +92,7 @@ export function DateRangeFilter({
         >
           <span className={cn('flex min-w-0 items-center gap-1.5', !label && 'text-muted-foreground')}>
             <CalendarIcon className="size-4 shrink-0 opacity-60" />
-            <span className="truncate">{label ?? 'Any date'}</span>
+            <span className="truncate">{label ?? t('shared.dateRange.any')}</span>
           </span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
@@ -95,6 +100,7 @@ export function DateRangeFilter({
       <PopoverContent align="start" className="w-auto p-0" data-testid={calendarTestId}>
         <Calendar
           mode="range"
+          locale={DATE_STYLES[language].locale}
           numberOfMonths={2}
           captionLayout={captionLayout}
           startMonth={startMonth}
@@ -122,7 +128,7 @@ export function DateRangeFilter({
                 setOpen(false)
               }}
             >
-              Any date
+              {t('shared.dateRange.any')}
             </Button>
           </div>
         )}

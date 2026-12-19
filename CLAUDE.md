@@ -57,28 +57,71 @@ body is generated from the user-facing sections of the PRs it ships.
 
 The goal is to remove German from the codebase. German is legacy, not a
 convention to preserve. Do **not** introduce or re-introduce German
-identifiers, names, or strings.
+identifiers, names, or strings. The one place German belongs is what a person
+reads: the app's German texts in the catalog and the wording of the mails (see
+"Texts" below).
 
 - All prose (docs, comments, commit messages, PRs) is **English**.
 - **Code is English** — table/column names, enum types, function/RPC names,
   TypeScript identifiers, file names. When you touch code with leftover German,
   translate it; don't preserve it "to match the source."
-- **Rename maps** (use these; don't invent parallel names):
+- **Rename map** (use it; don't invent parallel names):
   [.plans/DB_RENAME_MAP.md](.plans/DB_RENAME_MAP.md) (schema identifiers, enum
-  types, enum/check values, functions) and [.plans/I18N_MAP.md](.plans/I18N_MAP.md)
-  (UI display strings → i18next). Both are *finished plans*: they settle what
-  a German name became, and are frozen at that point — where a later stream
+  types, enum/check values, functions). It is a *finished plan*: it settles what
+  a German name became, and is frozen at that point — where a later stream
   renamed something again, its own plan is the newer word (the job elimination
   is the one that has, see [.plans/JOB_ELIMINATION.md](.plans/JOB_ELIMINATION.md)).
 - **Known remaining German** (deferred, tracked — not "the convention"):
-  1. **Stored enum VALUE strings** inside product specs (e.g. binding colour
-     `'SCHWARZ'`, fold `'MITTELFALZ'`, the material list in
-     `src/config/materialien.ts`). Columns are plain `text`; UI labels already
-     show English. Deferred to a shop-confirmed value-rename pass.
-  2. **UI display strings** still hardcoded in components — the i18next pass
-     ([I18N_MAP.md](.plans/I18N_MAP.md)) is not yet done.
+  **stored enum VALUE strings** inside product specs (e.g. binding colour
+  `'SCHWARZ'`, fold `'MITTELFALZ'`, the material list in
+  `src/config/materialien.ts`). Columns are plain `text`; the app shows each
+  value by its glossary word. Deferred to a shop-confirmed value-rename pass.
 - The product name **"Auftragssystem"** is a proper noun (repo/product name) and
   is left as-is.
+
+**Texts — the app is German or English, per user.**
+
+Every text a person reads comes from the catalog, never from a literal in a
+component. The catalog is `src/i18n/locales/{en,de}/`, one file per area
+(`orders`, `settings`, `glossary`, …); a text's key is its path
+(`orders.header.startProcessing`). A user's language is `users.language`
+(German by default), chosen on the profile page.
+
+- **Adding a text:** add the key with its English to the area's file under
+  `en/`, and its German to the same file under `de/` — the German files are
+  typed against the English ones, so a key without German does not compile.
+  Then add where it appears to `src/i18n/descriptions/en.ts` and `de.ts`
+  (what Settings → *Translations* shows beside it), and a row to the Notion
+  *Translations* table. Every new text ships with its German in the same
+  change.
+- **Using it:** a component takes `const { t, language } = useWording()`
+  ([useWording.ts](src/i18n/useWording.ts)); a pure function that words
+  something (history sentences, the PDFs, label helpers) is handed `t`.
+  A text with values names them in single curly brackets (`{customer}`); one
+  with a count has `_one` / `_other` keys; one that needs a piece of the page
+  inside it (a link, a coloured status) goes through
+  [`fillSlots`](src/i18n/slots.ts).
+- **A stored value is named by the glossary:** a status, department, product
+  type or option shows through `glossaryLabel(t, group, value)`
+  ([glossary.ts](src/i18n/glossary.ts)), keyed by the value
+  (`glossary.productStatus.PREPRESS`). A new enum value without its word does
+  not compile.
+- **A validation message is a key:** a Zod schema is built before a language
+  is known, so its message is the key of its text and the form's error line
+  translates it.
+- **A changed meaning is a new key.** The shop's admins reword the German in
+  Settings (see *Translation overrides*); an override belongs to its key. A
+  corrected typo keeps the key; a text that now says something else gets a
+  new one, so an old override does not apply to it.
+- **What stays out of the catalog:** the mails (German, in `email_settings`
+  and the function templates), the customer app (its own
+  `lib/messages.ts`), and names that read the same in both languages (a
+  paper size, a brand).
+- `npm run lint` refuses a literal in a component's markup — as text, or in
+  an attribute a person reads (`title`, `placeholder`, `aria-label`, …)
+  (`i18next/no-literal-string`; the vendored `src/components/ui/*` are not
+  checked). It does not see a literal handed to a function, such as a toast:
+  that one is on the author.
 
 **Issue tracking** — work is tracked in **Jira**, project **Print And More**
 (issue key prefix `MKS`). When asked about tasks/tickets, look there first.
@@ -194,13 +237,23 @@ are edited as that process changes.
   its proofs, records the decision). The last two run without JWT
   verification — the report's signature, or the link's token, is checked
   instead. The email system is documented in the vault note *Email runtime*.
+  **A mail is German**, whoever caused it and whatever their language: the
+  default wording of every `email_settings` row, the fixed texts of the
+  templates and what the functions fill in. The product's name in a mail is
+  the catalog's German one, which the functions read from
+  `supabase/functions/_shared/productTypeNames.ts` — generated from the
+  glossary by `npm run i18n:functions`; `npm run lint` fails when it is
+  stale.
 - **Customer app:** the customer-facing pages live in their own repository,
   `markus/customer-app`, beside this one — a static Next.js export with no
   secret, which talks only to `customer-approval`. Its first page is the
   approval page the approval mail links to (`/approval#<token>`); the
   request and answer shapes are
   `supabase/functions/customer-approval/contract.ts`, which that repository
-  mirrors by hand in its `lib/api.ts` — a change here is a change there. Its
+  mirrors by hand in its `lib/api.ts` — a change here is a change there. The
+  page is German or English, from its own catalog (`lib/messages.ts`), and
+  sends its language as `lang`; the function answers with the product's name
+  in it, German when none is sent. Its
   e2e suite runs against this repository's local Supabase and is what
   catches the two drifting apart.
 - **Client:** [src/supabase.ts](src/supabase.ts) (`createClient`); generated
@@ -216,6 +269,13 @@ are edited as that process changes.
   upload), open external URLs, and deep-link callbacks. The app must still run in a plain browser tab for development;
   code that needs the bridge checks for `window.pam` and degrades with a
   toast.
+  The main process words nothing: a call that fails answers with a code and
+  the values its sentence needs (`electron/failures.ts`), which the renderer
+  words from the text catalog through
+  [`desktopFailureMessage`](src/lib/desktopFailure.ts), and a native dialog
+  takes its title as an argument of the call. A failed backup delivery is
+  stored in `backup_jobs.last_error` the same way — the code and its values —
+  so the backup list reads in each reader's language.
 - **Deep links:** the `pam://` scheme. `pam://order/<uuid>` opens that order
   (parked in main until the renderer has a session); `pam://auth/…` completes
   the Google OAuth PKCE flow that runs in the system browser.
@@ -482,7 +542,12 @@ approval link's validity and how long proofs are kept after billing, from
 how many years every record is kept before it is erased, from
 `record_retention_settings`, a change confirming first; below it what the
 next run would erase, when the erasure last ran, and the runs of
-`record_erasure_runs` that erased something); `ProfilePage`. Shared stock UI
+`record_erasure_runs` that erased something) and *Translations* (admins;
+[`TranslationSettings`](src/components/settings/TranslationSettings.tsx),
+every text of the app with its English, its German and where it appears,
+found by one search and an area filter; a row's dialog changes the German or
+puts it back, see *Translation overrides* under the domain model);
+`ProfilePage`. Shared stock UI
 (booking fields, movement views, reorder list) lives in
 [`src/components/stock/`](src/components/stock/).
 
@@ -510,7 +575,7 @@ lookups that both hosts read —
 its form (`FORM_BY_TYPE`), and
 [`productTypeLabels.ts`](src/lib/productTypeLabels.ts) holds the types each
 department offers and their labels (`PRODUCT_TYPES_BY_DEPARTMENT`,
-`PRODUCT_TYPE_LABELS`, shared with the PDF sheet). The two hosts are
+`productTypeLabel`, shared with the PDF sheet). The two hosts are
 [`ProductDraftPanel`](src/components/products/ProductDraftPanel.tsx) (the form
 of the type being added, on create) and
 [`ProductBasicInfo`](src/components/products/ProductBasicInfo.tsx) (the same
@@ -694,7 +759,11 @@ open; the database, which finishes an order, never sees it either.
   customer's page serves a purged file no more, and the *Files* tab strikes
   it through. The four mails they cause (`approval-request`,
   `approval-decided`, `approval-withdrawn`, and `approval-expired` to the
-  shop's inbox) are templates of the email runtime.
+  shop's inbox) are templates of the email runtime. A customer who clicks
+  *Please contact me* on the page asks for changes with a fixed note,
+  `CONTACT_ME_NOTE` of the contract: a marker, which the app
+  ([`approvalNoteText`](src/lib/approvalNote.ts)) and the mail word in place
+  of showing it.
 - **Customer approval settings** — table `customer_approval_settings`:
   exactly **one row** (a boolean primary key held true) with `expiry_days`
   (how long an approval link stays valid, stamped onto each request) and
@@ -703,6 +772,22 @@ open; the database, which finishes an order, never sees it either.
   `NOT NULL` with its default and a check of at least one day. Readable by
   all, admin-updatable; nobody inserts or deletes. Service
   [`customerApprovalSettingsService`](src/services/customerApprovalSettingsService.ts).
+- **Translation overrides** — the app's texts ship in the code, per
+  language (`src/i18n/locales/{en,de}/`); the English is fixed, the German is
+  the shop's to adjust. `translation_overrides` holds one row per text an
+  admin reworded (`key` — the text's key in the catalog —, `german`, and
+  `updated_by` / `updated_at`, kept by a trigger); read by every employee,
+  written by admins (RLS). While someone is signed in the app lays the rows
+  over its German ([`applyOverrides`](src/i18n/overrides.ts), through
+  `useWordingOverrides`) and reads them again when the window regains focus;
+  a row whose key the catalog does not have is ignored, and deleting a row
+  puts the shipped wording back. The sign-in screen's texts are not
+  adjustable. Saving refuses a German that does not keep exactly the
+  placeholders of the English. Where each text appears is described per
+  language in `src/i18n/descriptions/`, loaded only by the settings section.
+  `send-email` reads the override of a product type's name, so a mail names
+  a product as the app does. Service
+  [`translationOverrideService`](src/services/translationOverrideService.ts).
 - **Record erasure** — every record is erased from the database once its
   retention period has ended, and never before. The period is
   `record_retention_settings.retention_years` (exactly one row, like
@@ -746,10 +831,6 @@ open; the database, which finishes an order, never sees it either.
   `Europe/Berlin`. The app formats the document
   ([src/lib/auditExport/](src/lib/auditExport/)). The plan is
   [.plans/BUSINESS_AUDIT_EXPORT.md](.plans/BUSINESS_AUDIT_EXPORT.md).
-- **Retired ERP export** — the `ERP_EXPORTED` history event is the one
-  trace left of an export feature the shop retired; its table and the
-  order flag were dropped. Rows that carry the event still render with
-  their label. Don't build on it.
 
 ### Products — typed per-type tables
 
@@ -910,8 +991,9 @@ The rules live in one place each:
   approval, not on "mark done") — `fn_production_deductions` lists them,
   `fn_book_production_deductions` (internal, no app role may call it) books
   them with row-locked conditional decrements and one `STOCK_AUTO_DEDUCTED`
-  entry per item, linked to the item and the product, with a note incl. the
-  order number:
+  entry per item, linked to the item and the product; it stores no note —
+  the stock pages' movement list words "Automatic on production release
+  <order>" from the entry's order, in the reader's language:
   - **STAMP:** stamp-model products decrement their model (plus the matching
     replacement pad for a catalog ink colour); `TRODAT_PAD` products decrement
     their pad variant.
@@ -988,8 +1070,8 @@ The rules live in one place each:
   garment lines and designs as two tables, headed by the product's
   **effective** deadline, delivery and priority. Fetching is split from
   layout — `renderProductionSheet(data)` is pure and takes every lookup
-  pre-resolved. The labels are English; only the dates are German
-  (`formatDateDe`).
+  pre-resolved. It prints in the language of the person who prints it; the
+  dates are German in both (`formatDateDe`).
 
 ## Key Files (selection)
 
@@ -1029,8 +1111,8 @@ The rules live in one place each:
 - A schema or master-data change is a new migration
   file, verified locally and by the e2e suite, followed by regenerated types
   — never a dashboard edit or a change to an applied migration.
-- **Open refactor streams** (see `.plans/`): value-rename of stored enum strings
-  to English; the i18next UI-string pass. Don't fold these into unrelated work.
+- **Open refactor stream** (see `.plans/`): value-rename of stored enum strings
+  to English. Don't fold it into unrelated work.
 - Business and client-facing documentation is in Notion (`pam` → *App
   documentation*), process maps in the Obsidian vault `Print And More/`;
   neither is in this repo. Read the relevant page before planning a feature

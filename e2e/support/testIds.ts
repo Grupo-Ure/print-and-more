@@ -673,6 +673,37 @@ export const TEST_IDS = {
       /** Days proof copies are kept after billing; `data-value` = the stored retention_days. */
       retentionDays: 'approval-settings-retention-days',
     },
+    translations: {
+      root: 'translation-settings',
+      search: 'translation-settings-search',
+      /** `data-value` = the area picked, `ALL` while none is. */
+      area: 'translation-settings-area',
+      /** Narrows the list to the texts with a changed German; `data-state` = checked | unchecked (Radix). */
+      changedOnly: 'translation-settings-changed-only',
+      /** How many texts match; `data-count`. */
+      count: 'translation-settings-count',
+      /** Shown instead of the rows while nothing matches. */
+      empty: 'translation-settings-empty',
+      /** One per text shown; `data-key` = the text's key, `data-changed` = true | false. */
+      row: 'translation-settings-row',
+      /** The row's German as the app shows it now. */
+      rowGerman: 'translation-settings-row-german',
+      /** Where the text appears, in the admin's language. */
+      rowWhere: 'translation-settings-row-where',
+      /** Opens the row's dialog. */
+      rowChange: 'translation-settings-row-change',
+      dialog: {
+        /** `data-key` = the text whose German is open. */
+        root: 'translation-dialog',
+        german: 'translation-dialog-german',
+        /** Why the wording was refused; shown only then. */
+        error: 'translation-dialog-error',
+        /** Shown only while the text has a changed German. */
+        putBack: 'translation-dialog-put-back',
+        cancel: 'translation-dialog-cancel',
+        submit: 'translation-dialog-submit',
+      },
+    },
     records: {
       root: 'record-retention-settings',
       /** Years every record is kept after the end of its last change's year; `data-value` = the stored retention_years. */
@@ -789,6 +820,13 @@ export const TEST_IDS = {
       /** Clears every filter; shown while one is set. */
       clear: 'history-page-filter-clear',
     },
+  },
+
+  profilePage: {
+    /** The language select; `data-value` = AppLanguage. */
+    language: 'profile-page-language',
+    /** One per language, in the opened select; `data-language` = AppLanguage. */
+    languageOption: 'profile-page-language-option',
   },
 
   releaseNotesPage: {

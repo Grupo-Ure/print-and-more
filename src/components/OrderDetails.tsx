@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toDateOnly } from '../lib/formatDate'
+import { useWording } from '../i18n/useWording'
 import { formatMinutes } from '../lib/formatMinutes'
 import { areAllProductsDone } from '../lib/productShared'
 import { formatCustomerAddress } from '../lib/customer'
@@ -50,23 +51,28 @@ const TAB_IDS = TEST_IDS.orders.details.tabs
 
 type OrderTab = 'products' | 'history' | 'emails'
 
+/** What can be copied from the order's header; each names its texts under `orders.copy`. */
+type CopiedValue = 'orderId' | 'orderNumber' | 'email' | 'phone' | 'address'
+
 /** Copies a value to the clipboard and reports the outcome as a toast. */
 function useCopyToClipboard() {
+  const { t } = useWording()
   const { showSuccess, showError } = useToast()
   return useCallback(
-    async (value: string, label: string) => {
+    async (value: string, what: CopiedValue) => {
       try {
         await navigator.clipboard.writeText(value)
-        showSuccess(`${label} copied to clipboard`)
+        showSuccess(t(`orders.copy.${what}Done`))
       } catch {
-        showError(`${label} could not be copied`)
+        showError(t(`orders.copy.${what}Failed`))
       }
     },
-    [showSuccess, showError],
+    [showSuccess, showError, t],
   )
 }
 
 export function OrderDetails() {
+  const { t } = useWording()
   const { openCustomerDialog } = useOrderWorkspace()
   const { activeOrderId, activeProductId, productDraft, setActiveProduct, clearProductDraft, clearActive } =
     useOrderSelection()
@@ -89,8 +95,8 @@ export function OrderDetails() {
   const isError = orderQuery.isError || productsQuery.isError
 
   useEffect(() => {
-    if (isError) showError('Order could not be loaded')
-  }, [isError, showError])
+    if (isError) showError(t('orders.view.notLoadedToast'))
+  }, [isError, showError, t])
 
   const visibleProducts = useMemo(
     () => products.filter(product => !product.is_cancelled),
@@ -138,15 +144,15 @@ export function OrderDetails() {
   const handleStartProcessing = async () => {
     if (!order || order.status !== 'QUOTE') return
     const confirmed = await confirm({
-      title: 'Start processing this order?',
-      description: 'The order moves to In Progress.',
-      confirmLabel: 'Start processing',
+      title: t('orders.start.title'),
+      description: t('orders.start.text'),
+      confirmLabel: t('glossary.term.startProcessing'),
     })
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'IN_PROGRESS' })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be changed'))
+      showError(failureMessage(error, t('orders.statusFailed')))
     }
   }
 
@@ -156,80 +162,80 @@ export function OrderDetails() {
     // step) and close terminally (BILLED + archived) in this single action.
     if (order.payment_method === 'CASH') {
       const confirmed = await confirm({
-        title: 'Finish and close this cash order?',
-        description: 'Paid in cash — no invoice step. The order is closed and becomes read-only.',
-        confirmLabel: 'Finish & close',
+        title: t('orders.closeCash.title'),
+        description: t('orders.closeCash.text'),
+        confirmLabel: t('glossary.term.finishAndClose'),
       })
       if (!confirmed) return
       try {
         await markBilled.mutateAsync({ id: order.id })
       } catch (error) {
-        showError(failureMessage(error, 'Order could not be closed'))
+        showError(failureMessage(error, t('orders.closeCash.failed')))
       }
       return
     }
     const confirmed = await confirm({
-      title: 'Mark this order as finished?',
-      confirmLabel: 'Mark finished',
+      title: t('orders.finish.title'),
+      confirmLabel: t('glossary.term.markFinished'),
     })
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'FINISHED' })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be changed'))
+      showError(failureMessage(error, t('orders.statusFailed')))
     }
   }
 
   const handleReopenOrder = async () => {
     if (!order || order.status !== 'FINISHED') return
     const confirmed = await confirm({
-      title: 'Reopen this order?',
-      description: 'The order goes back to In Progress.',
-      confirmLabel: 'Reopen',
+      title: t('orders.reopen.title'),
+      description: t('orders.reopen.text'),
+      confirmLabel: t('glossary.term.reopen'),
     })
     if (!confirmed) return
     try {
       await setOrderStatus.mutateAsync({ id: order.id, status: 'IN_PROGRESS' })
     } catch (error) {
-      showError(failureMessage(error, 'Status could not be changed'))
+      showError(failureMessage(error, t('orders.statusFailed')))
     }
   }
 
   const handleMarkInvoiced = async () => {
     if (!order || order.status !== 'FINISHED') return
     const confirmed = await confirm({
-      title: 'Mark this order as invoiced?',
-      description: 'The order is closed and becomes read-only.',
-      confirmLabel: 'Mark invoiced',
+      title: t('orders.invoice.title'),
+      description: t('orders.invoice.text'),
+      confirmLabel: t('orders.invoice.confirm'),
     })
     if (!confirmed) return
     try {
       await markBilled.mutateAsync({ id: order.id })
     } catch (error) {
-      showError(failureMessage(error, 'Order could not be marked as invoiced'))
+      showError(failureMessage(error, t('orders.invoice.failed')))
     }
   }
 
   const handleArchive = async () => {
     const confirmed = await confirm({
-      title: 'Archive this order?',
-      description: 'It will be hidden from the main list.',
-      confirmLabel: 'Archive',
+      title: t('orders.archive.title'),
+      description: t('orders.archive.text'),
+      confirmLabel: t('glossary.term.archive'),
     })
     if (!confirmed) return
     try {
       await archiveOrder.mutateAsync({ id: order!.id })
       clearActive()
     } catch (error) {
-      showError(failureMessage(error, 'Order could not be archived'))
+      showError(failureMessage(error, t('orders.archive.failed')))
     }
   }
 
   const handleCancelOrder = async () => {
     const confirmed = await confirm({
-      title: 'Cancel this order?',
-      description: 'All products will be cancelled and the order hidden.',
-      confirmLabel: 'Cancel order',
+      title: t('orders.cancel.title'),
+      description: t('orders.cancel.text'),
+      confirmLabel: t('glossary.term.cancelOrder'),
       destructive: true,
     })
     if (!confirmed) return
@@ -237,7 +243,7 @@ export function OrderDetails() {
       await cancelOrder.mutateAsync({ id: order!.id })
       clearActive()
     } catch (error) {
-      showError(failureMessage(error, 'Order could not be cancelled'))
+      showError(failureMessage(error, t('orders.cancel.failed')))
     }
   }
 
@@ -248,10 +254,10 @@ export function OrderDetails() {
       try {
         await updateOrder.mutateAsync({ id: activeOrderId, patch })
       } catch (error) {
-        showError(failureMessage(error, 'Order could not be saved'))
+        showError(failureMessage(error, t('orders.view.notSaved')))
       }
     },
-    [activeOrderId, updateOrder, showError]
+    [activeOrderId, updateOrder, showError, t]
   )
 
   if (!activeOrderId) {
@@ -261,8 +267,8 @@ export function OrderDetails() {
     return (
       <div data-testid={TEST_IDS.orders.welcome} className="flex flex-col w-full h-full items-center justify-center gap-6">
         <div className="flex flex-col items-center gap-1">
-          <h1 className="tracking-widest">Welcome</h1>
-          <h2>Select an order on the left to view its details and products.</h2>
+          <h1 className="tracking-widest">{t('orders.view.welcome')}</h1>
+          <h2>{t('orders.view.selectOrder')}</h2>
         </div>
 
         {hasHighlights && (
@@ -277,7 +283,7 @@ export function OrderDetails() {
               onClick={() => navigate('releaseNotes')}
               className="self-start text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
             >
-              See all release notes
+              {t('orders.view.allReleaseNotes')}
             </button>
           </div>
         )}
@@ -288,7 +294,7 @@ export function OrderDetails() {
   if (loading) {
     return (
       <div className="flex flex-col w-full h-full items-center justify-center">
-        <h2>Loading order…</h2>
+        <h2>{t('orders.view.loading')}</h2>
       </div>
     )
   }
@@ -296,7 +302,7 @@ export function OrderDetails() {
   if (isError && !order) {
     return (
       <div className="flex flex-col w-full h-full items-center justify-center">
-        <h2>Order could not be loaded.</h2>
+        <h2>{t('orders.view.notLoaded')}</h2>
       </div>
     )
   }
@@ -304,17 +310,17 @@ export function OrderDetails() {
   if (!order) {
     return (
       <div className="flex flex-col w-full h-full items-center justify-center gap-2">
-        <h2>Order not found.</h2>
+        <h2>{t('orders.view.notFound')}</h2>
         <div className="flex items-center gap-1 text-sm text-muted-foreground">
           {/* The order row is gone, so only the id from the URL is known — no order number. */}
           <p>
-            <span className="font-medium">Order ID:</span>{' '}
+            <span className="font-medium">{t('orders.view.orderId')}</span>{' '}
             <span className="font-mono">{activeOrderId}</span>
           </p>
           <Button
-            onClick={() => void copyToClipboard(activeOrderId, 'Order ID')}
-            title="Copy order ID"
-            aria-label="Copy order ID"
+            onClick={() => void copyToClipboard(activeOrderId, 'orderId')}
+            title={t('orders.copy.orderId')}
+            aria-label={t('orders.copy.orderId')}
             variant="ghost"
             size="icon-sm"
           >
@@ -362,18 +368,18 @@ export function OrderDetails() {
 
         {/* One row: the order's tabs, then its settings. */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <TabsList variant="line" aria-label="Order sections">
+          <TabsList variant="line" aria-label={t('orders.view.tabs')}>
             <TabsTrigger value="products" data-testid={TAB_IDS.products} className="px-3 text-base">
               <Package />
-              Products
+              {t('products.title')}
             </TabsTrigger>
             <TabsTrigger value="history" data-testid={TAB_IDS.history} className="px-3 text-base">
               <History />
-              History
+              {t('glossary.term.history')}
             </TabsTrigger>
             <TabsTrigger value="emails" data-testid={TAB_IDS.emails} className="px-3 text-base">
               <Mail />
-              Emails
+              {t('orders.view.emails')}
             </TabsTrigger>
           </TabsList>
           <Separator orientation="vertical" className="data-vertical:h-8 data-vertical:self-center" />
@@ -407,11 +413,11 @@ export function OrderDetails() {
               <ProductDetail orderFiles={files} onOrderFilesChanged={reloadFiles} />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
-                <p className="text-sm text-muted-foreground">No products yet.</p>
+                <p className="text-sm text-muted-foreground">{t('products.empty')}</p>
                 {/* The department buttons live at the top of the product list; a
                     finished/billed order has none, so no hint either. */}
                 {order.status !== 'FINISHED' && order.status !== 'BILLED' && (
-                  <p className="text-sm text-muted-foreground">Pick a department on the left to add one.</p>
+                  <p className="text-sm text-muted-foreground">{t('orders.view.pickDepartment')}</p>
                 )}
               </div>
             )}
@@ -448,6 +454,7 @@ type OrderHeaderProps = {
 }
 
 function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCancelOrder, onStartProcessing, onMarkFinished, onMarkInvoiced, onReopenOrder, archivePending, cancelPending, statusPending }: OrderHeaderProps) {
+  const { t } = useWording()
   const customerDisplayName = order.customers?.name?.trim() || '—'
   const customerEmail = order.customers?.email?.trim() || ''
   const customerEmailBouncedAt = order.customers?.email_bounced_at ?? null
@@ -463,13 +470,13 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
       <QuoteBanner show={order.status === 'QUOTE'} pending={statusPending} onStartProcessing={onStartProcessing} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="flex items-center">
-          <h1 data-testid={HEADER_IDS.customerName} title="Customer">
+          <h1 data-testid={HEADER_IDS.customerName} title={t('glossary.term.customer')}>
             {customerDisplayName}
           </h1>
           <Button
             onClick={onEditCustomer}
-            title="Edit customer"
-            aria-label="Edit customer"
+            title={t('orders.header.editCustomer')}
+            aria-label={t('orders.header.editCustomer')}
             data-testid={HEADER_IDS.editCustomer}
             variant="ghost"
             size="icon-sm"
@@ -482,15 +489,15 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
             so a narrow pane wraps them one at a time and the actions share the last line. */}
         <div className="contents text-sm text-muted-foreground">
           <div className="flex items-center gap-3">
-            <span className="text-sm desktop:text-base">Order:</span>
+            <span className="text-sm desktop:text-base">{t('shared.field.orderNumber')}</span>
             <div className="flex items-center gap-1">
-              <h2 data-testid={HEADER_IDS.orderNumber} className="text-base desktop:text-lg" title="Order number">
+              <h2 data-testid={HEADER_IDS.orderNumber} className="text-base desktop:text-lg" title={t('orders.header.orderNumber')}>
                 {order.order_number}
               </h2>
               <Button
-                onClick={() => copyToClipboard(order.order_number, 'Order number')}
-                title="Copy order number"
-                aria-label="Copy order number"
+                onClick={() => copyToClipboard(order.order_number, 'orderNumber')}
+                title={t('orders.copy.orderNumber')}
+                aria-label={t('orders.copy.orderNumber')}
                 data-testid={HEADER_IDS.copyOrderNumber}
                 variant="ghost"
                 size="icon-sm"
@@ -502,25 +509,25 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               <span
                 data-testid={HEADER_IDS.totalTime}
                 className="flex items-center gap-1 text-sm tabular-nums"
-                title="Total time logged across all products"
+                title={t('orders.header.totalTime')}
               >
                 <Clock size={14} />
-                {formatMinutes(totalMinutes)}
+                {formatMinutes(t, totalMinutes)}
               </span>
             )}
           </div>
           {customerEmail && (
             <div className="flex items-center gap-1">
-              <p data-testid={HEADER_IDS.customerEmail} title="Email">
-                <span className="font-medium">Email:</span> {customerEmail}
+              <p data-testid={HEADER_IDS.customerEmail} title={t('shared.field.email')}>
+                <span className="font-medium">{t('shared.field.email')}:</span> {customerEmail}
               </p>
               {customerEmailBouncedAt && (
                 <EmailBouncedFlag size={14} testId={HEADER_IDS.emailBounced} bouncedAt={customerEmailBouncedAt} />
               )}
               <Button
-                onClick={() => copyToClipboard(customerEmail, 'Email')}
-                title="Copy email"
-                aria-label="Copy email"
+                onClick={() => copyToClipboard(customerEmail, 'email')}
+                title={t('orders.copy.email')}
+                aria-label={t('orders.copy.email')}
                 data-testid={HEADER_IDS.copyCustomerEmail}
                 variant="ghost"
                 size="icon-sm"
@@ -531,13 +538,13 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
           )}
           {customerPhone && (
             <div className="flex items-center gap-1">
-              <p data-testid={HEADER_IDS.customerPhone} title="Phone">
-                <span className="font-medium">Phone:</span> {customerPhone}
+              <p data-testid={HEADER_IDS.customerPhone} title={t('shared.field.phone')}>
+                <span className="font-medium">{t('shared.field.phone')}:</span> {customerPhone}
               </p>
               <Button
-                onClick={() => copyToClipboard(customerPhone, 'Phone number')}
-                title="Copy phone number"
-                aria-label="Copy phone number"
+                onClick={() => copyToClipboard(customerPhone, 'phone')}
+                title={t('orders.copy.phone')}
+                aria-label={t('orders.copy.phone')}
                 data-testid={HEADER_IDS.copyCustomerPhone}
                 variant="ghost"
                 size="icon-sm"
@@ -548,13 +555,13 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
           )}
           {customerAddress && (
             <div className="flex items-center gap-1">
-              <p data-testid={HEADER_IDS.customerAddress} title="Address">
-                <span className="font-medium">Address:</span> {customerAddress}
+              <p data-testid={HEADER_IDS.customerAddress} title={t('shared.field.address')}>
+                <span className="font-medium">{t('shared.field.address')}:</span> {customerAddress}
               </p>
               <Button
-                onClick={() => copyToClipboard(customerAddress, 'Address')}
-                title="Copy address"
-                aria-label="Copy address"
+                onClick={() => copyToClipboard(customerAddress, 'address')}
+                title={t('orders.copy.address')}
+                aria-label={t('orders.copy.address')}
                 data-testid={HEADER_IDS.copyCustomerAddress}
                 variant="ghost"
                 size="icon-sm"
@@ -571,7 +578,7 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               className="mr-2 flex items-center gap-2 text-lg font-medium text-green-500"
             >
               <CheckCircle2 size={16} className="shrink-0" />
-              This order is done and can no longer be modified.
+              {t('orders.header.doneNotice')}
             </span>
           )}
           {isAdmin && order.status === 'FINISHED' && (
@@ -580,13 +587,13 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               variant="ghost"
               size="lg"
               className="text-blue-500 hover:text-blue-500"
-              title="Admin-only action"
+              title={t('orders.header.adminOnly')}
               data-testid={HEADER_IDS.reopen}
               disabled={statusPending}
               onClick={onReopenOrder}
             >
               <ShieldCheck className="shrink-0" />
-              Reopen order
+              {t('orders.header.reopen')}
             </Button>
           )}
           <OrderLifecycleButton
@@ -602,8 +609,8 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               type="button"
               variant="ghost"
               size="icon-sm"
-              title="Archive order"
-              aria-label="Archive order"
+              title={t('orders.header.archive')}
+              aria-label={t('orders.header.archive')}
               data-testid={HEADER_IDS.archive}
               disabled={archivePending || cancelPending}
               onClick={onArchive}
@@ -616,8 +623,8 @@ function OrderHeader({ order, allProductsDone, onEditCustomer, onArchive, onCanc
               type="button"
               variant="ghost"
               size="icon-sm"
-              title="Cancel order"
-              aria-label="Cancel order"
+              title={t('glossary.term.cancelOrder')}
+              aria-label={t('glossary.term.cancelOrder')}
               data-testid={HEADER_IDS.cancel}
               disabled={archivePending || cancelPending}
               onClick={onCancelOrder}
@@ -659,6 +666,7 @@ type LifecycleAction = {
 }
 
 function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending, onMarkFinished, onMarkInvoiced }: OrderLifecycleButtonProps) {
+  const { t } = useWording()
   let action: LifecycleAction | null = null
   switch (status) {
     case 'QUOTE':
@@ -667,13 +675,13 @@ function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending,
       if (allProductsDone) {
         action =
           paymentMethod === 'CASH'
-            ? { label: 'Finish & close (cash)', target: 'BILLED', onClick: onMarkFinished }
-            : { label: 'Mark finished', target: 'FINISHED', onClick: onMarkFinished }
+            ? { label: t('orders.header.finishAndCloseCash'), target: 'BILLED', onClick: onMarkFinished }
+            : { label: t('glossary.term.markFinished'), target: 'FINISHED', onClick: onMarkFinished }
       }
       break
     case 'FINISHED':
       if (allProductsDone) {
-        action = { label: 'Mark as invoiced', target: 'BILLED', onClick: onMarkInvoiced }
+        action = { label: t('glossary.term.markAsInvoiced'), target: 'BILLED', onClick: onMarkInvoiced }
       }
       break
     case 'BILLED':
@@ -708,6 +716,7 @@ function OrderLifecycleButton({ status, paymentMethod, allProductsDone, pending,
  * has run, then goes, so the order has one lifecycle button at a time.
  */
 function QuoteBanner({ show, pending, onStartProcessing }: { show: boolean; pending: boolean; onStartProcessing: () => void }) {
+  const { t } = useWording()
   const [mounted, setMounted] = useState(show)
   if (show && !mounted) setMounted(true)
 
@@ -730,7 +739,7 @@ function QuoteBanner({ show, pending, onStartProcessing }: { show: boolean; pend
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md bg-primary px-3 py-1.5 text-primary-foreground">
             <span data-testid={HEADER_IDS.quoteNotice} className="flex items-center gap-2 text-sm font-medium desktop:text-base">
               <TriangleAlert size={16} className="shrink-0" />
-              Products cannot move to pre-press until you start processing the order.
+              {t('orders.header.quoteNotice')}
             </span>
             <Button
               type="button"
@@ -741,7 +750,7 @@ function QuoteBanner({ show, pending, onStartProcessing }: { show: boolean; pend
               disabled={pending}
               onClick={onStartProcessing}
             >
-              Start processing
+              {t('glossary.term.startProcessing')}
             </Button>
           </div>
         )}
@@ -756,6 +765,7 @@ type OrderSettingsProps = {
 }
 
 function OrderSettings({ order, onSave }: OrderSettingsProps) {
+  const { t } = useWording()
   const [headerDeadline, setHeaderDeadline] = useState('')
   const [headerDelivery, setHeaderDelivery] = useState<DeliveryChoice>('PICKUP')
   const [headerPriority, setHeaderPriority] = useState<Priority>('NORMAL')
@@ -788,10 +798,10 @@ function OrderSettings({ order, onSave }: OrderSettingsProps) {
     <section
       data-testid={SETTINGS_IDS.root}
       className="flex flex-wrap items-center gap-x-2 gap-y-2"
-      aria-label="Order meta"
+      aria-label={t('orders.view.settings')}
     >
       <DeadlinePicker
-        label="Deadline"
+        label={t('glossary.term.deadline')}
         testId={SETTINGS_IDS.deadline}
         calendarTestId={SETTINGS_IDS.deadlineCalendar}
         value={headerDeadline}
@@ -803,7 +813,7 @@ function OrderSettings({ order, onSave }: OrderSettingsProps) {
         }}
       />
       <DeliverySelect
-        label="Delivery"
+        label={t('glossary.term.delivery')}
         testId={SETTINGS_IDS.delivery}
         value={headerDelivery}
         onChange={value => {
@@ -814,7 +824,7 @@ function OrderSettings({ order, onSave }: OrderSettingsProps) {
         }}
       />
       <PrioritySelect
-        label="Priority"
+        label={t('glossary.term.priority')}
         testId={SETTINGS_IDS.priority}
         value={headerPriority}
         onChange={value => {
@@ -825,7 +835,7 @@ function OrderSettings({ order, onSave }: OrderSettingsProps) {
         }}
       />
       <PaymentSelect
-        label="Payment"
+        label={t('orders.view.payment')}
         testId={SETTINGS_IDS.payment}
         value={headerPayment}
         onChange={value => {

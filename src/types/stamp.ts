@@ -35,24 +35,6 @@ export const STAMP_ALL_TYPES = [
 /** Discriminator for the kind of stamp work, stored in `products.type`. */
 export type StampType = (typeof STAMP_TYPES)[number]
 
-/** Display labels for {@link StampType}, rendered in dropdowns and tabs. */
-export const STAMP_TYPE_LABELS: Record<StampType, string> = {
-  TRODAT_PRINTY: 'Trodat Printy',
-  WOODEN_STAMP: 'Wooden Stamp',
-  STAND_STAMP: 'Tripod Stamp',
-  DATE_STAMP: 'Date Stamp',
-  OTHER_STAMP: 'Other Stamps',
-}
-
-/** Display labels for every type in {@link STAMP_ALL_TYPES}. */
-export const STAMP_ALL_LABELS: Record<string, string> = {
-  ...STAMP_TYPE_LABELS,
-  STAMP_PLATE: 'Stamp Plate',
-  REFILL_INK: 'Refill Ink',
-  INK_PAD: 'Ink Pad',
-  TRODAT_PAD: 'Trodat Pad',
-}
-
 /**
  * Standard ink colors for stamps. `OTHER` requires a free-text spec.
  * Codes match the `stamp_ink_colors` lookup table (FK-enforced on the
@@ -66,13 +48,3 @@ export type StampColor = (typeof STAMP_COLORS)[number]
 export const REFILL_INK_COLORS = ['BLACK', 'RED', 'BLUE', 'GREEN'] as const
 
 export type RefillInkColor = (typeof REFILL_INK_COLORS)[number]
-
-/** Display labels for {@link StampColor}. */
-export const STAMP_COLOR_LABELS: Record<StampColor, string> = {
-  BLACK: 'Black',
-  RED: 'Red',
-  BLUE: 'Blue',
-  GREEN: 'Green',
-  OTHER: 'Other',
-}
-

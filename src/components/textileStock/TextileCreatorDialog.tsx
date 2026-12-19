@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { useToast } from '../Toast'
 import {
   useCreateTextileEntities,
@@ -17,17 +19,17 @@ import { failureMessage } from '../../lib/failureMessage'
 /** Topmost entity being created; everything below it is optional. */
 export type CreatorLevel = 'BRAND' | 'PRODUCT' | 'VARIANT'
 
-const TITLES: Record<CreatorLevel, string> = {
-  BRAND: 'New brand',
-  PRODUCT: 'New model',
-  VARIANT: 'New variants',
-}
+const TITLE_KEYS = {
+  BRAND: 'textileStock.create.brandTitle',
+  PRODUCT: 'textileStock.create.modelTitle',
+  VARIANT: 'textileStock.create.variantsTitle',
+} as const satisfies Record<CreatorLevel, string>
 
-const SUBMIT_LABELS: Record<CreatorLevel, string> = {
-  BRAND: 'Create brand',
-  PRODUCT: 'Create model',
-  VARIANT: 'Create variants',
-}
+const SUBMIT_KEYS = {
+  BRAND: 'textileStock.create.brand',
+  PRODUCT: 'textileStock.create.model',
+  VARIANT: 'textileStock.create.variants',
+} as const satisfies Record<CreatorLevel, string>
 
 type TextileCreatorDialogProps = {
   level: CreatorLevel
@@ -55,11 +57,12 @@ export function TextileCreatorDialog({
   modelId,
   onCreated,
 }: TextileCreatorDialogProps) {
+  const { t } = useWording()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{TITLES[level]}</DialogTitle>
+          <DialogTitle>{t(TITLE_KEYS[level])}</DialogTitle>
         </DialogHeader>
         {/* Remount per opening so every dialog starts empty. */}
         {open && (
@@ -83,6 +86,7 @@ function CreatorBody({
   onOpenChange,
   onCreated,
 }: Omit<TextileCreatorDialogProps, 'open'>) {
+  const { t } = useWording()
   const { showError, showSuccess } = useToast()
   const createEntities = useCreateTextileEntities()
   const variantFieldsRef = useRef<VariantFieldsHandle>(null)
@@ -107,13 +111,13 @@ function CreatorBody({
     if (showsBrand) {
       const trimmed = brandName.trim()
       if (!trimmed) {
-        showError('Brand name is required')
+        showError(t('textileStock.create.brandNameMissing'))
         return
       }
       brand = { name: trimmed }
     } else {
       if (!brandId) {
-        showError('No brand selected')
+        showError(t('textileStock.create.noBrand'))
         return
       }
       brand = { id: brandId }
@@ -122,14 +126,14 @@ function CreatorBody({
     let model: ModelTarget | undefined
     if (level === 'VARIANT') {
       if (!modelId) {
-        showError('No model selected')
+        showError(t('textileStock.create.noModel'))
         return
       }
       model = { id: modelId }
     } else if (modelEnabled) {
       const trimmed = modelName.trim()
       if (!trimmed) {
-        showError('Model name is required')
+        showError(t('textileStock.create.modelNameMissing'))
         return
       }
       model = {
@@ -149,11 +153,11 @@ function CreatorBody({
 
     try {
       const result = await createEntities.mutateAsync({ brand, model, variants: variants ?? [] })
-      showSuccess(successMessage(level, result))
+      showSuccess(successMessage(t, level, result))
       onOpenChange(false)
       onCreated?.(result)
     } catch (error) {
-      showError(failureMessage(error, 'The textile could not be created.'))
+      showError(failureMessage(error, t('textileStock.create.failed')))
     }
   }
 
@@ -161,13 +165,13 @@ function CreatorBody({
     <div>
       {showsBrand && (
         <div className="mb-3 rounded-xl border border-border bg-background p-3">
-          <div className="mb-1.5 text-sm font-bold">Brand</div>
+          <div className="mb-1.5 text-sm font-bold">{t('glossary.term.brand')}</div>
           <input
             className={cn(stockInputClass, 'w-full')}
-            placeholder="Name (required)"
+            placeholder={t('textileStock.create.nameRequired')}
             value={brandName}
             onChange={event => setBrandName(event.target.value)}
-            aria-label="Brand name"
+            aria-label={t('textileStock.create.brandName')}
             autoFocus
           />
         </div>
@@ -175,7 +179,7 @@ function CreatorBody({
 
       {showsBrand && (
         <SectionSwitch
-          label="Create the first model"
+          label={t('textileStock.create.firstModel')}
           checked={withModel}
           onCheckedChange={setWithModel}
         />
@@ -189,31 +193,31 @@ function CreatorBody({
           )}
           aria-disabled={!modelEnabled || undefined}
         >
-          <div className="mb-1.5 text-sm font-bold">Model</div>
+          <div className="mb-1.5 text-sm font-bold">{t('glossary.term.model')}</div>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2">
             <input
               className={stockInputClass}
-              placeholder="Name (required)"
+              placeholder={t('textileStock.create.nameRequired')}
               value={modelName}
               onChange={event => setModelName(event.target.value)}
-              aria-label="Model name"
+              aria-label={t('textileStock.create.modelName')}
               autoFocus={level === 'PRODUCT'}
               disabled={!modelEnabled}
             />
             <input
               className={stockInputClass}
-              placeholder="Article number"
+              placeholder={t('stock.field.articleNumber')}
               value={articleNumber}
               onChange={event => setArticleNumber(event.target.value)}
-              aria-label="Article number"
+              aria-label={t('stock.field.articleNumber')}
               disabled={!modelEnabled}
             />
             <input
               className={cn(stockInputClass, 'col-span-full')}
-              placeholder="Description"
+              placeholder={t('textileStock.description')}
               value={description}
               onChange={event => setDescription(event.target.value)}
-              aria-label="Description"
+              aria-label={t('textileStock.description')}
               disabled={!modelEnabled}
             />
           </div>
@@ -222,7 +226,7 @@ function CreatorBody({
 
       {level !== 'VARIANT' && (
         <SectionSwitch
-          label="Create variants"
+          label={t('textileStock.create.variants')}
           checked={withVariant}
           onCheckedChange={setWithVariant}
           disabled={!modelEnabled}
@@ -233,7 +237,7 @@ function CreatorBody({
 
       <DialogFooter>
         <Button type="button" onClick={() => void submit()} disabled={createEntities.isPending}>
-          {SUBMIT_LABELS[level]}
+          {t(SUBMIT_KEYS[level])}
         </Button>
       </DialogFooter>
     </div>
@@ -260,15 +264,18 @@ function SectionSwitch({
   )
 }
 
-function successMessage(level: CreatorLevel, result: CreateTextileEntitiesResult): string {
-  const variantPart =
-    result.variantCount === 0
-      ? 'no variants'
-      : `${result.variantCount} ${result.variantCount === 1 ? 'variant' : 'variants'}`
+function successMessage(t: TFunction, level: CreatorLevel, result: CreateTextileEntitiesResult): string {
+  const count = result.variantCount
   if (level === 'VARIANT') {
-    return result.variantCount === 0 ? 'No new variants — all already exist' : `${variantPart} created`
+    return count === 0 ? t('textileStock.create.noNewVariants') : t('textileStock.create.variantsCreated', { count })
   }
-  const created = level === 'BRAND' ? 'Brand' : 'Model'
-  if (level === 'BRAND' && !result.modelId) return 'Brand created — no model yet'
-  return `${created} created with ${variantPart}`
+  if (level === 'BRAND') {
+    if (!result.modelId) return t('textileStock.create.brandCreated')
+    return count === 0
+      ? t('textileStock.create.brandCreatedWithoutVariants')
+      : t('textileStock.create.brandCreatedWithVariants', { count })
+  }
+  return count === 0
+    ? t('textileStock.create.modelCreatedWithoutVariants')
+    : t('textileStock.create.modelCreatedWithVariants', { count })
 }

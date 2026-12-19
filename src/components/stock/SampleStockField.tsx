@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useWording } from '../../i18n/useWording'
 import { stockInputClass } from './stockShared'
 
 type SampleStockFieldProps = {
@@ -11,6 +12,7 @@ type SampleStockFieldProps = {
 
 /** Inline sample-count editor: saves on blur, only when the value changed. */
 export function SampleStockField({ currentSampleStock, stock, onSave }: SampleStockFieldProps) {
+  const { t } = useWording()
   const [value, setValue] = useState(String(currentSampleStock))
 
   // Track server-side changes (refetch after save/invalidation) by adjusting
@@ -39,7 +41,7 @@ export function SampleStockField({ currentSampleStock, stock, onSave }: SampleSt
       onChange={event => setValue(event.target.value)}
       onBlur={save}
       className={cn(stockInputClass, 'w-20 px-2 text-right tabular-nums')}
-      aria-label="Sample stock"
+      aria-label={t('stock.sampleStock')}
     />
   )
 }

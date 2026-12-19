@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+import { useWording } from '../../i18n/useWording'
 import { formatDateTimeHuman } from '../../lib/formatDate'
 import {
   useErasingRuns,
@@ -32,6 +34,7 @@ const MAX_RETENTION_YEARS = 30
  * since a shorter period erases records at the next run.
  */
 export function RecordRetentionSettings() {
+  const { t } = useWording()
   const { showError } = useToast()
   const confirm = useConfirm()
   const { data: settings } = useRecordRetention()
@@ -40,29 +43,29 @@ export function RecordRetentionSettings() {
   const saveRetentionYears = async (next: number | null): Promise<unknown> => {
     if (next === null || !settings) return
     const confirmed = await confirm({
-      title: `Keep records for ${next} years?`,
-      description: `At the next run, every record whose last change lies more than ${next} full calendar years back is erased. This cannot be undone.`,
-      confirmLabel: 'Change period',
+      title: t('settings.records.changeTitle', { years: next }),
+      description: t('settings.records.changeText', { years: next }),
+      confirmLabel: t('settings.records.changeConfirm'),
       destructive: next < settings.retention_years,
     })
     if (!confirmed) return
     return updateSettings
       .mutateAsync({ retention_years: next })
-      .catch(error => showError(failureMessage(error, 'Record retention could not be saved')))
+      .catch(error => showError(failureMessage(error, t('settings.records.notSaved'))))
   }
 
   return (
     <>
-      <h1>Record retention</h1>
+      <h1>{t('settings.records.title')}</h1>
 
       <section data-testid={IDS.root} className="rounded-md border border-neutral-200">
         <SettingRow
-          title="Keep records for (years)"
-          description="How long every order, customer, stock booking and mail is kept after the end of the year it last changed in. Once that time has passed, it is erased."
+          title={t('settings.records.keepFor')}
+          description={t('settings.records.keepForText')}
         >
           <WholeNumberField
             testId={IDS.retentionYears}
-            label="Keep records for so many years"
+            label={t('settings.records.keepForField')}
             value={settings?.retention_years ?? null}
             min={MIN_RETENTION_YEARS}
             max={MAX_RETENTION_YEARS}
@@ -74,7 +77,7 @@ export function RecordRetentionSettings() {
 
       <ErasureStatus />
 
-      <h2 className="mt-2 font-semibold">Runs that erased records</h2>
+      <h2 className="mt-2 font-semibold">{t('settings.records.runs.title')}</h2>
       <ErasingRunList />
     </>
   )
@@ -82,14 +85,16 @@ export function RecordRetentionSettings() {
 
 /** What the next run would erase, and when the erasure last ran. */
 function ErasureStatus() {
+  const wording = useWording()
+  const { t } = wording
   const { data: due } = useRecordsDue()
   const { data: lastRun, isLoading: lastRunLoading } = useLastErasureRun()
 
   return (
     <section className="rounded-md border border-neutral-200">
       <SettingRow
-        title="Next run"
-        description="What the next nightly run would erase with this period. Records only become due on 1 January."
+        title={t('settings.records.nextRun')}
+        description={t('settings.records.nextRunText')}
       >
         <span
           data-testid={IDS.nextRun}
@@ -99,12 +104,12 @@ function ErasureStatus() {
           data-emails={due?.emails ?? ''}
           className="shrink-0 text-right text-neutral-700"
         >
-          {due ? describeDue(due) : ''}
+          {due ? describeDue(t, due) : ''}
         </span>
       </SettingRow>
-      <SettingRow title="Last run" description="The erasure runs every night and records each run, whatever it erased.">
+      <SettingRow title={t('settings.records.lastRun')} description={t('settings.records.lastRunText')}>
         <span data-testid={IDS.lastRun} data-ran-at={lastRun?.ran_at ?? ''} className="shrink-0 text-neutral-700">
-          {lastRun ? formatDateTimeHuman(lastRun.ran_at) : lastRunLoading ? '' : 'Not yet'}
+          {lastRun ? formatDateTimeHuman(lastRun.ran_at, wording) : lastRunLoading ? '' : t('settings.records.notYet')}
         </span>
       </SettingRow>
     </section>
@@ -112,23 +117,19 @@ function ErasureStatus() {
 }
 
 /** "3 orders, 1 customer", or "Nothing" when nothing is due. */
-function describeDue(due: RecordsDue): string {
+function describeDue(t: TFunction, due: RecordsDue): string {
   const parts = [
-    countOf(due.orders, 'order', 'orders'),
-    countOf(due.customers, 'customer', 'customers'),
-    countOf(due.stockBookings, 'stock booking', 'stock bookings'),
-    countOf(due.emails, 'mail', 'mails'),
-  ].filter(part => part !== null)
-  return parts.length > 0 ? parts.join(', ') : 'Nothing'
-}
-
-function countOf(count: number, one: string, many: string): string | null {
-  if (count === 0) return null
-  return `${count} ${count === 1 ? one : many}`
+    due.orders > 0 && t('shared.count.orders', { count: due.orders }),
+    due.customers > 0 && t('shared.count.customers', { count: due.customers }),
+    due.stockBookings > 0 && t('settings.records.stockBookingCount', { count: due.stockBookings }),
+    due.emails > 0 && t('settings.records.mailCount', { count: due.emails }),
+  ].filter(part => part !== false)
+  return parts.length > 0 ? parts.join(', ') : t('settings.records.nothing')
 }
 
 /** The runs that erased something, newest first, with what each erased. */
 function ErasingRunList() {
+  const { t } = useWording()
   const { data: runs, isLoading } = useErasingRuns()
 
   return (
@@ -136,22 +137,22 @@ function ErasingRunList() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Ran</TableHead>
-            <TableHead>Period</TableHead>
-            <TableHead>Orders</TableHead>
-            <TableHead>Products</TableHead>
-            <TableHead>Files</TableHead>
-            <TableHead>Customers</TableHead>
-            <TableHead>Stock bookings</TableHead>
-            <TableHead>Mails</TableHead>
-            <TableHead className="pr-4">History entries</TableHead>
+            <TableHead className="pl-4">{t('settings.records.runs.ran')}</TableHead>
+            <TableHead>{t('settings.records.runs.period')}</TableHead>
+            <TableHead>{t('glossary.term.orders')}</TableHead>
+            <TableHead>{t('auditExport.record.products')}</TableHead>
+            <TableHead>{t('auditExport.record.files')}</TableHead>
+            <TableHead>{t('auditExport.record.customers')}</TableHead>
+            <TableHead>{t('settings.records.runs.stockBookings')}</TableHead>
+            <TableHead>{t('settings.emails.mails')}</TableHead>
+            <TableHead className="pr-4">{t('settings.records.runs.historyEntries')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {!isLoading && runs?.length === 0 && (
             <TableRow>
               <TableCell data-testid={RUN_IDS.empty} colSpan={9} className="pl-4 text-neutral-500">
-                No run has erased anything yet.
+                {t('settings.records.runs.empty')}
               </TableCell>
             </TableRow>
           )}
@@ -163,6 +164,7 @@ function ErasingRunList() {
 }
 
 function ErasingRunRow({ run }: { run: RecordErasureRun }) {
+  const wording = useWording()
   return (
     <TableRow
       data-testid={RUN_IDS.row}
@@ -176,10 +178,10 @@ function ErasingRunRow({ run }: { run: RecordErasureRun }) {
       data-emails={run.emails}
       data-history-entries={run.history_entries}
     >
-      <TableCell className="pl-4 whitespace-nowrap">{formatDateTimeHuman(run.ran_at)}</TableCell>
+      <TableCell className="pl-4 whitespace-nowrap">{formatDateTimeHuman(run.ran_at, wording)}</TableCell>
       <TableCell className="whitespace-nowrap">
-        {run.retention_years} years
-        <span className="block text-xs text-neutral-500">up to {run.cutoff_year}</span>
+        {wording.t('settings.records.runs.years', { years: run.retention_years })}
+        <span className="block text-xs text-neutral-500">{wording.t('settings.records.runs.upTo', { year: run.cutoff_year })}</span>
       </TableCell>
       <TableCell>{run.orders}</TableCell>
       <TableCell>{run.products}</TableCell>

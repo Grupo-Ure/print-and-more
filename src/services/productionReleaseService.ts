@@ -1,4 +1,5 @@
 import type { PostgrestError } from '@supabase/supabase-js'
+import i18next from 'i18next'
 import { UserMessageError } from '../lib/failureMessage'
 import { supabase } from '../supabase'
 import { stampService } from './stampService'
@@ -33,7 +34,7 @@ export class InsufficientStockError extends UserMessageError {
   shortages: { target: string; id: string; required: number; available: number }[]
 
   constructor(shortages: { target: string; id: string; required: number; available: number }[]) {
-    super('Not enough stock — the product was not released to production')
+    super(i18next.t('products.release.outOfStock'))
     this.name = 'InsufficientStockError'
     this.shortages = shortages
   }

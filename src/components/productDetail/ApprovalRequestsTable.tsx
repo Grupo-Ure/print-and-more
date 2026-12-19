@@ -3,8 +3,10 @@ import { Check, FileText, Undo2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ApprovalDecision, ApprovalRequest } from '../../services/approvalRequestService'
 import { useWithdrawApprovalRequest } from '../../queries/approvalQueries'
+import { fillSlots } from '../../i18n/slots'
+import { useWording } from '../../i18n/useWording'
 import { formatDateTimeHuman } from '../../lib/formatDate'
-import { APPROVAL_REQUEST_STATUS_META } from '../../lib/statusLabels'
+import { APPROVAL_REQUEST_STATUS_META, approvalRequestStatusLabel } from '../../lib/statusLabels'
 import { useConfirm } from '../ConfirmDialog'
 import { StatusBadge } from '../StatusBadge'
 import { useToast } from '../Toast'
@@ -17,6 +19,7 @@ import { QuoteBlock } from '../LogText'
 import { ApprovalAnswerDialog } from './ApprovalAnswerDialog'
 import { TEST_IDS } from '@e2e/support/testIds'
 import { failureMessage } from '../../lib/failureMessage'
+import { approvalNoteText } from '../../lib/approvalNote'
 
 const IDS = TEST_IDS.orders.productDetail.files.requests
 
@@ -39,6 +42,8 @@ export function ApprovalRequestsTable({
   /** Rendered at the right of the heading (the *Request approval* button). */
   action?: ReactNode
 }) {
+  const wording = useWording()
+  const { t } = wording
   const confirm = useConfirm()
   const withdraw = useWithdrawApprovalRequest()
   const { showError } = useToast()
@@ -51,17 +56,17 @@ export function ApprovalRequestsTable({
 
   const handleWithdraw = async (request: ApprovalRequest) => {
     const confirmed = await confirm({
-      title: `Withdraw round ${request.round}?`,
+      title: t('files.approval.withdrawTitle', { round: request.round }),
       description: request.mailed
-        ? 'The product returns to pre-press and the customer is mailed that the link no longer works.'
-        : 'The product returns to pre-press.',
-      confirmLabel: 'Withdraw',
+        ? t('files.approval.withdrawMailedText')
+        : t('files.approval.withdrawText'),
+      confirmLabel: t('files.approval.withdraw'),
       destructive: true,
     })
     if (!confirmed) return
     withdraw.mutate(
       { requestId: request.id, orderId, productId },
-      { onError: cause => showError(failureMessage(cause, 'The request could not be withdrawn.')) },
+      { onError: cause => showError(failureMessage(cause, t('files.approval.withdrawFailed'))) },
     )
   }
 
@@ -69,19 +74,19 @@ export function ApprovalRequestsTable({
     <div data-testid={IDS.root} className="flex flex-col gap-2">
       <Separator />
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold">Approval requests</h3>
+        <h3 className="text-sm font-semibold">{t('files.approval.title')}</h3>
         {action}
       </div>
       {requests.length === 0 ? (
         <p data-testid={IDS.empty} className="text-sm text-muted-foreground">
-          The customer has not been asked to approve this product yet.
+          {t('files.approval.empty')}
         </p>
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
-                {['Sent', 'Requested by', 'Status', ''].map(heading => (
+                {[t('files.approval.sent'), t('files.approval.requestedBy'), t('files.approval.status'), ''].map(heading => (
                   <TableHead
                     key={heading}
                     className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
@@ -102,7 +107,7 @@ export function ApprovalRequestsTable({
                     data-round={request.round}
                     data-status={request.status}
                     tabIndex={0}
-                    title="Show the request"
+                    title={t('files.approval.show')}
                     className="cursor-pointer"
                     onClick={() => setShownId(request.id)}
                     onKeyDown={e => {
@@ -110,13 +115,13 @@ export function ApprovalRequestsTable({
                     }}
                   >
                     <TableCell className="px-3 py-2 text-base whitespace-nowrap">
-                      {formatDateTimeHuman(request.created_at)}
+                      {formatDateTimeHuman(request.created_at, wording)}
                     </TableCell>
                     <TableCell className="px-3 py-2 text-base">
                       <PersonName name={request.requested_by_name} avatarUrl={request.requested_by_avatar_url} />
                     </TableCell>
                     <TableCell className="px-3 py-2">
-                      <StatusBadge meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
+                      <StatusBadge label={approvalRequestStatusLabel(t, request.status)} meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
                     </TableCell>
                     <TableCell className="w-px px-3 py-2">
                       {isPending && (
@@ -127,8 +132,8 @@ export function ApprovalRequestsTable({
                             size="icon-sm"
                             variant="ghost"
                             className="text-green-700 hover:bg-transparent hover:text-green-500 dark:text-green-500 dark:hover:bg-transparent dark:hover:text-green-400"
-                            title="Approve"
-                            aria-label="Approve"
+                            title={t('files.approval.approve')}
+                            aria-label={t('files.approval.approve')}
                             data-testid={IDS.approve}
                             disabled={pending}
                             onClick={() => setAnswering({ request, decision: 'APPROVED' })}
@@ -140,8 +145,8 @@ export function ApprovalRequestsTable({
                             size="icon-sm"
                             variant="ghost"
                             className="text-destructive hover:bg-transparent hover:text-destructive/70 dark:hover:bg-transparent"
-                            title="Request changes"
-                            aria-label="Request changes"
+                            title={t('files.approval.requestChanges')}
+                            aria-label={t('files.approval.requestChanges')}
                             data-testid={IDS.requestChanges}
                             disabled={pending}
                             onClick={() => setAnswering({ request, decision: 'CHANGES_REQUESTED' })}
@@ -153,8 +158,8 @@ export function ApprovalRequestsTable({
                             size="icon-sm"
                             variant="ghost"
                             className="text-blue-700 hover:bg-transparent hover:text-blue-400 dark:text-blue-500 dark:hover:bg-transparent dark:hover:text-blue-600"
-                            title="Withdraw"
-                            aria-label="Withdraw"
+                            title={t('files.approval.withdraw')}
+                            aria-label={t('files.approval.withdraw')}
                             data-testid={IDS.withdraw}
                             disabled={pending}
                             onClick={() => void handleWithdraw(request)}
@@ -185,19 +190,25 @@ export function ApprovalRequestsTable({
   )
 }
 
+type PersonProps = { name: string | null; avatarUrl: string | null }
+
+/** "by …" and an employee, in the round's details; the name is coloured as the history log colours a person. */
+function ByPerson(person: PersonProps) {
+  const { t } = useWording()
+  return (
+    <span className="flex min-w-0 items-center gap-x-3 text-muted-foreground">
+      {fillSlots(slots => t('files.approvalDetails.byUser', slots), {
+        user: <PersonName key="user" {...person} highlight />,
+      })}
+    </span>
+  )
+}
+
 /**
  * An employee with their avatar, as the assignee pickers show one;
  * `highlight` colours the name as the history log colours a person.
  */
-function PersonName({
-  name,
-  avatarUrl,
-  highlight = false,
-}: {
-  name: string | null
-  avatarUrl: string | null
-  highlight?: boolean
-}) {
+function PersonName({ name, avatarUrl, highlight = false }: PersonProps & { highlight?: boolean }) {
   if (!name) return <span className="text-muted-foreground">—</span>
   return (
     <span className="flex min-w-0 items-center gap-2">
@@ -215,6 +226,8 @@ function PersonName({
  * it was shown, but the customer's page serves it no more.
  */
 function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalRequest; onClose: () => void }) {
+  const wording = useWording()
+  const { t } = wording
   const isPending = request.status === 'PENDING'
   // Only an answer carries a note; a round that expired or was withdrawn has none to show.
   const hasAnswer = request.status === 'APPROVED' || request.status === 'CHANGES_REQUESTED'
@@ -224,41 +237,41 @@ function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalR
         {/* The header band bleeds to the dialog's edges, as the footer primitive does. */}
         <DialogHeader className="-mx-4 -mt-4 gap-2 rounded-t-xl border-b bg-muted/60 px-6 pt-5 pb-4">
           <DialogTitle className="flex items-center gap-3 text-lg font-semibold">
-            Approval request · round {request.round}
-            <StatusBadge meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
+            {t('files.approvalDetails.title', { round: request.round })}
+            <StatusBadge label={approvalRequestStatusLabel(t, request.status)} meta={APPROVAL_REQUEST_STATUS_META[request.status]} />
           </DialogTitle>
           <DialogDescription>
-            {request.mailed ? 'Mailed to the customer' : 'Not mailed — the customer was asked another way'}
+            {request.mailed ? t('files.approvalDetails.mailed') : t('files.approvalDetails.notMailed')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-6 px-2 pt-6 pb-2 text-base">
           <dl className="grid grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4">
-            <DetailLabel>Sent</DetailLabel>
+            <DetailLabel>{t('files.approval.sent')}</DetailLabel>
             <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <DetailDate iso={request.created_at} />
-              <span className="text-muted-foreground">by</span>
-              <PersonName name={request.requested_by_name} avatarUrl={request.requested_by_avatar_url} highlight />
+              <ByPerson name={request.requested_by_name} avatarUrl={request.requested_by_avatar_url} />
             </dd>
 
-            <DetailLabel>Expires</DetailLabel>
+            <DetailLabel>{t('files.approvalDetails.expires')}</DetailLabel>
             <dd>
               <DetailDate iso={request.expires_at} />
             </dd>
 
             {!isPending && (
               <>
-                <DetailLabel>{hasAnswer ? 'Answered' : 'Closed'}</DetailLabel>
+                <DetailLabel>{hasAnswer ? t('files.approvalDetails.answered') : t('files.approvalDetails.closed')}</DetailLabel>
                 <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {request.responded_at && <DetailDate iso={request.responded_at} />}
-                  {/* Laid out as the Sent row is: date, "by", then the person with their avatar. */}
-                  {request.settled_by_name && <span className="text-muted-foreground">by</span>}
+                  {/* Laid out as the Sent row is: date, then "by" and the person with their avatar. */}
                   <span data-testid={IDS.settledBy} data-user-name={request.settled_by_name ?? undefined}>
                     {request.settled_by_name ? (
-                      <PersonName name={request.settled_by_name} avatarUrl={request.settled_by_avatar_url} highlight />
+                      <ByPerson name={request.settled_by_name} avatarUrl={request.settled_by_avatar_url} />
                     ) : (
                       <span className="text-muted-foreground">
-                        {request.status === 'EXPIRED' ? 'no answer' : 'by the customer'}
+                        {request.status === 'EXPIRED'
+                          ? t('files.approvalDetails.noAnswer')
+                          : t('files.approvalDetails.byCustomer')}
                       </span>
                     )}
                   </span>
@@ -267,7 +280,7 @@ function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalR
             )}
           </dl>
 
-          <DetailSection label="Files">
+          <DetailSection label={t('files.title')}>
             <ul className="flex flex-col gap-1.5">
               {request.files.map(file => (
                 <li
@@ -277,7 +290,10 @@ function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalR
                   data-purged={file.purged_at ? true : undefined}
                   title={
                     file.purged_at
-                      ? `${file.display_name} — copy no longer held: removed ${formatDateTimeHuman(file.purged_at)}, after the retention period`
+                      ? t('files.approvalDetails.purged', {
+                          fileName: file.display_name,
+                          datetime: formatDateTimeHuman(file.purged_at, wording),
+                        })
                       : file.display_name
                   }
                   className={cn(
@@ -292,13 +308,15 @@ function ApprovalRequestDetailsDialog({ request, onClose }: { request: ApprovalR
             </ul>
           </DetailSection>
 
-          <DetailSection label="Message">
-            <QuoteBlock placeholder="No message">{request.message}</QuoteBlock>
+          <DetailSection label={t('files.approvalDetails.message')}>
+            <QuoteBlock placeholder={t('files.approvalDetails.noMessage')}>{request.message}</QuoteBlock>
           </DetailSection>
 
           {hasAnswer && (
-            <DetailSection label="Customer's note">
-              <QuoteBlock placeholder="No note">{request.note}</QuoteBlock>
+            <DetailSection label={t('files.approvalDetails.note')}>
+              <QuoteBlock placeholder={t('files.approvalDetails.noNote')}>
+                {request.note === null ? null : approvalNoteText(t, request.note)}
+              </QuoteBlock>
             </DetailSection>
           )}
         </div>
@@ -319,7 +337,8 @@ function DetailSection({ label, children }: { label: string; children: ReactNode
 
 /** A moment in the details, set apart from the words around it. */
 function DetailDate({ iso }: { iso: string }) {
-  return <span className="font-medium tabular-nums">{formatDateTimeHuman(iso)}</span>
+  const wording = useWording()
+  return <span className="font-medium tabular-nums">{formatDateTimeHuman(iso, wording)}</span>
 }
 
 function DetailLabel({ children }: { children: ReactNode }) {

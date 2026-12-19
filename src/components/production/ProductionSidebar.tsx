@@ -2,7 +2,8 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Sidebar, SidebarContent, SidebarHeader } from '@/components/ui/sidebar'
-import { PRODUCT_STATUS_META } from '../../lib/statusLabels'
+import { useWording } from '../../i18n/useWording'
+import { PRODUCT_STATUS_META, productStatusLabel } from '../../lib/statusLabels'
 import { departmentLabel } from '../../lib/departmentLabels'
 import { departmentIcon } from '../../lib/departmentIcons'
 import { useNavigation } from '../../context/navigation.context'
@@ -28,6 +29,7 @@ const IDS = TEST_IDS.production.sidebar
  * Selecting a row shows the product beside the feed.
  */
 export function ProductionSidebar({ currentUserId }: { currentUserId: string }) {
+  const { t } = useWording()
   const { activeProductId, selectProduct } = useNavigation()
   const { data: users = [] } = useUsers()
   const productsQuery = useProductionProducts()
@@ -39,8 +41,8 @@ export function ProductionSidebar({ currentUserId }: { currentUserId: string }) 
   const { newProductIds, clearNew } = useNewProductMarks(productsQuery.data, assigneeId)
 
   useEffect(() => {
-    if (productsQuery.isError) showError('Production products could not be loaded')
-  }, [productsQuery.isError, showError])
+    if (productsQuery.isError) showError(t('production.feed.notLoaded'))
+  }, [productsQuery.isError, showError, t])
 
   const usersById = useMemo(() => new Map(users.map(user => [user.id, user])), [users])
   const assignee = assigneeId ? usersById.get(assigneeId) ?? null : null
@@ -63,13 +65,13 @@ export function ProductionSidebar({ currentUserId }: { currentUserId: string }) 
     >
       <SidebarHeader className="border-b border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
         <div className="flex min-h-7 items-center justify-between gap-2">
-          <h1 className="font-bold uppercase text-neutral-500">Production</h1>
+          <h1 className="font-bold uppercase text-neutral-500">{t('glossary.term.production')}</h1>
           <EmployeeCombobox
             testId={IDS.assigneeFilter}
             emptyOptionTestId={IDS.assigneeFilterEveryone}
             userOptionTestId={IDS.assigneeFilterUser}
             value={assigneeId}
-            emptyLabel="Everyone"
+            emptyLabel={t('production.feed.everyone')}
             onChange={user => setAssigneeId(user?.id ?? null)}
           />
         </div>
@@ -78,10 +80,10 @@ export function ProductionSidebar({ currentUserId }: { currentUserId: string }) 
           className="text-[11px] leading-snug text-neutral-500"
         >
           {assignee
-            ? `Showing products assigned to ${assignee.name}.`
+            ? t('production.feed.captionUser', { user: assignee.name })
             : assigneeId
-              ? 'Showing products assigned to a deleted user.'
-              : 'Showing all products in pre-press and production.'}
+              ? t('production.feed.captionDeletedUser')
+              : t('production.feed.captionEveryone')}
         </p>
       </SidebarHeader>
 
@@ -93,15 +95,15 @@ export function ProductionSidebar({ currentUserId }: { currentUserId: string }) 
             productsQuery.isFetching && !productsQuery.isLoading ? 'opacity-50' : 'opacity-100',
           )}
         >
-          {isLoading && <div className="p-4 text-[13px] text-neutral-500">Loading...</div>}
+          {isLoading && <div className="p-4 text-[13px] text-neutral-500">{t('shared.loading')}</div>}
           {isEmpty && (
             <div
               data-testid={IDS.empty}
               className="flex h-full items-center justify-center p-6 text-center text-sm text-neutral-500"
             >
               {assigneeId
-                ? 'No products in pre-press or production for this user.'
-                : 'No products in pre-press or production.'}
+                ? t('production.feed.emptyForUser')
+                : t('production.feed.empty')}
             </div>
           )}
           {!isLoading &&
@@ -178,6 +180,7 @@ function isHighPriority(product: ProductionProduct): boolean {
 
 /** Labelled divider above each priority group of the feed. */
 function PriorityGroupHeader({ high }: { high: boolean }) {
+  const { t } = useWording()
   return (
     <div
       data-testid={IDS.priorityGroup}
@@ -187,7 +190,7 @@ function PriorityGroupHeader({ high }: { high: boolean }) {
         high ? 'border-red-200 bg-red-50 text-red-400' : 'border-neutral-200 bg-neutral-100 text-neutral-500',
       )}
     >
-      {high ? 'High Priority' : 'Products'}
+      {high ? t('production.feed.highPriority') : t('products.title')}
       {high && <ArrowUp size={18} aria-hidden />}
     </div>
   )
@@ -202,9 +205,10 @@ type ProductionSidebarItemProps = {
 }
 
 function ProductionSidebarItem({ product, assignee, isActive, isNew, onSelect }: ProductionSidebarItemProps) {
+  const { t } = useWording()
   const effective = resolveEffectiveProduct(product, product.orders)
   const { icon: DepartmentIcon, colorClassName } = departmentIcon(product.department)
-  const label = departmentLabel(product.department)
+  const label = departmentLabel(t, product.department)
   const customerName = product.orders.customers?.name ?? '-'
 
   return (
@@ -251,10 +255,10 @@ function ProductionSidebarItem({ product, assignee, isActive, isNew, onSelect }:
             {isNew && (
               <span
                 data-testid={IDS.rowNew}
-                title="New — not opened yet"
+                title={t('production.feed.newHint')}
                 className="shrink-0 rounded-full bg-blue-600 px-2 text-[12px] leading-4 text-white"
               >
-                New
+                {t('production.feed.new')}
               </span>
             )}
             {isMissingInfo(product, product.orders) && (
@@ -276,12 +280,12 @@ function ProductionSidebarItem({ product, assignee, isActive, isNew, onSelect }:
           <DueDate deadline={effective.deadline} testId={IDS.rowDeadline} />
           <span className="flex shrink-0 items-center gap-1.5">
             <span data-testid={IDS.rowStatus} data-status={product.status}>
-              <StatusBadge meta={PRODUCT_STATUS_META[product.status]} />
+              <StatusBadge label={productStatusLabel(t, product.status)} meta={PRODUCT_STATUS_META[product.status]} />
             </span>
             <span
               data-testid={IDS.rowAssignee}
               data-user-id={assignee?.id}
-              title={assignee ? `Assigned to ${assignee.name}` : 'Unassigned'}
+              title={assignee ? t('production.feed.assignedTo', { user: assignee.name }) : t('shared.userPicker.unassigned')}
               className="inline-flex"
             >
               {assignee && 

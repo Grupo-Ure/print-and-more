@@ -5,7 +5,8 @@ import { fileService } from '../services/fileService'
 import type { FileRow, FileRole } from '../services/fileService'
 import type { StockShortage } from '../services/productionReleaseService'
 import type { LoadedProduct } from '../types/product'
-import { FILE_ROLE_LABELS } from '../lib/fileRoleLabels'
+import { useWording } from '../i18n/useWording'
+import { FILE_ROLES, fileRoleLabel } from '../lib/fileRoleLabels'
 import { useApprovalRequests } from '../queries/approvalQueries'
 import { useFileLinking } from '../hooks/useFileLinking'
 import { useRevealFile } from '../hooks/useRevealFile'
@@ -26,8 +27,10 @@ type FilesScope = 'product' | 'order'
 
 // The whole order's scope is hidden for now (the tab shows the product's own
 // files only); with a single scope the switch is not rendered. Adding
-// `{ value: 'order', label: 'Whole order' }` back brings it back.
-const SCOPES: { value: FilesScope; label: string }[] = [{ value: 'product', label: 'This product' }]
+// `{ value: 'order', labelKey: … }` back, with its text in the catalog, brings it back.
+const SCOPES: { value: FilesScope; labelKey: 'files.scope.product' }[] = [
+  { value: 'product', labelKey: 'files.scope.product' },
+]
 
 // A file shown to the customer in a round has no cascade from the round's
 // file rows, so the database refuses to remove it from the order.
@@ -36,8 +39,6 @@ const FOREIGN_KEY_VIOLATION = '23503'
 function isForeignKeyViolation(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === FOREIGN_KEY_VIOLATION
 }
-
-const ROLES = (Object.entries(FILE_ROLE_LABELS) as [FileRole, string][]).map(([value, label]) => ({ value, label }))
 
 // The blue edit accent the product's other tabs use, so the Files tab reads
 // the same as the rest of the detail view.
@@ -78,6 +79,7 @@ type Props = {
  * Mount it per product (`key`), so the ticks never carry over to another one.
  */
 export function OrderFiles({ orderId, product, files, productFileIds, shortages, customerEmail, locked, onFileChanged }: Props) {
+  const { t } = useWording()
   const [error, setError] = useState<string | null>(null)
   // A released product's files are part of what was produced: the database
   // refuses to remove them (the link, or the file row that would take the
@@ -137,7 +139,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
     try {
       await fileService.updateFile(id, patch)
     } catch (err) {
-      setError(failureMessage(err, 'The file could not be saved.'))
+      setError(failureMessage(err, t('files.failed.save')))
       return
     }
     void onFileChanged()
@@ -151,10 +153,10 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
     } catch (err) {
       setRemovingId(null)
       if (isForeignKeyViolation(err)) {
-        setError('This file was shown to the customer in an approval round and stays with the order as its record.')
+        setError(t('files.failed.removeShown'))
         return
       }
-      setError(failureMessage(err, 'The file could not be removed.'))
+      setError(failureMessage(err, t('files.failed.remove')))
       return
     }
     // A deletion writes no history entry: the file's entries go with it.
@@ -177,7 +179,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
     <section
       data-testid={IDS.root}
       data-scope={scope}
-      aria-label={scope === 'product' ? 'Product files' : 'Order files'}
+      aria-label={scope === 'product' ? t('files.scope.productFiles') : t('files.scope.orderFiles')}
       className={cn(
         'flex min-h-64 flex-col gap-3 rounded-lg',
         isDragging && 'ring-2 ring-primary',
@@ -198,7 +200,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
     >
       <div className="flex items-center gap-3">
         {SCOPES.length > 1 && (
-          <div role="group" aria-label="Show files of" className="inline-flex rounded-md border p-0.5">
+          <div role="group" aria-label={t('files.scope.label')} className="inline-flex rounded-md border p-0.5">
             {SCOPES.map(option => (
               <Button
                 key={option.value}
@@ -211,13 +213,13 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                 data-active={scope === option.value || undefined}
                 onClick={() => setScope(option.value)}
               >
-                {option.label}
+                {t(option.labelKey)}
               </Button>
             ))}
           </div>
         )}
         <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-          {scope === 'product' ? 'Files of this product' : 'Files of the whole order'}
+          {scope === 'product' ? t('files.scope.productCaption') : t('files.scope.orderCaption')}
         </p>
       </div>
 
@@ -226,7 +228,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
           type="button"
           data-testid={IDS.addFiles}
           onClick={() => void handlePickAndLink()}
-          title="Click to browse, or drop files here"
+          title={t('files.link.browseOrDrop')}
           className={cn(
             'flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
             shownFiles.length === 0 ? 'min-h-40 flex-col' : 'min-h-12 shrink-0',
@@ -234,7 +236,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
           )}
         >
           <Plus className={cn(shownFiles.length === 0 ? 'size-6' : 'size-4')} aria-hidden />
-          {shownFiles.length === 0 ? 'Click here or drop files to link them' : 'Add files'}
+          {shownFiles.length === 0 ? t('files.link.first') : t('files.link.more')}
         </button>
       )}
       {error && <p data-testid={IDS.error} className="text-sm text-destructive">{error}</p>}
@@ -249,15 +251,15 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow className="hover:bg-transparent">
-                  {scope === 'product' && <TableHead className="h-9 w-10 px-3" aria-label="Selected" />}
+                  {scope === 'product' && <TableHead className="h-9 w-10 px-3" aria-label={t('files.table.selected')} />}
                   <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Name
+                    {t('shared.field.name')}
                   </TableHead>
                   <TableHead className="h-9 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Path
+                    {t('files.table.path')}
                   </TableHead>
                   <TableHead className="h-9 w-48 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Role
+                    {t('files.table.role')}
                   </TableHead>
                   <TableHead className="h-9 w-10 px-3" />
                 </TableRow>
@@ -272,7 +274,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                         <TableCell className="px-3 py-2 align-middle">
                           <Checkbox
                             data-testid={IDS.itemSelect}
-                            aria-label={`Select ${file.display_name}`}
+                            aria-label={t('files.table.select', { fileName: file.display_name })}
                             checked={isTicked}
                             onCheckedChange={checked => toggleTicked(file.id, checked === true)}
                           />
@@ -285,7 +287,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                             <Input
                               autoFocus
                               defaultValue={file.display_name}
-                              aria-label="Display name"
+                              aria-label={t('files.table.displayName')}
                               data-testid={IDS.itemName}
                               maxLength={500}
                               className="h-9 min-w-0 flex-1 rounded-sm text-lg"
@@ -307,8 +309,8 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                                   variant="ghost"
                                   size="icon-sm"
                                   className={cn('shrink-0', EDIT_ACTION_CLASS)}
-                                  title="Edit name"
-                                  aria-label={`Edit name: ${file.display_name}`}
+                                  title={t('files.table.editName')}
+                                  aria-label={t('files.table.editNameOf', { fileName: file.display_name })}
                                   data-testid={IDS.itemEditName}
                                   onClick={() => setEditingNameId(file.id)}
                                 >
@@ -324,7 +326,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                           type="button"
                           data-testid={IDS.itemPath}
                           onClick={() => void revealFile(file.path)}
-                          title={`Open in file manager\n${file.path}`}
+                          title={`${t('files.table.open')}\n${file.path}`}
                           className="block max-w-full cursor-pointer truncate rounded-sm text-left text-base text-muted-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
                           {file.path}
@@ -333,7 +335,7 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                       <TableCell className="px-3 py-2 align-middle">
                         {locked ? (
                           <span data-testid={IDS.itemRole} data-value={file.role} className="text-sm">
-                            {ROLES.find(roleOption => roleOption.value === file.role)?.label ?? file.role}
+                            {fileRoleLabel(t, file.role)}
                           </span>
                         ) : (
                           <Select
@@ -342,16 +344,16 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                           >
                             <SelectTrigger
                               className="w-44"
-                              aria-label="Role"
+                              aria-label={t('files.table.role')}
                               data-testid={IDS.itemRole}
                               data-value={file.role}
                             >
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {ROLES.map(roleOption => (
-                                <SelectItem key={roleOption.value} value={roleOption.value}>
-                                  {roleOption.label}
+                              {FILE_ROLES.map(role => (
+                                <SelectItem key={role} value={role}>
+                                  {fileRoleLabel(t, role)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -367,8 +369,8 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                             className="text-muted-foreground hover:text-destructive"
                             onClick={() => void handleRemove(file.id)}
                             disabled={removingId === file.id}
-                            title="Remove link"
-                            aria-label={`Remove: ${file.display_name}`}
+                            title={t('files.table.removeLink')}
+                            aria-label={t('files.table.remove', { fileName: file.display_name })}
                             data-testid={IDS.itemRemove}
                           >
                             <X />
@@ -399,13 +401,13 @@ export function OrderFiles({ orderId, product, files, productFileIds, shortages,
                 canRequest
                   ? undefined
                   : productFiles.length === 0
-                    ? 'Link the proof to this product first'
-                    : 'An approval can be requested while the product is in pre-press'
+                    ? t('files.approval.linkProofFirst')
+                    : t('files.approval.onlyInPrepress')
               }
               onClick={() => setRequestDialogOpen(true)}
             >
               <Send />
-              Request approval
+              {t('files.approval.request')}
             </Button>
           }
         />

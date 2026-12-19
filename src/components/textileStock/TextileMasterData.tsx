@@ -1,3 +1,4 @@
+import { useWording } from '../../i18n/useWording'
 import {
   useTextileBrands,
   useTextileModelsByBrand,
@@ -15,6 +16,7 @@ import { useTextileStockUi } from './useTextileStockUi'
  * model → model view (info + variants), variant → variant detail.
  */
 export function TextileMasterData() {
+  const { t } = useWording()
   const {
     brandIdForModels,
     modelIdForVariants,
@@ -51,7 +53,7 @@ export function TextileMasterData() {
 
       <section className="min-w-0 flex-1">
         {isLoadingSelection ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{t('shared.loading')}</p>
         ) : selectedVariant && selectedModel ? (
           <TextileVariantDetail
             variant={selectedVariant}
@@ -81,7 +83,7 @@ export function TextileMasterData() {
             }}
           />
         ) : (
-          <p className="mt-2 text-sm text-muted-foreground">Select a brand or model in the tree.</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t('textileStock.tree.selectHint')}</p>
         )}
       </section>
     </div>

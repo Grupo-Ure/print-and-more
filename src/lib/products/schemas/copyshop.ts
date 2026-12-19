@@ -5,13 +5,14 @@
  * German (A4, DIN_LANG, FREI, CC, OFFSET, MITTELFALZ, …).
  *
  * Each schema is a lenient base object + a single `transform(d, ctx)` that
- * validates (via `ctx.addIssue({ path:[key] })`) and coerces to the child shape.
+ * validates (via `addError(ctx, key, …)`) and coerces to the child shape.
  * See `_shared.ts` for the pattern and the raw parsers.
  */
 
 import { z } from 'zod'
 import type { TablesInsert } from '../../../types/supabase'
 import {
+  addError,
   loose,
   isValidQuantity,
   parseRequiredString,
@@ -24,7 +25,6 @@ import {
   mmOut,
   boolOut,
   numOut,
-  MSG_FORMAT_MASSE,
 } from './_shared'
 
 // ---------------------------------------------------------------------------
@@ -32,15 +32,13 @@ import {
 // ---------------------------------------------------------------------------
 
 type Fields = Record<string, unknown>
-const add = (ctx: z.RefinementCtx, field: string, message: string) =>
-  ctx.addIssue({ code: 'custom', path: [field], message })
 
 const CC_G = ['80G', '100G', '120G', '160G', '200G', '250G', '300G', 'SONSTIGE']
 
 function validateCcMaterialPair(f: Fields, ctx: z.RefinementCtx, materialKey: string, otherKey: string) {
   const material = parseRequiredString(f[materialKey])
-  if (!material || !CC_G.includes(material)) add(ctx, materialKey, 'Required')
-  if (material === 'SONSTIGE' && !parseRequiredString(f[otherKey])) add(ctx, otherKey, 'Required')
+  if (!material || !CC_G.includes(material)) addError(ctx, materialKey, 'glossary.term.required')
+  if (material === 'SONSTIGE' && !parseRequiredString(f[otherKey])) addError(ctx, otherKey, 'glossary.term.required')
 }
 
 function validateCardFoldFormat(isFolded: boolean, f: Fields, ctx: z.RefinementCtx) {
@@ -48,76 +46,76 @@ function validateCardFoldFormat(isFolded: boolean, f: Fields, ctx: z.RefinementC
   const validCardFormats = ['DIN_LANG', 'A7', 'A6', 'A5', 'A4', 'A3', 'FREI']
   const validFoldFormats = ['DIN_LANG', 'A7', 'A6', 'A5', 'A4', 'FREI']
   if (isFolded) {
-    if (!validFoldFormats.includes(format ?? '')) add(ctx, 'format', 'Required')
+    if (!validFoldFormats.includes(format ?? '')) addError(ctx, 'format', 'glossary.term.required')
   } else {
-    if (!validCardFormats.includes(format ?? '')) add(ctx, 'format', 'Required')
+    if (!validCardFormats.includes(format ?? '')) addError(ctx, 'format', 'glossary.term.required')
   }
-  if (format === 'FREI' && !hasDimensionFloat(f.width, f.height)) add(ctx, 'format_masse', MSG_FORMAT_MASSE)
-  else if (format && format !== 'FREI' && !hasDimensionFloat(f.width, f.height)) add(ctx, 'format_masse', MSG_FORMAT_MASSE)
+  if (format === 'FREI' && !hasDimensionFloat(f.width, f.height)) addError(ctx, 'format_masse', 'productForms.invalid.widthOrHeight')
+  else if (format && format !== 'FREI' && !hasDimensionFloat(f.width, f.height)) addError(ctx, 'format_masse', 'productForms.invalid.widthOrHeight')
 }
 
 function validateOffsetMaterial(f: Fields, ctx: z.RefinementCtx) {
   const offsetType = parseRequiredString(f.offset_type)
-  if (!['STANDARD', 'OFFSET', 'SPEZIAL'].includes(offsetType ?? '')) add(ctx, 'offset_type', 'Required')
+  if (!['STANDARD', 'OFFSET', 'SPEZIAL'].includes(offsetType ?? '')) addError(ctx, 'offset_type', 'glossary.term.required')
   if (offsetType === 'STANDARD') {
     if (!['115G', '135G', '170G', '250G', '300G', '350G', '400G'].includes(parseRequiredString(f.offset_weight) ?? '')) {
-      add(ctx, 'offset_weight', 'Required')
+      addError(ctx, 'offset_weight', 'glossary.term.required')
     }
     if (!['MATT', 'GLAENZEND'].includes(parseRequiredString(f.offset_finish) ?? '')) {
-      add(ctx, 'offset_finish', 'Required')
+      addError(ctx, 'offset_finish', 'glossary.term.required')
     }
   } else if (offsetType === 'OFFSET') {
     if (!['80G', '90G', '100G', '120G', '150G', '250G'].includes(parseRequiredString(f.offset_weight) ?? '')) {
-      add(ctx, 'offset_weight', 'Required')
+      addError(ctx, 'offset_weight', 'glossary.term.required')
     }
   } else if (offsetType === 'SPEZIAL') {
     const specialPaper = parseRequiredString(f.special_paper)
     if (!['300G_FOLIENKASCHIERT', 'RECYCLING', '250G_LEINENSTRUKTUR', 'SONSTIGE'].includes(specialPaper ?? '')) {
-      add(ctx, 'special_paper', 'Required')
+      addError(ctx, 'special_paper', 'glossary.term.required')
     } else if (specialPaper === '300G_FOLIENKASCHIERT') {
-      if (!['MATT', 'GLAENZEND'].includes(parseRequiredString(f.lamination_finish) ?? '')) add(ctx, 'lamination_finish', 'Required')
+      if (!['MATT', 'GLAENZEND'].includes(parseRequiredString(f.lamination_finish) ?? '')) addError(ctx, 'lamination_finish', 'glossary.term.required')
       if (!['EINSEITIG', 'BEIDSEITIG'].includes(parseRequiredString(f.lamination_sides) ?? '')) {
-        add(ctx, 'lamination_sides', 'Required')
+        addError(ctx, 'lamination_sides', 'glossary.term.required')
       }
     } else if (specialPaper === 'RECYCLING') {
       if (!['80G', '135G', '150G', '300G'].includes(parseRequiredString(f.recycling_weight) ?? '')) {
-        add(ctx, 'recycling_weight', 'Required')
+        addError(ctx, 'recycling_weight', 'glossary.term.required')
       }
     } else if (specialPaper === 'SONSTIGE') {
-      if (!parseRequiredString(f.special_paper_other)) add(ctx, 'special_paper_other', 'Required')
+      if (!parseRequiredString(f.special_paper_other)) addError(ctx, 'special_paper_other', 'glossary.term.required')
     }
   }
 }
 
 function validateBrochureOffsetOrOpen(f: Fields, ctx: z.RefinementCtx) {
   if (!['DRAHTHEFTUNG', 'RINGSÖSEN', 'KLEBEBINDUNG', 'SPIRALBINDUNG'].includes(parseRequiredString(f.binding) ?? '')) {
-    add(ctx, 'binding', 'Required')
+    addError(ctx, 'binding', 'glossary.term.required')
   }
-  if (!['135G', '170G', '250G', '300G'].includes(parseRequiredString(f.cover_weight) ?? '')) add(ctx, 'cover_weight', 'Required')
-  if (!['MATT', 'GLAENZEND'].includes(parseRequiredString(f.cover_finish) ?? '')) add(ctx, 'cover_finish', 'Required')
-  if (!['90G', '135G', '170G'].includes(parseRequiredString(f.inner_weight) ?? '')) add(ctx, 'inner_weight', 'Required')
-  if (!['MATT', 'GLAENZEND'].includes(parseRequiredString(f.inner_finish) ?? '')) add(ctx, 'inner_finish', 'Required')
+  if (!['135G', '170G', '250G', '300G'].includes(parseRequiredString(f.cover_weight) ?? '')) addError(ctx, 'cover_weight', 'glossary.term.required')
+  if (!['MATT', 'GLAENZEND'].includes(parseRequiredString(f.cover_finish) ?? '')) addError(ctx, 'cover_finish', 'glossary.term.required')
+  if (!['90G', '135G', '170G'].includes(parseRequiredString(f.inner_weight) ?? '')) addError(ctx, 'inner_weight', 'glossary.term.required')
+  if (!['MATT', 'GLAENZEND'].includes(parseRequiredString(f.inner_finish) ?? '')) addError(ctx, 'inner_finish', 'glossary.term.required')
 }
 
 function validateFoldPageCount(f: Fields, ctx: z.RefinementCtx) {
   const pageCount = parseIntWithMin(f.page_count, 2)
-  if (pageCount == null) add(ctx, 'page_count', 'Required')
-  else if (pageCount > 100) add(ctx, 'page_count', 'Max. 100')
-  else if (pageCount % 2 !== 0) add(ctx, 'page_count', 'Even numbers only (2–100)')
+  if (pageCount == null) addError(ctx, 'page_count', 'glossary.term.required')
+  else if (pageCount > 100) addError(ctx, 'page_count', 'productForms.invalid.foldPageCountMax')
+  else if (pageCount % 2 !== 0) addError(ctx, 'page_count', 'productForms.invalid.foldPageCountEven')
 }
 
 function validateBrochurePageCount(f: Fields, ctx: z.RefinementCtx) {
   const pageCount = parseIntWithMin(f.page_count, 4)
-  if (pageCount == null) add(ctx, 'page_count', 'Required')
-  else if (pageCount > 152) add(ctx, 'page_count', 'Max. 152')
-  else if (pageCount % 4 !== 0) add(ctx, 'page_count', 'Page count must be divisible by 4')
+  if (pageCount == null) addError(ctx, 'page_count', 'glossary.term.required')
+  else if (pageCount > 152) addError(ctx, 'page_count', 'productForms.invalid.brochurePageCountMax')
+  else if (pageCount % 4 !== 0) addError(ctx, 'page_count', 'productForms.invalid.brochurePageCountByFour')
 }
 
 function validateBrochureFormat(f: Fields, ctx: z.RefinementCtx) {
   const format = parseRequiredString(f.format)
-  if (!['A6', 'A5', 'A4', 'FREI'].includes(format ?? '')) add(ctx, 'format', 'Required')
-  if (format === 'FREI' && !hasDimensionFloat(f.width, f.height)) add(ctx, 'format_masse', MSG_FORMAT_MASSE)
-  else if (format && format !== 'FREI' && !hasDimensionFloat(f.width, f.height)) add(ctx, 'format_masse', MSG_FORMAT_MASSE)
+  if (!['A6', 'A5', 'A4', 'FREI'].includes(format ?? '')) addError(ctx, 'format', 'glossary.term.required')
+  if (format === 'FREI' && !hasDimensionFloat(f.width, f.height)) addError(ctx, 'format_masse', 'productForms.invalid.widthOrHeight')
+  else if (format && format !== 'FREI' && !hasDimensionFloat(f.width, f.height)) addError(ctx, 'format_masse', 'productForms.invalid.widthOrHeight')
 }
 
 function isBindingColorValid(bindingType: string | null, color: string | null): boolean {
@@ -195,13 +193,13 @@ const POSTER_LAMINATES = ['NEIN', 'MATT', 'GLAENZEND']
 export const posterSchema = loose([
   'quantity', 'format', 'material', 'laminate', 'width', 'height',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
   const format = parseRequiredString(d.format)
-  if (!POSTER_FORMATS.includes(format ?? '')) ctx.addIssue({ code: 'custom', path: ['format'], message: 'Required' })
-  if (!POSTER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!POSTER_LAMINATES.includes(parseRequiredString(d.laminate) ?? '')) ctx.addIssue({ code: 'custom', path: ['laminate'], message: 'Required' })
-  if (format === 'FREI' && !hasDimensionFloat(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format_masse'], message: MSG_FORMAT_MASSE })
-  else if (format && format !== 'FREI' && !hasDimensionFloat(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format_masse'], message: MSG_FORMAT_MASSE })
+  if (!POSTER_FORMATS.includes(format ?? '')) addError(ctx, 'format', 'glossary.term.required')
+  if (!POSTER_MATERIALS.includes(parseRequiredString(d.material) ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (!POSTER_LAMINATES.includes(parseRequiredString(d.laminate) ?? '')) addError(ctx, 'laminate', 'glossary.term.required')
+  if (format === 'FREI' && !hasDimensionFloat(d.width, d.height)) addError(ctx, 'format_masse', 'productForms.invalid.widthOrHeight')
+  else if (format && format !== 'FREI' && !hasDimensionFloat(d.width, d.height)) addError(ctx, 'format_masse', 'productForms.invalid.widthOrHeight')
   return { quantity: qtyOut(d.quantity), ...posterToChild(d as Fields) }
 })
 export type PosterFields = z.infer<typeof posterSchema>
@@ -220,11 +218,11 @@ export const cardFlyerSchema = loose([
   'recycling_weight', 'lamination_finish', 'lamination_sides',
 ]).transform((d, ctx) => {
   const f = d as Fields
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!['CC', 'OFFSET', 'OFFEN'].includes(parseRequiredString(d.production_path) ?? '')) ctx.addIssue({ code: 'custom', path: ['production_path'], message: 'Required' })
-  if (!CARD_FLYER_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) ctx.addIssue({ code: 'custom', path: ['color_mode'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!['CC', 'OFFSET', 'OFFEN'].includes(parseRequiredString(d.production_path) ?? '')) addError(ctx, 'production_path', 'glossary.term.required')
+  if (!CARD_FLYER_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) addError(ctx, 'color_mode', 'glossary.term.required')
   validateCardFoldFormat(false, f, ctx)
-  if (requireBoolPresent(d.full_bleed) === 'missing') ctx.addIssue({ code: 'custom', path: ['full_bleed'], message: 'Required' })
+  if (requireBoolPresent(d.full_bleed) === 'missing') addError(ctx, 'full_bleed', 'glossary.term.required')
   const pp = parseRequiredString(d.production_path)
   if (pp === 'CC') validateCcMaterialPair(f, ctx, 'cc_material', 'cc_material_other')
   else if (pp === 'OFFSET') validateOffsetMaterial(f, ctx)
@@ -247,13 +245,13 @@ export const foldedFlyerSchema = loose([
   'recycling_weight', 'lamination_finish', 'lamination_sides',
 ]).transform((d, ctx) => {
   const f = d as Fields
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!['CC', 'OFFSET', 'OFFEN'].includes(parseRequiredString(d.production_path) ?? '')) ctx.addIssue({ code: 'custom', path: ['production_path'], message: 'Required' })
-  if (!FOLDED_FLYER_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) ctx.addIssue({ code: 'custom', path: ['color_mode'], message: 'Required' })
-  if (!FOLD_TYPE.includes(parseRequiredString(d.fold_type) ?? '')) ctx.addIssue({ code: 'custom', path: ['fold_type'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!['CC', 'OFFSET', 'OFFEN'].includes(parseRequiredString(d.production_path) ?? '')) addError(ctx, 'production_path', 'glossary.term.required')
+  if (!FOLDED_FLYER_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) addError(ctx, 'color_mode', 'glossary.term.required')
+  if (!FOLD_TYPE.includes(parseRequiredString(d.fold_type) ?? '')) addError(ctx, 'fold_type', 'glossary.term.required')
   validateCardFoldFormat(true, f, ctx)
   validateFoldPageCount(f, ctx)
-  if (requireBoolPresent(d.full_bleed) === 'missing') ctx.addIssue({ code: 'custom', path: ['full_bleed'], message: 'Required' })
+  if (requireBoolPresent(d.full_bleed) === 'missing') addError(ctx, 'full_bleed', 'glossary.term.required')
   const pp = parseRequiredString(d.production_path)
   if (pp === 'CC') validateCcMaterialPair(f, ctx, 'cc_material', 'cc_material_other')
   else if (pp === 'OFFSET') validateOffsetMaterial(f, ctx)
@@ -274,21 +272,21 @@ export const brochureSchema = loose([
   'binding', 'cover_weight', 'cover_finish', 'inner_weight', 'inner_finish',
 ]).transform((d, ctx) => {
   const f = d as Fields
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!['CC', 'OFFSET', 'OFFEN'].includes(parseRequiredString(d.production_path) ?? '')) ctx.addIssue({ code: 'custom', path: ['production_path'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!['CC', 'OFFSET', 'OFFEN'].includes(parseRequiredString(d.production_path) ?? '')) addError(ctx, 'production_path', 'glossary.term.required')
   validateBrochureFormat(f, ctx)
-  if (!BROCHURE_ORIENTATION.includes(parseRequiredString(d.orientation) ?? '')) ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'Required' })
+  if (!BROCHURE_ORIENTATION.includes(parseRequiredString(d.orientation) ?? '')) addError(ctx, 'orientation', 'glossary.term.required')
   validateBrochurePageCount(f, ctx)
   const pp = parseRequiredString(d.production_path)
   const orientation = parseRequiredString(d.orientation)
-  if (orientation === 'QUERFORMAT' && pp === 'CC') ctx.addIssue({ code: 'custom', path: ['brochure_landscape_cc'], message: 'Landscape only for Offset or Open' })
+  if (orientation === 'QUERFORMAT' && pp === 'CC') addError(ctx, 'brochure_landscape_cc', 'productForms.invalid.brochureLandscape')
   if (pp === 'CC') {
     validateCcMaterialPair(f, ctx, 'cover_material', 'cover_material_other')
     validateCcMaterialPair(f, ctx, 'inner_material', 'inner_material_other')
   } else if (pp === 'OFFSET' || pp === 'OFFEN') {
     validateBrochureOffsetOrOpen(f, ctx)
   }
-  if (requireBoolPresent(d.full_bleed) === 'missing') ctx.addIssue({ code: 'custom', path: ['full_bleed'], message: 'Required' })
+  if (requireBoolPresent(d.full_bleed) === 'missing') addError(ctx, 'full_bleed', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...brochureToChild(d as Fields) }
 })
 export type BrochureFields = z.infer<typeof brochureSchema>
@@ -307,19 +305,19 @@ const MULTILOFT_COLORS = ['SCHWARZ', 'ELFENBEIN', 'WEISS', 'ROT', 'OLIVGRUEN', '
 export const businessCardSchema = loose([
   'quantity', 'material', 'color_mode', 'format', 'width', 'height', 'orientation', 'film_laminated', 'multiloft_color', 'full_bleed',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
   const material = parseRequiredString(d.material)
-  if (!material || !BUSINESS_CARD_MATERIALS.includes(material)) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (!BUSINESS_CARD_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) ctx.addIssue({ code: 'custom', path: ['color_mode'], message: 'Required' })
+  if (!material || !BUSINESS_CARD_MATERIALS.includes(material)) addError(ctx, 'material', 'glossary.term.required')
+  if (!BUSINESS_CARD_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) addError(ctx, 'color_mode', 'glossary.term.required')
   const format = parseRequiredString(d.format)
-  if (!BUSINESS_CARD_FORMATS.includes(format ?? '')) ctx.addIssue({ code: 'custom', path: ['format'], message: 'Required' })
-  if (format === 'FREI' && !hasDimensionFloat(d.width, d.height)) ctx.addIssue({ code: 'custom', path: ['format_masse'], message: MSG_FORMAT_MASSE })
-  if (!BUSINESS_CARD_ORIENTATION.includes(parseRequiredString(d.orientation) ?? '')) ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'Required' })
-  if (material === '350G_OFFSET' && requireBoolPresent(d.film_laminated) === 'missing') ctx.addIssue({ code: 'custom', path: ['film_laminated'], message: 'Required' })
+  if (!BUSINESS_CARD_FORMATS.includes(format ?? '')) addError(ctx, 'format', 'glossary.term.required')
+  if (format === 'FREI' && !hasDimensionFloat(d.width, d.height)) addError(ctx, 'format_masse', 'productForms.invalid.widthOrHeight')
+  if (!BUSINESS_CARD_ORIENTATION.includes(parseRequiredString(d.orientation) ?? '')) addError(ctx, 'orientation', 'glossary.term.required')
+  if (material === '350G_OFFSET' && requireBoolPresent(d.film_laminated) === 'missing') addError(ctx, 'film_laminated', 'glossary.term.required')
   if (material === 'MULTILOFT') {
-    if (!MULTILOFT_COLORS.includes(parseRequiredString(d.multiloft_color) ?? '')) ctx.addIssue({ code: 'custom', path: ['multiloft_color'], message: 'Required' })
+    if (!MULTILOFT_COLORS.includes(parseRequiredString(d.multiloft_color) ?? '')) addError(ctx, 'multiloft_color', 'glossary.term.required')
   }
-  if (requireBoolPresent(d.full_bleed) === 'missing') ctx.addIssue({ code: 'custom', path: ['full_bleed'], message: 'Required' })
+  if (requireBoolPresent(d.full_bleed) === 'missing') addError(ctx, 'full_bleed', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...businessCardToChild(d as Fields) }
 })
 export type BusinessCardFields = z.infer<typeof businessCardSchema>
@@ -337,43 +335,43 @@ export const bindingSchema = loose([
   'quantity', 'material', 'material_other', 'color_mode', 'binding_type', 'binding_color',
   'format', 'orientation', 'width', 'height', 'hardcover_print', 'hardcover_cover', 'full_bleed',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
   const material = parseRequiredString(d.material)
-  if (!BINDING_MATERIALS.includes(material ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (material === 'SONSTIGE' && !parseRequiredString(d.material_other)) ctx.addIssue({ code: 'custom', path: ['material_other'], message: 'Required' })
-  if (!BINDING_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) ctx.addIssue({ code: 'custom', path: ['color_mode'], message: 'Required' })
+  if (!BINDING_MATERIALS.includes(material ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (material === 'SONSTIGE' && !parseRequiredString(d.material_other)) addError(ctx, 'material_other', 'glossary.term.required')
+  if (!BINDING_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) addError(ctx, 'color_mode', 'glossary.term.required')
   const bindingType = parseRequiredString(d.binding_type)
-  if (!BINDING_TYPES.includes(bindingType ?? '')) ctx.addIssue({ code: 'custom', path: ['binding_type'], message: 'Required' })
+  if (!BINDING_TYPES.includes(bindingType ?? '')) addError(ctx, 'binding_type', 'glossary.term.required')
   const bindingColor = parseRequiredString(d.binding_color)
-  if (!bindingType || !bindingColor || !isBindingColorValid(bindingType, bindingColor)) ctx.addIssue({ code: 'custom', path: ['binding_color'], message: 'Required' })
+  if (!bindingType || !bindingColor || !isBindingColorValid(bindingType, bindingColor)) addError(ctx, 'binding_color', 'glossary.term.required')
   if (bindingType === 'WIRE_O' || bindingType === 'KUNSTSTOFFSPIRALE') {
     const wireFormat = parseRequiredString(d.format)
-    if (!['A5', 'A4', 'A3', 'FREI'].includes(wireFormat ?? '')) ctx.addIssue({ code: 'custom', path: ['format'], message: 'Required' })
+    if (!['A5', 'A4', 'A3', 'FREI'].includes(wireFormat ?? '')) addError(ctx, 'format', 'glossary.term.required')
     const orientation = parseRequiredString(d.orientation)
     if (wireFormat === 'A5' || wireFormat === 'A4') {
-      if (!['HOCHFORMAT', 'QUERFORMAT'].includes(orientation ?? '')) ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'Required' })
+      if (!['HOCHFORMAT', 'QUERFORMAT'].includes(orientation ?? '')) addError(ctx, 'orientation', 'glossary.term.required')
     }
-    if (wireFormat === 'A3' && orientation !== 'QUERFORMAT') ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'A3 is landscape only' })
+    if (wireFormat === 'A3' && orientation !== 'QUERFORMAT') addError(ctx, 'orientation', 'productForms.invalid.bindingA3Orientation')
     if (wireFormat === 'FREI') {
       const height = parseMmDimension(d.height)
-      if (height != null && height > 300) ctx.addIssue({ code: 'custom', path: ['height'], message: 'Height max. 300 mm (binding edge)' })
+      if (height != null && height > 300) addError(ctx, 'height', 'productForms.invalid.bindingHeight')
     }
   } else if (bindingType === 'SOFTCOVER' || bindingType === 'HARDCOVER') {
-    if (parseRequiredString(d.format) !== 'A4') ctx.addIssue({ code: 'custom', path: ['format'], message: 'A4 portrait, 210×297 mm' })
-    else if (parseRequiredString(d.orientation) !== 'HOCHFORMAT') ctx.addIssue({ code: 'custom', path: ['orientation'], message: 'Required' })
+    if (parseRequiredString(d.format) !== 'A4') addError(ctx, 'format', 'productForms.invalid.bindingCoverFormat')
+    else if (parseRequiredString(d.orientation) !== 'HOCHFORMAT') addError(ctx, 'orientation', 'glossary.term.required')
     else {
       const width = parseMmDimension(d.width)
       const height = parseMmDimension(d.height)
       if (width == null || height == null || Math.abs(width - 210) > 0.5 || Math.abs(height - 297) > 0.5) {
-        ctx.addIssue({ code: 'custom', path: ['format'], message: 'A4 portrait, 210×297 mm' })
+        addError(ctx, 'format', 'productForms.invalid.bindingCoverFormat')
       }
     }
   }
   if (bindingType === 'HARDCOVER') {
-    if (requireBoolPresent(d.hardcover_print) === 'missing') ctx.addIssue({ code: 'custom', path: ['hardcover_print'], message: 'Required' })
-    if (d.hardcover_print === true && !parseRequiredString(d.hardcover_cover)) ctx.addIssue({ code: 'custom', path: ['hardcover_cover'], message: 'Required' })
+    if (requireBoolPresent(d.hardcover_print) === 'missing') addError(ctx, 'hardcover_print', 'glossary.term.required')
+    if (d.hardcover_print === true && !parseRequiredString(d.hardcover_cover)) addError(ctx, 'hardcover_cover', 'glossary.term.required')
   }
-  if (requireBoolPresent(d.full_bleed) === 'missing') ctx.addIssue({ code: 'custom', path: ['full_bleed'], message: 'Required' })
+  if (requireBoolPresent(d.full_bleed) === 'missing') addError(ctx, 'full_bleed', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...bindingToChild(d as Fields) }
 })
 export type BindingFields = z.infer<typeof bindingSchema>
@@ -392,15 +390,15 @@ const PRINTOUT_LAMINATE = ['NEIN', 'MATT', 'GLAENZEND']
 export const printoutSchema = loose([
   'quantity', 'format', 'material', 'material_other', 'color_mode', 'punching', 'staple', 'laminate',
 ]).transform((d, ctx) => {
-  if (!isValidQuantity(d.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Integer ≥ 1' })
-  if (!PRINTOUT_FORMATS.includes(parseRequiredString(d.format) ?? '')) ctx.addIssue({ code: 'custom', path: ['format'], message: 'Required' })
+  if (!isValidQuantity(d.quantity)) addError(ctx, 'quantity', 'productForms.invalid.quantity')
+  if (!PRINTOUT_FORMATS.includes(parseRequiredString(d.format) ?? '')) addError(ctx, 'format', 'glossary.term.required')
   const material = parseRequiredString(d.material)
-  if (!PRINTOUT_MATERIALS.includes(material ?? '')) ctx.addIssue({ code: 'custom', path: ['material'], message: 'Required' })
-  if (material === 'SONSTIGE' && !parseRequiredString(d.material_other)) ctx.addIssue({ code: 'custom', path: ['material_other'], message: 'Required' })
-  if (!PRINTOUT_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) ctx.addIssue({ code: 'custom', path: ['color_mode'], message: 'Required' })
-  if (!PRINTOUT_PUNCHING.includes(parseRequiredString(d.punching) ?? '')) ctx.addIssue({ code: 'custom', path: ['punching'], message: 'Required' })
-  if (requireBoolPresent(d.staple) === 'missing') ctx.addIssue({ code: 'custom', path: ['staple'], message: 'Required' })
-  if (!PRINTOUT_LAMINATE.includes(parseRequiredString(d.laminate) ?? '')) ctx.addIssue({ code: 'custom', path: ['laminate'], message: 'Required' })
+  if (!PRINTOUT_MATERIALS.includes(material ?? '')) addError(ctx, 'material', 'glossary.term.required')
+  if (material === 'SONSTIGE' && !parseRequiredString(d.material_other)) addError(ctx, 'material_other', 'glossary.term.required')
+  if (!PRINTOUT_COLOR_MODE.includes(parseRequiredString(d.color_mode) ?? '')) addError(ctx, 'color_mode', 'glossary.term.required')
+  if (!PRINTOUT_PUNCHING.includes(parseRequiredString(d.punching) ?? '')) addError(ctx, 'punching', 'glossary.term.required')
+  if (requireBoolPresent(d.staple) === 'missing') addError(ctx, 'staple', 'glossary.term.required')
+  if (!PRINTOUT_LAMINATE.includes(parseRequiredString(d.laminate) ?? '')) addError(ctx, 'laminate', 'glossary.term.required')
   return { quantity: qtyOut(d.quantity), ...printoutToChild(d as Fields) }
 })
 export type PrintoutFields = z.infer<typeof printoutSchema>

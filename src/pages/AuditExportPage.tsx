@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
+import type { Wording } from '../i18n'
+import { useWording } from '../i18n/useWording'
 import { useIsAdmin } from '../queries/userQueries'
 import { useAuditExport } from '../queries/auditExportQueries'
 import { useSupabaseSession } from '../hooks/useSupabaseSession'
@@ -35,7 +37,7 @@ type FormatOption = {
   label: string
   extension: string
   type: string
-  build: (document: AuditExportDocument) => BlobPart
+  build: (document: AuditExportDocument, wording: Wording) => BlobPart
 }
 
 /** The file formats the page offers. */
@@ -54,7 +56,7 @@ const FORMATS = [
     label: 'PDF',
     extension: 'pdf',
     type: 'application/pdf',
-    build: document => renderAuditExport(document).output('arraybuffer'),
+    build: (document, wording) => renderAuditExport(document, wording).output('arraybuffer'),
   },
 ] as const satisfies readonly FormatOption[]
 
@@ -67,18 +69,21 @@ type AuditExportFormat = (typeof FORMATS)[number]['key']
  * gate here only spares an employee a page that would fail.
  */
 export function AuditExportPage() {
+  const { t } = useWording()
   const { session, loading } = useSupabaseSession()
   const { isAdmin, isLoading: roleLoading } = useIsAdmin()
 
   if (loading) return null
   if (!session) return <Login />
   if (roleLoading) return null
-  if (!isAdmin) return <AccessDenied description="The business audit export requires an admin account." />
+  if (!isAdmin) return <AccessDenied description={t('auditExport.adminOnly')} />
   return <AuditExportForm />
 }
 
 function AuditExportForm() {
   const { showError } = useToast()
+  const wording = useWording()
+  const { t } = wording
   const exportDocument = useAuditExport()
   const [period, setPeriod] = useState<AuditExportPeriod>(previousCalendarYear)
   const [groups, setGroups] = useState<AuditExportGroup[]>(ALL_AUDIT_EXPORT_GROUPS)
@@ -98,26 +103,23 @@ function AuditExportForm() {
     try {
       const exported = await exportDocument.mutateAsync({ period, groups })
       saveFile({
-        fileName: auditExportFileName(period, chosen.extension),
-        content: chosen.build(exported),
+        fileName: auditExportFileName(t, period, chosen.extension),
+        content: chosen.build(exported, wording),
         type: chosen.type,
       })
       setStatement(exported.statement)
     } catch (error) {
-      showError(failureMessage(error, 'The export could not be produced'))
+      showError(failureMessage(error, t('auditExport.failed')))
     }
   }
 
   return (
     <main data-testid={IDS.root} className="flex w-full flex-col gap-3 p-3">
-      <h1>Business Audit Export</h1>
-      <p className="text-sm text-neutral-500">
-        The business records and their transaction record for a period, as a file to hand to a tax auditor. Every
-        order a transaction in the period belongs to is exported whole, as it stands today.
-      </p>
+      <h1>{t('glossary.term.businessAuditExport')}</h1>
+      <p className="text-sm text-neutral-500">{t('auditExport.intro')}</p>
 
       <section className="rounded-md border border-neutral-200">
-        <SettingRow title="Period" description="Whole days, both included, in the shop's time zone.">
+        <SettingRow title={t('auditExport.period')} description={t('auditExport.periodHint')}>
           <DateRangeFilter
             required
             captionLayout="dropdown"
@@ -132,9 +134,9 @@ function AuditExportForm() {
         </SettingRow>
 
         <div className="border-b border-neutral-200 px-4 py-3">
-          <h2 className="font-semibold">Transactions</h2>
+          <h2 className="font-semibold">{t('auditExport.transactions')}</h2>
           <p className="text-xs text-neutral-500 desktop:text-sm">
-            The groups of the transaction list to export. Leaving one out narrows the export, and the file says so.
+            {t('auditExport.transactionsHint')}
           </p>
           <div className="mt-3 grid grid-cols-1 gap-2 desktop:grid-cols-3">
             {AUDIT_EXPORT_GROUPS.map(group => (
@@ -150,23 +152,20 @@ function AuditExportForm() {
                   onCheckedChange={checked => toggleGroup(group.key, checked === true)}
                 />
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium">{group.label}</span>
-                  <span className="block text-xs text-neutral-500">{group.description}</span>
+                  <span className="block text-sm font-medium">{t(group.labelKey)}</span>
+                  <span className="block text-xs text-neutral-500">{t(group.hintKey)}</span>
                 </span>
               </label>
             ))}
           </div>
           {isNarrowed && (
             <p data-testid={IDS.narrowed} className="mt-2 text-xs text-neutral-600 desktop:text-sm">
-              Narrowed export: the file states which groups were left out.
+              {t('auditExport.narrowed')}
             </p>
           )}
         </div>
 
-        <SettingRow
-          title="Format"
-          description="JSON holds the whole document in one file. CSV is one table per kind of record, with the statement, in a .zip archive. PDF is the readable account: the statement and every transaction, worded as on the History page."
-        >
+        <SettingRow title={t('auditExport.format')} description={t('auditExport.formatHint')}>
           <div className="flex shrink-0 gap-1">
             {FORMATS.map(candidate => (
               <Button
@@ -189,7 +188,7 @@ function AuditExportForm() {
       <div className="flex items-center gap-3">
         <Button data-testid={IDS.exportButton} disabled={!canExport} onClick={() => void handleExport()}>
           {exportDocument.isPending ? <Loader2 className="animate-spin" /> : <Download />}
-          Export
+          {t('auditExport.submit')}
         </Button>
         {statement && <ExportResult statement={statement} />}
       </div>
@@ -199,15 +198,15 @@ function AuditExportForm() {
 
 /** What the last file held: its entries and the records they named. */
 function ExportResult({ statement }: { statement: AuditExportStatement }) {
+  const { t } = useWording()
   const { counts } = statement
   return (
     <p data-testid={IDS.result} data-entries={counts.entries} className="text-sm text-neutral-600">
-      Exported {countOf(counts.entries, 'transaction', 'transactions')}, {countOf(counts.orders, 'order', 'orders')},{' '}
-      {countOf(counts.customers, 'customer', 'customers')}.
+      {t('auditExport.done', {
+        transactions: t('auditExport.transactionCount', { count: counts.entries }),
+        orders: t('shared.count.orders', { count: counts.orders }),
+        customers: t('shared.count.customers', { count: counts.customers }),
+      })}
     </p>
   )
-}
-
-function countOf(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`
 }

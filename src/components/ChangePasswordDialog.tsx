@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useWording } from '../i18n/useWording'
 import { failureMessage } from '../lib/failureMessage'
 
 const MIN_LENGTH = 8
@@ -26,6 +27,7 @@ type Props = {
 }
 
 export function ChangePasswordDialog({ open, onOpenChange, required = false }: Props) {
+  const { t } = useWording()
   const { showSuccess } = useToast()
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -44,11 +46,11 @@ export function ChangePasswordDialog({ open, onOpenChange, required = false }: P
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     if (password.length < MIN_LENGTH) {
-      setError(`Use at least ${MIN_LENGTH} characters.`)
+      setError(t('account.password.tooShort', { count: MIN_LENGTH }))
       return
     }
     if (password !== confirmation) {
-      setError('The two entries do not match.')
+      setError(t('account.password.mismatch'))
       return
     }
 
@@ -56,10 +58,10 @@ export function ChangePasswordDialog({ open, onOpenChange, required = false }: P
     setSaving(true)
     try {
       await authService.changePassword(password)
-      showSuccess('Password updated')
+      showSuccess(t('account.password.saved'))
       onOpenChange(false)
     } catch (err) {
-      setError(failureMessage(err, 'The password could not be changed.'))
+      setError(failureMessage(err, t('account.password.notSaved')))
       setSaving(false)
     }
   }
@@ -72,17 +74,17 @@ export function ChangePasswordDialog({ open, onOpenChange, required = false }: P
         onEscapeKeyDown={required ? event => event.preventDefault() : undefined}
       >
         <DialogHeader>
-          <DialogTitle>{required ? 'Choose your password' : 'Change password'}</DialogTitle>
+          <DialogTitle>{required ? t('account.password.choose') : t('account.password.change')}</DialogTitle>
           <DialogDescription>
             {required
-              ? 'Your account was created with a temporary password. Set your own to continue.'
-              : `Pick something at least ${MIN_LENGTH} characters long.`}
+              ? t('account.password.chooseText')
+              : t('account.password.changeText', { count: MIN_LENGTH })}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-password">New password</Label>
+            <Label htmlFor="new-password">{t('account.password.new')}</Label>
             <Input
               id="new-password"
               type="password"
@@ -96,7 +98,7 @@ export function ChangePasswordDialog({ open, onOpenChange, required = false }: P
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="confirm-password">Repeat new password</Label>
+            <Label htmlFor="confirm-password">{t('account.password.repeat')}</Label>
             <Input
               id="confirm-password"
               type="password"
@@ -123,11 +125,11 @@ export function ChangePasswordDialog({ open, onOpenChange, required = false }: P
                 disabled={saving}
                 onClick={() => onOpenChange(false)}
               >
-                Cancel
+                {t('shared.action.cancel')}
               </Button>
             )}
             <Button type="submit" disabled={saving}>
-              {saving ? 'Saving…' : 'Save password'}
+              {saving ? t('shared.action.saving') : t('account.password.save')}
             </Button>
           </DialogFooter>
         </form>

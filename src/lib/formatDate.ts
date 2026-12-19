@@ -1,4 +1,7 @@
 import { addDays, differenceInCalendarDays, format, isSameYear, isValid, parse } from 'date-fns'
+import type { Wording } from '../i18n'
+import { DATE_STYLES } from '../i18n/languages'
+import type { AppLanguage } from '../types/database'
 
 /** Today's date as `YYYY-MM-DD`. */
 export function todayDateOnly(): string {
@@ -36,28 +39,42 @@ export function formatDateDe(iso: string | null | undefined): string {
 
 /**
  * A date in human terms for lists: "Today", "Tomorrow", "Yesterday", otherwise
- * month name and ordinal day ("Sep 28th"), with the year only when it is not
+ * month name and day ("Sep 28th", "28. Sep"), with the year only when it is not
  * the current one ("Jan 5th, 2027"). Date-only values are read as local dates,
  * so a deadline never shifts by a day across time zones. '—' for empty or
  * invalid input.
  */
-export function formatDateHuman(iso: string | null | undefined, now: Date = new Date()): string {
+export function formatDateHuman(iso: string | null | undefined, wording: Wording, now: Date = new Date()): string {
   const date = parseLocalDate(iso, now)
   if (!date) return '—'
   const relative = relativeDay(iso, now)
-  if (relative) return relative.charAt(0).toUpperCase() + relative.slice(1)
-  return monthDay(date, now)
+  if (relative) return wording.t(`shared.date.${relative}`)
+  return monthDay(date, wording.language, now)
 }
 
 /**
- * A date as month name and ordinal day ("Sep 28th"; "Jan 5th, 2027" outside
+ * A date as month name and day ("Sep 28th", "28. Sep"; "Jan 5th, 2027" outside
  * the current year), never relative — for a date that is the content of a
  * sentence ("changed the deadline to Sep 28th"), where "Tomorrow" would go
  * stale. Date-only values are read as local dates. '—' for empty or invalid input.
  */
-export function formatDateShort(iso: string | null | undefined, now: Date = new Date()): string {
+export function formatDateShort(
+  iso: string | null | undefined,
+  language: AppLanguage,
+  now: Date = new Date(),
+): string {
   const date = parseLocalDate(iso, now)
-  return date ? monthDay(date, now) : '—'
+  return date ? monthDay(date, language, now) : '—'
+}
+
+/** A date as month name, day and year in full ("September 28th, 2026", "28. September 2026"). */
+export function formatDateLong(date: Date, language: AppLanguage): string {
+  return format(date, 'PPP', { locale: DATE_STYLES[language].locale })
+}
+
+/** The day of a timestamp in digits ("28/09/2026", "28.9.2026"), in local time. */
+export function formatDateNumeric(iso: string, language: AppLanguage): string {
+  return new Date(iso).toLocaleDateString(DATE_STYLES[language].numeric)
 }
 
 /**
@@ -67,17 +84,17 @@ export function formatDateShort(iso: string | null | undefined, now: Date = new 
  * the one the user lived it on. Returns the input unchanged if it is not a
  * valid date.
  */
-export function formatDateTimeHuman(iso: string, now: Date = new Date()): string {
+export function formatDateTimeHuman(iso: string, wording: Wording, now: Date = new Date()): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
-  const dayDiff = differenceInCalendarDays(date, now)
-  const day =
-    dayDiff === 0 ? 'Today' : dayDiff === 1 ? 'Tomorrow' : dayDiff === -1 ? 'Yesterday' : monthDay(date, now)
+  const relative = relativeToNow(date, now)
+  const day = relative ? wording.t(`shared.date.${relative}`) : monthDay(date, wording.language, now)
   return `${day}, ${format(date, 'HH:mm')}`
 }
 
-function monthDay(date: Date, now: Date): string {
-  return format(date, isSameYear(date, now) ? 'MMM do' : 'MMM do, yyyy')
+function monthDay(date: Date, language: AppLanguage, now: Date): string {
+  const style = DATE_STYLES[language]
+  return format(date, isSameYear(date, now) ? style.monthDay : style.monthDayYear, { locale: style.locale })
 }
 
 export type RelativeDay = 'today' | 'tomorrow' | 'yesterday'
@@ -85,7 +102,10 @@ export type RelativeDay = 'today' | 'tomorrow' | 'yesterday'
 /** "today" / "tomorrow" / "yesterday" when the date is one of them, else null. */
 export function relativeDay(iso: string | null | undefined, now: Date = new Date()): RelativeDay | null {
   const date = parseLocalDate(iso, now)
-  if (!date) return null
+  return date ? relativeToNow(date, now) : null
+}
+
+function relativeToNow(date: Date, now: Date): RelativeDay | null {
   const dayDiff = differenceInCalendarDays(date, now)
   if (dayDiff === 0) return 'today'
   if (dayDiff === 1) return 'tomorrow'

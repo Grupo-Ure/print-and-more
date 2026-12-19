@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useWording } from '../i18n/useWording'
 import { TEST_IDS } from '@e2e/support/testIds'
 
 export type ConfirmOptions = {
@@ -33,6 +34,7 @@ type ConfirmContextValue = {
 const ConfirmContext = createContext<ConfirmContextValue | null>(null)
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
+  const { t } = useWording()
   const [options, setOptions] = useState<ConfirmOptions | null>(null)
   const resolverRef = useRef<((confirmed: boolean) => void) | null>(null)
 
@@ -79,7 +81,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               data-testid={TEST_IDS.confirmDialog.cancel}
               onClick={() => settle(false)}
             >
-              {options?.cancelLabel ?? 'Cancel'}
+              {options?.cancelLabel ?? t('shared.action.cancel')}
             </Button>
             <Button
               type="button"
@@ -87,7 +89,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               data-testid={TEST_IDS.confirmDialog.confirm}
               onClick={() => settle(true)}
             >
-              {options?.confirmLabel ?? 'Confirm'}
+              {options?.confirmLabel ?? t('shared.action.confirm')}
             </Button>
           </DialogFooter>
         </DialogContent>

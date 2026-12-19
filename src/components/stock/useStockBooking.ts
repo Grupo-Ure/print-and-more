@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useWording } from '../../i18n/useWording'
 import { describeFailure } from '../../lib/failureMessage'
 
 /** `sample_stock` (textile only) floors outbound bookings: samples can't be sold. */
@@ -28,6 +29,7 @@ export function useStockBooking(
     type: 'INBOUND' | 'OUTBOUND'
   }) => Promise<void>,
 ): StockBooking {
+  const { t } = useWording()
   const [quantities, setQuantities] = useState<Record<string, string>>({})
   const [errors, setErrors] = useState<Record<string, string | null>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -51,13 +53,13 @@ export function useStockBooking(
     setErrors(previous => ({ ...previous, [item.id]: null }))
     const quantity = parsedQuantity(item.id)
     if (quantity == null) {
-      setErrors(previous => ({ ...previous, [item.id]: 'Quantity: integer ≥ 1' }))
+      setErrors(previous => ({ ...previous, [item.id]: t('stock.booking.invalidQuantity') }))
       return
     }
     const stockDelta = type === 'INBOUND' ? quantity : -quantity
     const nextStock = (item.stock ?? 0) + stockDelta
     if (nextStock < (item.sample_stock ?? 0)) {
-      setErrors(previous => ({ ...previous, [item.id]: 'Quantity exceeds available stock' }))
+      setErrors(previous => ({ ...previous, [item.id]: t('stock.booking.exceedsStock') }))
       return
     }
     setBusyId(item.id)
@@ -67,7 +69,7 @@ export function useStockBooking(
     } catch (error) {
       setErrors(previous => ({
         ...previous,
-        [item.id]: describeFailure(error, 'The booking could not be saved.'),
+        [item.id]: describeFailure(error, t('stock.booking.failed')),
       }))
     } finally {
       setBusyId(null)

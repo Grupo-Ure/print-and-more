@@ -44,6 +44,7 @@ These are the global coding standards for any project that adopts these guidelin
 - [When Animating](#when-animating)
 - [When Building UI](#when-building-ui)
 - [When Building for the Web](#when-building-for-the-web)
+- [When Showing Text](#when-showing-text)
 
 ---
 
@@ -852,3 +853,28 @@ Every interactive element must cover all states:
 - **`data-testid`** selectors — stable, not coupled to styling or text
 - Isolated test data: seed and clean up per test
 - Cover happy paths and key error states
+
+---
+
+## When Showing Text
+
+The app is German or English, per user. The rules, with the catalog's layout
+and helpers, are in [CLAUDE.md](../CLAUDE.md) under "Texts".
+
+- No literal a person reads in a component: every text has a key in the
+  catalog (`src/i18n/locales/{en,de}/`) and is read through `t`.
+- A text is added in both languages in the same change, with its description
+  in `src/i18n/descriptions/` and its row in the Notion *Translations* table.
+- A key is named by where the text is used (`<area>.<place>.<name>`). Two
+  texts that read the same in English and differ in German are two keys.
+- Never build a sentence from pieces in code: word order differs between the
+  languages. One text with named placeholders, or `fillSlots` when a piece of
+  the page goes inside it.
+- A stored value (status, type, option) is shown through `glossaryLabel`,
+  never through a label map of its own.
+- A text whose meaning changes gets a new key; a corrected typo keeps its key.
+- Dates go through the helpers of `src/lib/formatDate.ts`, numbers with a
+  decimal through the language's number format.
+- `npm run lint` checks markup (`i18next/no-literal-string`). A literal
+  handed to a function — a toast, a thrown `UserMessageError` — is not
+  caught: check those by hand.

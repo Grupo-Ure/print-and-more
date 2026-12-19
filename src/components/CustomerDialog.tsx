@@ -16,6 +16,7 @@ import { TEST_IDS } from '@e2e/support/testIds'
 import { useUpsertCustomer } from '../queries/customerQueries'
 import { formatDateTimeDe } from '../lib/formatDate'
 import type { Customer } from '../types/database'
+import { useWording } from '../i18n/useWording'
 import { describeFailure } from '../lib/failureMessage'
 
 const IDS = TEST_IDS.orders.customerDialog
@@ -64,6 +65,7 @@ function trimOrNull(value: string): string | null {
 }
 
 export function CustomerDialog({ open, onOpenChange, customer, onSaved }: Props) {
+  const { t } = useWording()
   const isEditing = customer != null
   const upsert = useUpsertCustomer()
 
@@ -74,7 +76,7 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: Props)
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md" data-testid={IDS.root}>
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Customer' : 'New Customer'}</DialogTitle>
+          <DialogTitle>{isEditing ? t('orders.customer.edit') : t('orders.customer.new')}</DialogTitle>
         </DialogHeader>
 
         <CustomerForm
@@ -114,6 +116,7 @@ type CustomerFormProps = {
 }
 
 function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }: CustomerFormProps) {
+  const { t } = useWording()
   const defaultValues = useMemo(() => makeDefaults(customer), [customer])
   const [addressExpanded, setAddressExpanded] = useState(() => hasAddressData(customer))
 
@@ -123,7 +126,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
       // Mirrors the database's customers_contact_required check, so a save it would refuse is never sent.
       onChange: ({ value }) =>
         value.email.trim().length === 0 && value.phone.trim().length === 0
-          ? 'Enter an email or a phone number'
+          ? t('orders.customer.contactRequired')
           : undefined,
     },
     onSubmit: async ({ value }) => {
@@ -142,19 +145,19 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
     >
       {serverError && (
         <p data-testid={IDS.error} className="text-xs text-destructive">
-          {describeFailure(serverError, 'The customer could not be saved.')}
+          {describeFailure(serverError, t('orders.customer.failed'))}
         </p>
       )}
 
       <form.Field
         name="name"
         validators={{
-          onChange: ({ value }) => (value.trim().length === 0 ? 'Name is required' : undefined),
-          onBlur: ({ value }) => (value.trim().length === 0 ? 'Name is required' : undefined),
+          onChange: ({ value }) => (value.trim().length === 0 ? t('orders.customer.nameRequired') : undefined),
+          onBlur: ({ value }) => (value.trim().length === 0 ? t('orders.customer.nameRequired') : undefined),
         }}
       >
         {field => (
-          <FieldRow label="Name" htmlFor={field.name} error={fieldError(field.state.meta)}>
+          <FieldRow label={t('shared.field.name')} htmlFor={field.name} error={fieldError(field.state.meta)}>
             <Input
               id={field.name}
               name={field.name}
@@ -172,7 +175,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
 
       <form.Field name="email">
         {field => (
-          <FieldRow label="Email" htmlFor={field.name}>
+          <FieldRow label={t('shared.field.email')} htmlFor={field.name}>
             <Input
               id={field.name}
               name={field.name}
@@ -185,7 +188,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
             {/* The flag belongs to the stored address: it is shown while that address is still in the field, and the database clears it when a changed one is saved. */}
             {customer?.email_bounced_at && field.state.value.trim() === (customer.email ?? '') && (
               <p data-testid={IDS.emailBounced} className="text-xs text-destructive">
-                Mail to this address bounced on {formatDateTimeDe(customer.email_bounced_at)}. Saving a corrected address clears this.
+                {t('orders.customer.emailBounced', { date: formatDateTimeDe(customer.email_bounced_at) })}
               </p>
             )}
           </FieldRow>
@@ -194,7 +197,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
 
       <form.Field name="phone">
         {field => (
-          <FieldRow label="Phone" htmlFor={field.name}>
+          <FieldRow label={t('shared.field.phone')} htmlFor={field.name}>
             <Input
               id={field.name}
               name={field.name}
@@ -222,7 +225,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
 
       <form.Field name="note">
         {field => (
-          <FieldRow label="Note" htmlFor={field.name}>
+          <FieldRow label={t('shared.field.note')} htmlFor={field.name}>
             <textarea
               id={field.name}
               name={field.name}
@@ -247,14 +250,14 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
         aria-expanded={addressExpanded}
       >
         {addressExpanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
-        Address
+        {t('shared.field.address')}
       </button>
 
       {addressExpanded && (
         <div className="grid grid-cols-[1fr_5rem] gap-3">
           <form.Field name="street">
             {field => (
-              <FieldRow label="Street" htmlFor={field.name}>
+              <FieldRow label={t('orders.customer.street')} htmlFor={field.name}>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -269,7 +272,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
 
           <form.Field name="house_number">
             {field => (
-              <FieldRow label="No." htmlFor={field.name}>
+              <FieldRow label={t('orders.customer.houseNumber')} htmlFor={field.name}>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -284,7 +287,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
 
           <form.Field name="postal_code">
             {field => (
-              <FieldRow label="Postal Code" htmlFor={field.name}>
+              <FieldRow label={t('orders.customer.postalCode')} htmlFor={field.name}>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -299,7 +302,7 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
 
           <form.Field name="city">
             {field => (
-              <FieldRow label="City" htmlFor={field.name}>
+              <FieldRow label={t('orders.customer.city')} htmlFor={field.name}>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -316,12 +319,12 @@ function CustomerForm({ customer, submitting, serverError, onCancel, onSubmit }:
 
       <DialogFooter>
         <Button type="button" variant="outline" data-testid={IDS.cancel} onClick={onCancel} disabled={submitting}>
-          Cancel
+          {t('shared.action.cancel')}
         </Button>
         <form.Subscribe selector={state => state.canSubmit}>
           {canSubmit => (
             <Button type="submit" data-testid={IDS.submit} disabled={!canSubmit || submitting}>
-              {submitting ? 'Saving…' : 'Save'}
+              {submitting ? t('shared.action.saving') : t('shared.action.save')}
             </Button>
           )}
         </form.Subscribe>

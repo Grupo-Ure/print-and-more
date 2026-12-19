@@ -8,6 +8,7 @@ import {
   shortProductNumber,
 } from '../lib/productShared'
 import { DEPARTMENTS, type Department, type ProductStatus } from '../types/database'
+import { useWording } from '../i18n/useWording'
 import { departmentLabel } from '../lib/departmentLabels'
 import { useOrderSelection } from '../hooks/useOrderSelection'
 import { useOrderById } from '../queries/orderQueries'
@@ -25,19 +26,21 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import { PRODUCT_TYPES_BY_DEPARTMENT, PRODUCT_TYPE_LABELS } from '../lib/productTypeLabels'
-import { PRODUCT_STATUS_META } from '../lib/statusLabels'
+import { PRODUCT_TYPES_BY_DEPARTMENT, productTypeLabel } from '../lib/productTypeLabels'
+import { PRODUCT_STATUS_META, productStatusLabel } from '../lib/statusLabels'
 import { TEST_IDS } from '@e2e/support/testIds'
 
 const IDS = TEST_IDS.orders.productList
 
 /** The row's status: one dot, in the status's colour, named in the tooltip. */
 function ProductStatusDot({ status }: { status: ProductStatus }) {
+  const { t } = useWording()
+  const label = productStatusLabel(t, status)
   return (
     <span
       role="img"
-      title={PRODUCT_STATUS_META[status].label}
-      aria-label={PRODUCT_STATUS_META[status].label}
+      title={label}
+      aria-label={label}
       className={cn('size-3 shrink-0 rounded-full', PRODUCT_STATUS_META[status].color)}
     />
   )
@@ -45,6 +48,7 @@ function ProductStatusDot({ status }: { status: ProductStatus }) {
 
 /** The order's products, one row each, with the add-product menu above them. */
 export function ProductList() {
+  const { t } = useWording()
   const { activeOrderId, activeProductId, productDraft, setActiveProduct } = useOrderSelection()
   const productsQuery = useProductsByOrderId(activeOrderId)
   const orderQuery = useOrderById(activeOrderId)
@@ -63,7 +67,7 @@ export function ProductList() {
   return (
     // As wide as its widest row needs, no wider: the column has no set width.
     <nav data-testid={IDS.root} className="flex flex-col gap-1 shrink-0">
-        <h1>Products</h1>
+        <h1>{t('products.title')}</h1>
         <AddProductMenu />
         {!hasRows && !productsQuery.isLoading ? (
           // Takes the list's space so the hint sits in the middle of the column.
@@ -71,10 +75,10 @@ export function ProductList() {
             data-testid={IDS.empty}
             className="flex flex-1 items-center justify-center p-2 text-center text-sm text-muted-foreground"
           >
-            No products yet.
+            {t('products.empty')}
           </p>
         ) : (
-        <ul data-testid={IDS.list} className="flex flex-col flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable]" aria-label="Products">
+        <ul data-testid={IDS.list} className="flex flex-col flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable]" aria-label={t('products.title')}>
           {visibleProducts.map(product => (
             <ProductContextMenu key={product.id} product={product}>
             <li
@@ -107,9 +111,9 @@ export function ProductList() {
               {(minutesByProduct?.[product.id] ?? 0) > 0 && (
                 <span
                   className="ml-auto pl-1 text-xs text-muted-foreground tabular-nums"
-                  title="Time logged on this product"
+                  title={t('products.list.timeLogged')}
                 >
-                  {formatMinutes(minutesByProduct![product.id])}
+                  {formatMinutes(t, minutesByProduct![product.id])}
                 </span>
               )}
             </li>
@@ -125,10 +129,10 @@ export function ProductList() {
               // release, cancel or print until the product exists. `w-0 min-w-full`:
               // it fills the column without widening it, and its label truncates.
               className="flex items-center gap-1.5 w-0 min-w-full border border-dashed border-primary/50 bg-primary/10 p-2 italic text-muted-foreground"
-              title={`New ${PRODUCT_TYPE_LABELS[productDraft.type] ?? productDraft.type}`}
+              title={t('products.new.ofType', { type: productTypeLabel(t, productDraft.type) })}
             >
               <span className="truncate">
-                New {PRODUCT_TYPE_LABELS[productDraft.type] ?? productDraft.type}
+                {t('products.new.ofType', { type: productTypeLabel(t, productDraft.type) })}
               </span>
             </li>
           )}
@@ -148,6 +152,7 @@ export function ProductList() {
  * Renders nothing while the order is finished/billed — closed for new work.
  */
 function AddProductMenu() {
+  const { t } = useWording()
   const { activeOrderId, startProductDraft } = useOrderSelection()
   const orderQuery = useOrderById(activeOrderId)
 
@@ -161,7 +166,7 @@ function AddProductMenu() {
         <Button type="button" variant="ghost" size="sm" data-testid={IDS.addProductMenu} className="w-full justify-between">
           <span className="flex items-center gap-1">
             <Plus />
-            Add product
+            {t('products.new.add')}
           </span>
           <ChevronDown />
         </Button>
@@ -187,6 +192,7 @@ function AddProductEntry({
   department: Department
   onPick: (type: string) => void
 }) {
+  const { t } = useWording()
   const types = PRODUCT_TYPES_BY_DEPARTMENT[department]
 
   if (types.length === 1) {
@@ -194,9 +200,9 @@ function AddProductEntry({
       <DropdownMenuItem
         data-testid={IDS.addProduct}
         data-department={department}
-        onSelect={() => onPick(types[0].value)}
+        onSelect={() => onPick(types[0])}
       >
-        {departmentLabel(department)}
+        {departmentLabel(t, department)}
       </DropdownMenuItem>
     )
   }
@@ -204,17 +210,17 @@ function AddProductEntry({
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger data-testid={IDS.addProduct} data-department={department}>
-        {departmentLabel(department)}
+        {departmentLabel(t, department)}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-auto min-w-48">
-        {types.map(option => (
+        {types.map(type => (
           <DropdownMenuItem
-            key={option.value}
+            key={type}
             data-testid={IDS.addProductType}
-            data-type={option.value}
-            onSelect={() => onPick(option.value)}
+            data-type={type}
+            onSelect={() => onPick(type)}
           >
-            {option.label}
+            {productTypeLabel(t, type)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuSubContent>

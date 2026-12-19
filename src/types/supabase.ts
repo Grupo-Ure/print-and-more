@@ -1193,6 +1193,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"translation_overrides": {
+                  Row: {
+                    "german": string,"key": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "german": string,"key": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "german"?: string,"key"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "translation_overrides_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"trodat_pad_products": {
                   Row: {
                     "color": string | null,"pad_article_number": string | null,"pad_variant_id": string | null,"product_id": string
@@ -1279,14 +1299,14 @@ isOneToOne: true
                   ]
                 },"users": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"email": string,"id": string,"is_developer": boolean,"name": string,"role": Database["public"]['Enums']["user_role"]
+                    "avatar_url": string | null,"created_at": string,"email": string,"id": string,"is_developer": boolean,"language": Database["public"]['Enums']["app_language"],"name": string,"role": Database["public"]['Enums']["user_role"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email": string,"id": string,"is_developer"?: boolean,"name": string,"role"?: Database["public"]['Enums']["user_role"]
+                    "avatar_url"?: string | null,"created_at"?: string,"email": string,"id": string,"is_developer"?: boolean,"language"?: Database["public"]['Enums']["app_language"],"name": string,"role"?: Database["public"]['Enums']["user_role"]
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"is_developer"?: boolean,"name"?: string,"role"?: Database["public"]['Enums']["user_role"]
+                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"is_developer"?: boolean,"language"?: Database["public"]['Enums']["app_language"],"name"?: string,"role"?: Database["public"]['Enums']["user_role"]
                   }
                   Relationships: [
                     
@@ -1426,7 +1446,7 @@ isOneToOne: true
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "fn_book_production_deductions":
-{ Args: { "p_allow_shortage": boolean,"p_deductions": Json,"p_note": string }; Returns: Json
+{ Args: { "p_allow_shortage": boolean,"p_deductions": Json }; Returns: Json
                            },
 "fn_child_table_for_type":
 { Args: { "p_type": string }; Returns: string
@@ -1697,7 +1717,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "approval_request_status": "PENDING"|"APPROVED"|"CHANGES_REQUESTED"|"EXPIRED"|"WITHDRAWN","delivery_type": "PICKUP"|"SHIPPING","department": "LFP"|"COPYSHOP"|"TEXTILE"|"STAMP"|"LASER_ENGRAVING"|"OTHER","email_failure_reason": "unknown_template"|"no_settings_row"|"render_failed"|"resolve_failed"|"provider_refused","file_role": "PRODUCTION_FILE"|"PREVIEW"|"CUSTOMER_APPROVAL"|"REFERENCE","history_event": "ORDER_CREATED"|"PROCESSING_STARTED"|"PREPRESS_READY"|"PRODUCTION_READY_SET"|"MARKED_DONE"|"EMERGENCY_TRIGGERED"|"CUSTOMER_APPROVAL_ACTIVATED"|"CUSTOMER_APPROVAL_DEACTIVATED"|"CUSTOMER_APPROVAL_GRANTED"|"CUSTOMER_APPROVAL_EXPIRED"|"CUSTOMER_APPROVAL_BYPASSED"|"ROLLED_BACK"|"CANCELLED"|"ERP_EXPORTED"|"ASSIGNEE_CHANGED"|"ORDER_FINISHED"|"ORDER_REOPENED"|"ORDER_BILLED"|"ORDER_CLOSED_CASH"|"ORDER_ARCHIVED"|"TIME_LOGGED"|"TIME_LOG_DELETED"|"SETTINGS_CHANGED"|"PRODUCT_CREATED"|"PRODUCT_UPDATED"|"PRODUCT_CANCELLED"|"PRODUCT_DELETED"|"FILE_ADDED"|"FILE_REMOVED"|"EMAIL_SENT"|"EMAIL_FAILED"|"EMAIL_BOUNCED"|"CUSTOMER_APPROVAL_REQUESTED"|"CUSTOMER_APPROVAL_CHANGES_REQUESTED"|"CUSTOMER_APPROVAL_WITHDRAWN"|"CUSTOMER_CREATED"|"CUSTOMER_UPDATED"|"FILE_RENAMED"|"FILE_ROLE_CHANGED"|"ORDER_BILLING_NOTE_CHANGED"|"STOCK_BOOKED"|"STOCK_AUTO_DEDUCTED"|"RETURNED_TO_PREPRESS","order_status": "QUOTE"|"IN_PROGRESS"|"FINISHED"|"BILLED","payment_method": "INVOICE"|"CASH","priority_type": "NORMAL"|"HIGH","product_status": "IN_SETUP"|"PREPRESS"|"AWAITING_APPROVAL"|"IN_PRODUCTION"|"DONE","textile_design_type": "TEXT"|"FILE","textile_font_class": "SANS_SERIF"|"SERIF"|"ELEGANT"|"PLAYFUL","user_role": "EMPLOYEE"|"ADMIN"|"SUPER_ADMIN"
+            "app_language": "de"|"en","approval_request_status": "PENDING"|"APPROVED"|"CHANGES_REQUESTED"|"EXPIRED"|"WITHDRAWN","delivery_type": "PICKUP"|"SHIPPING","department": "LFP"|"COPYSHOP"|"TEXTILE"|"STAMP"|"LASER_ENGRAVING"|"OTHER","email_failure_reason": "unknown_template"|"no_settings_row"|"render_failed"|"resolve_failed"|"provider_refused","file_role": "PRODUCTION_FILE"|"PREVIEW"|"CUSTOMER_APPROVAL"|"REFERENCE","history_event": "ORDER_CREATED"|"PROCESSING_STARTED"|"PREPRESS_READY"|"PRODUCTION_READY_SET"|"MARKED_DONE"|"EMERGENCY_TRIGGERED"|"CUSTOMER_APPROVAL_ACTIVATED"|"CUSTOMER_APPROVAL_DEACTIVATED"|"CUSTOMER_APPROVAL_GRANTED"|"CUSTOMER_APPROVAL_EXPIRED"|"CUSTOMER_APPROVAL_BYPASSED"|"ROLLED_BACK"|"CANCELLED"|"ERP_EXPORTED"|"ASSIGNEE_CHANGED"|"ORDER_FINISHED"|"ORDER_REOPENED"|"ORDER_BILLED"|"ORDER_CLOSED_CASH"|"ORDER_ARCHIVED"|"TIME_LOGGED"|"TIME_LOG_DELETED"|"SETTINGS_CHANGED"|"PRODUCT_CREATED"|"PRODUCT_UPDATED"|"PRODUCT_CANCELLED"|"PRODUCT_DELETED"|"FILE_ADDED"|"FILE_REMOVED"|"EMAIL_SENT"|"EMAIL_FAILED"|"EMAIL_BOUNCED"|"CUSTOMER_APPROVAL_REQUESTED"|"CUSTOMER_APPROVAL_CHANGES_REQUESTED"|"CUSTOMER_APPROVAL_WITHDRAWN"|"CUSTOMER_CREATED"|"CUSTOMER_UPDATED"|"FILE_RENAMED"|"FILE_ROLE_CHANGED"|"ORDER_BILLING_NOTE_CHANGED"|"STOCK_BOOKED"|"STOCK_AUTO_DEDUCTED"|"RETURNED_TO_PREPRESS","order_status": "QUOTE"|"IN_PROGRESS"|"FINISHED"|"BILLED","payment_method": "INVOICE"|"CASH","priority_type": "NORMAL"|"HIGH","product_status": "IN_SETUP"|"PREPRESS"|"AWAITING_APPROVAL"|"IN_PRODUCTION"|"DONE","textile_design_type": "TEXT"|"FILE","textile_font_class": "SANS_SERIF"|"SERIF"|"ELEGANT"|"PLAYFUL","user_role": "EMPLOYEE"|"ADMIN"|"SUPER_ADMIN"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1817,7 +1837,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "approval_request_status": ["PENDING", "APPROVED", "CHANGES_REQUESTED", "EXPIRED", "WITHDRAWN"],"delivery_type": ["PICKUP", "SHIPPING"],"department": ["LFP", "COPYSHOP", "TEXTILE", "STAMP", "LASER_ENGRAVING", "OTHER"],"email_failure_reason": ["unknown_template", "no_settings_row", "render_failed", "resolve_failed", "provider_refused"],"file_role": ["PRODUCTION_FILE", "PREVIEW", "CUSTOMER_APPROVAL", "REFERENCE"],"history_event": ["ORDER_CREATED", "PROCESSING_STARTED", "PREPRESS_READY", "PRODUCTION_READY_SET", "MARKED_DONE", "EMERGENCY_TRIGGERED", "CUSTOMER_APPROVAL_ACTIVATED", "CUSTOMER_APPROVAL_DEACTIVATED", "CUSTOMER_APPROVAL_GRANTED", "CUSTOMER_APPROVAL_EXPIRED", "CUSTOMER_APPROVAL_BYPASSED", "ROLLED_BACK", "CANCELLED", "ERP_EXPORTED", "ASSIGNEE_CHANGED", "ORDER_FINISHED", "ORDER_REOPENED", "ORDER_BILLED", "ORDER_CLOSED_CASH", "ORDER_ARCHIVED", "TIME_LOGGED", "TIME_LOG_DELETED", "SETTINGS_CHANGED", "PRODUCT_CREATED", "PRODUCT_UPDATED", "PRODUCT_CANCELLED", "PRODUCT_DELETED", "FILE_ADDED", "FILE_REMOVED", "EMAIL_SENT", "EMAIL_FAILED", "EMAIL_BOUNCED", "CUSTOMER_APPROVAL_REQUESTED", "CUSTOMER_APPROVAL_CHANGES_REQUESTED", "CUSTOMER_APPROVAL_WITHDRAWN", "CUSTOMER_CREATED", "CUSTOMER_UPDATED", "FILE_RENAMED", "FILE_ROLE_CHANGED", "ORDER_BILLING_NOTE_CHANGED", "STOCK_BOOKED", "STOCK_AUTO_DEDUCTED", "RETURNED_TO_PREPRESS"],"order_status": ["QUOTE", "IN_PROGRESS", "FINISHED", "BILLED"],"payment_method": ["INVOICE", "CASH"],"priority_type": ["NORMAL", "HIGH"],"product_status": ["IN_SETUP", "PREPRESS", "AWAITING_APPROVAL", "IN_PRODUCTION", "DONE"],"textile_design_type": ["TEXT", "FILE"],"textile_font_class": ["SANS_SERIF", "SERIF", "ELEGANT", "PLAYFUL"],"user_role": ["EMPLOYEE", "ADMIN", "SUPER_ADMIN"]
+            "app_language": ["de", "en"],"approval_request_status": ["PENDING", "APPROVED", "CHANGES_REQUESTED", "EXPIRED", "WITHDRAWN"],"delivery_type": ["PICKUP", "SHIPPING"],"department": ["LFP", "COPYSHOP", "TEXTILE", "STAMP", "LASER_ENGRAVING", "OTHER"],"email_failure_reason": ["unknown_template", "no_settings_row", "render_failed", "resolve_failed", "provider_refused"],"file_role": ["PRODUCTION_FILE", "PREVIEW", "CUSTOMER_APPROVAL", "REFERENCE"],"history_event": ["ORDER_CREATED", "PROCESSING_STARTED", "PREPRESS_READY", "PRODUCTION_READY_SET", "MARKED_DONE", "EMERGENCY_TRIGGERED", "CUSTOMER_APPROVAL_ACTIVATED", "CUSTOMER_APPROVAL_DEACTIVATED", "CUSTOMER_APPROVAL_GRANTED", "CUSTOMER_APPROVAL_EXPIRED", "CUSTOMER_APPROVAL_BYPASSED", "ROLLED_BACK", "CANCELLED", "ERP_EXPORTED", "ASSIGNEE_CHANGED", "ORDER_FINISHED", "ORDER_REOPENED", "ORDER_BILLED", "ORDER_CLOSED_CASH", "ORDER_ARCHIVED", "TIME_LOGGED", "TIME_LOG_DELETED", "SETTINGS_CHANGED", "PRODUCT_CREATED", "PRODUCT_UPDATED", "PRODUCT_CANCELLED", "PRODUCT_DELETED", "FILE_ADDED", "FILE_REMOVED", "EMAIL_SENT", "EMAIL_FAILED", "EMAIL_BOUNCED", "CUSTOMER_APPROVAL_REQUESTED", "CUSTOMER_APPROVAL_CHANGES_REQUESTED", "CUSTOMER_APPROVAL_WITHDRAWN", "CUSTOMER_CREATED", "CUSTOMER_UPDATED", "FILE_RENAMED", "FILE_ROLE_CHANGED", "ORDER_BILLING_NOTE_CHANGED", "STOCK_BOOKED", "STOCK_AUTO_DEDUCTED", "RETURNED_TO_PREPRESS"],"order_status": ["QUOTE", "IN_PROGRESS", "FINISHED", "BILLED"],"payment_method": ["INVOICE", "CASH"],"priority_type": ["NORMAL", "HIGH"],"product_status": ["IN_SETUP", "PREPRESS", "AWAITING_APPROVAL", "IN_PRODUCTION", "DONE"],"textile_design_type": ["TEXT", "FILE"],"textile_font_class": ["SANS_SERIF", "SERIF", "ELEGANT", "PLAYFUL"],"user_role": ["EMPLOYEE", "ADMIN", "SUPER_ADMIN"]
           }
         }
 } as const
