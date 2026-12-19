@@ -206,7 +206,10 @@ are edited as that process changes.
   approval page the approval mail links to (`/approval#<token>`); the
   request and answer shapes are
   `supabase/functions/customer-approval/contract.ts`, which that repository
-  mirrors by hand in its `lib/api.ts` — a change here is a change there. Its
+  mirrors by hand in its `lib/api.ts` — a change here is a change there. The
+  page is German or English, from its own catalog (`lib/messages.ts`), and
+  sends its language as `lang`; the function answers with the product's name
+  in it, German when none is sent. Its
   e2e suite runs against this repository's local Supabase and is what
   catches the two drifting apart.
 - **Client:** [src/supabase.ts](src/supabase.ts) (`createClient`); generated
